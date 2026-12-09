@@ -1,0 +1,60 @@
+// Vialo — app shell: theme, navigation, tab bar, boot.
+import { h } from './util.js';
+import { icon } from './icons.js';
+import { loadCore } from './content.js';
+import { get, onChange, refreshStreak } from './store.js';
+import { dueCount } from './srs.js';
+import { sfx, unlock } from './audio.js';
+import { homeScreen } from './screens/home.js';
+import { gamesScreen } from './screens/games.js';
+import { reviewScreen } from './screens/review.js';
+import { meScreen } from './screens/me.js';
+import { onboarding } from './screens/onboarding.js';
+
+export const root = document.getElementById('app');
+
+export function applyTheme() {
+  const t = get().settings.theme;
+  const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', dark ? '#121019' : '#F6F0E4'));
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
+
+const TABS = [
+  ['home', 'Leren', 'mosaic', homeScreen],
+  ['games', 'Spelen', 'games', gamesScreen],
+  ['review', 'Herhalen', 'review', reviewScreen],
+  ['me', 'Ik', 'me', meScreen],
+];
+let currentTab = 'home';
+
+// Render a tab screen with the floating tab bar.
+export function tab(name = currentTab) {
+  currentTab = name;
+  const T = TABS.find(t => t[0] === name);
+  const scr = T[3]();
+  scr.classList.add('with-tabs');
+  const n = dueCount();
+  const bar = h('nav', { class: 'tabbar' }, TABS.map(([id, label, ic]) =>
+    h('button', { class: 'tab' + (id === name ? ' on' : ''), 'aria-label': label, onclick: () => { if (id !== currentTab) { sfx('tap'); tab(id); } } },
+      icon(ic), label, id === 'review' && n ? h('span', { class: 'badge' }, n > 99 ? '99+' : n) : null)));
+  root.replaceChildren(scr, bar);
+}
+
+// Full-screen flows (lessons, games) hand back here when done.
+export const home = () => tab('home');
+
+async function boot() {
+  applyTheme();
+  try { await loadCore(); }
+  catch { root.replaceChildren(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, 'Kon de lessen niet laden. Check je verbinding en probeer opnieuw.')); }
+  refreshStreak();
+  document.addEventListener('pointerdown', unlock, { once: true, capture: true });
+  if (!get().profile) onboarding(() => tab('home'));
+  else tab('home');
+  setTimeout(() => document.getElementById('splash')?.classList.add('gone'), 60);
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+onChange(() => {});
+boot();

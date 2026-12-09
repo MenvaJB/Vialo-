@@ -1,28 +1,36 @@
-const CACHE = 'vialo-v8-2';
-const ASSETS = ['./', './index.html', './icon-180.png', './icon-192.png', './icon-512.png', './manifest.webmanifest'];
+// Vialo service worker: pages network-first (updates arrive right away), assets stale-while-revalidate.
+const V = 'vialo2-1';
+const SHELL = [
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css',
+  'js/app.js', 'js/util.js', 'js/icons.js', 'js/tiles.js', 'js/store.js', 'js/srs.js', 'js/content.js', 'js/audio.js',
+  'js/session.js', 'js/ex.js', 'js/fx.js', 'js/vendor/fsrs.mjs',
+  'js/screens/home.js', 'js/screens/run.js', 'js/screens/games.js', 'js/screens/review.js', 'js/screens/me.js', 'js/screens/onboarding.js',
+  'data/core.json', 'data/a1.json',
+  'fonts/fraunces-latin-full-normal.woff2', 'fonts/bricolage-grotesque-latin-wght-normal.woff2',
+  'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
+];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== 'vialo-tts').map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== V && (k.startsWith('vialo2-') || /^vialo-v\d/.test(k))).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  // Audio en andere externe bronnen (online stem, fonts) nooit onderscheppen
-  if (url.origin !== self.location.origin || req.destination === 'audio' || req.headers.has('range')) return;
-  e.respondWith(
-    caches.match(req).then((hit) => hit || fetch(req).then((res) => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {}); }
-      return res;
-    }).catch(() => req.mode === 'navigate' ? caches.match('./index.html') : Response.error()))
-  );
+  if (url.origin !== location.origin) return;
+  if (!url.pathname.startsWith(new URL(self.registration.scope).pathname) || url.pathname.includes('/klassiek/')) return;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); return res; })
+      .catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
+    return;
+  }
+  e.respondWith(caches.open(V).then(async c => {
+    const hit = await c.match(req);
+    const net = fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => hit);
+    return hit || net;
+  }));
 });

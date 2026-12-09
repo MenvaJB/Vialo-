@@ -1,30 +1,19 @@
 {
-  "name": "Vialo",
+  "name": "Vialo — Spaans, tegel voor tegel",
   "short_name": "Vialo",
-  "description": "Spaans leren tot je meepraat op straat.",
-  "start_url": "./index.html",
+  "description": "Spaans uit Spanje leren: luisteren, tikken en praten. Elke dag een paar minuten.",
+  "id": "./",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#FFC107",
-  "theme_color": "#FFC107",
+  "background_color": "#F6F0E4",
+  "theme_color": "#F6F0E4",
   "lang": "nl",
+  "categories": ["education"],
   "icons": [
-    {
-      "src": "icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png"
-    },
-    {
-      "src": "icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
