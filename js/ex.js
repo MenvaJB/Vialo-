@@ -158,12 +158,17 @@ export const RENDER = {
     const sent = h('div', { class: 'es saywords' });
     const paint = (form, hit, live) => sent.replaceChildren(...markup(form, hit).map(w => h('span', { class: w.ok == null ? '' : w.ok ? 'hit' : live ? '' : 'miss' }, w.text)));
     paint(forms[0], []);
-    api.stage.append(prompt(ex.q ? 'Antwoord hardop' : 'Zeg het hardop', null), h('div', { class: 'speakcard' },
-      ex.q ? h('div', { class: 'q' }, ex.q) : null,
-      ex.q ? null : sent, h('div', { class: 'nl' }, it.nl),
-      ex.q ? null : h('div', { style: { display: 'flex', gap: '12px' } }, spk(it.es), spk(it.es, 'slow', { slow: true })),
+    const produce = !!ex.produce;
+    const hintBtn = produce ? h('button', { class: 'hint-btn', onclick: () => { sent.classList.remove('hidden'); hintBtn.remove(); speak(it.es); } }, icon('eye'), 'Voorbeeld') : null;
+    if (produce) sent.classList.add('hidden');
+    api.stage.append(prompt(produce ? (ex.q ? 'Antwoord hardop' : 'Zeg het in het Spaans') : 'Zeg het hardop', null), h('div', { class: 'speakcard' + (produce ? ' produce' : '') },
+      ex.q ? h('div', { class: 'qline' }, spk(ex.q), h('div', { class: 'q' }, ex.q)) : null,
+      produce ? h('div', { class: 'task' }, it.nl) : null,
+      sent, produce ? null : h('div', { class: 'nl' }, it.nl),
+      produce ? hintBtn : h('div', { style: { display: 'flex', gap: '12px' } }, spk(it.es), spk(it.es, 'slow', { slow: true })),
       heardEl, area));
-    if (!ex.q) auto(it.es);
+    if (produce) { if (ex.q) setTimeout(() => speak(ex.q, { alt: true }), 300); }
+    else auto(it.es);
     const info = (extra) => ({ es: it.es, nl: it.nl, skill: 'speaking', ...extra });
     const selfRate = (msg) => {
       status.textContent = msg; recBtn.remove(); wave.remove();
@@ -182,8 +187,8 @@ export const RENDER = {
 
     async function verdict(heardList) {
       idle(); busy = false;
-      const v = judge(forms, heardList);
-      if (!ex.q || v.pass) paint(v.form, v.hit, false);
+      const v = judge(forms, heardList, produce ? 0.1 : 0);
+      sent.classList.remove('hidden'); hintBtn?.remove(); paint(v.form, v.hit, false);
       heardEl.replaceChildren(v.heard ? h('span', null, h('b', null, 'Wij hoorden '), '“' + v.heard + '”') : h('span', null, 'We hoorden niets.'));
       if (lastUrl) heardEl.append(h('button', { class: 'mini-play', 'aria-label': 'Jouw opname', onclick: () => playUrl(lastUrl) }, icon('replay')));
       tries++;
@@ -243,11 +248,48 @@ export const RENDER = {
       if (stopFn) { haptic(); return stopFn(); }
       if (busy) return;
       busy = true; stopSpeech(); haptic(); heardEl.replaceChildren(); api.dock.replaceChildren(h('button', { class: 'btn quiet block', onclick: () => api.answer(false, info({ soft: true })) }, 'Verder'));
-      if (!ex.q) paint(forms[0], []);
+      if (!produce) paint(forms[0], []);
       try { engine() === 'native' ? await goNative() : await goWhisper(); }
       catch { busy = false; idle(); selfRate('Geen microfoon. Zeg het hardop.'); }
     });
     api.quiet('Kan nu niet praten', () => api.skip());
+  },
+
+  // A short graded story: lines appear one by one with audio; tap a line for its translation.
+  story(ex, api) {
+    const st = ex.st;
+    const list = h('div', { class: 'story' });
+    let i = 0;
+    api.stage.append(prompt('Verhaal', h('div', { class: 'story-title' }, st.title, h('span', null, st.nl))), list);
+    const next = api.button('Verder', step);
+    function step() {
+      if (i >= st.lines.length) { api.next(false); return; }
+      const [es, nl] = st.lines[i++];
+      const tr = h('div', { class: 'tr' }, nl);
+      const line = h('div', { class: 'sline', onclick: () => { line.classList.toggle('open'); sfx('flip'); } },
+        h('div', { class: 'es' }, es), tr);
+      line.prepend(speakBtn(h('button', { class: 'speak sm', 'aria-label': 'Luister', onclick: (e) => e.stopPropagation() }, icon('speaker')), es));
+      list.append(line);
+      list.querySelectorAll('.sline.cur').forEach(x => x.classList.remove('cur')); line.classList.add('cur');
+      line.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      speak(es);
+      if (i >= st.lines.length) next.replaceChildren('Vragen', icon('next'));
+    }
+    step();
+  },
+  storyq(ex, api) {
+    const [q, opts, idx] = ex.q;
+    api.stage.append(prompt(ex.title, h('div', { class: 'qtext' }, q)));
+    const order = shuffle(opts.map((o, k) => [o, k]));
+    const box = h('div', { class: 'opts' });
+    order.forEach(([o, k]) => box.append(h('button', { class: 'opt', onclick: (e) => {
+      if (api.locked) return;
+      const ok = k === idx;
+      e.currentTarget.classList.add(ok ? 'ok' : 'bad');
+      if (!ok) [...box.children].find(b => b.textContent === opts[idx])?.classList.add('ok');
+      api.answer(ok, { skill: 'reading', why: ok ? '' : 'Het juiste antwoord: ' + opts[idx] });
+    } }, o)));
+    api.stage.append(box);
   },
 
   chat(ex, api) {

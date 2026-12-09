@@ -522,3 +522,27 @@ svg { display: block; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
 @media (min-height: 800px) { .wordcard .es { font-size: 54px; } }
+
+/* produce-mode speaking + stories */
+.speakcard.produce { gap: 14px; }
+.speakcard .task { font-family: var(--f-display); font-size: 24px; font-weight: 600; line-height: 1.25; max-width: 340px; }
+.speakcard .qline { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--card); border-radius: 20px; padding: 10px 16px 10px 10px; box-shadow: inset 0 0 0 2px var(--line); max-width: 360px; }
+.speakcard .qline .q { font-size: 19px; max-width: none; }
+.speakcard .qline .speak { width: 48px; height: 48px; border-radius: 16px; flex: none; }
+.speakcard .qline .speak svg { width: 22px; height: 22px; }
+.saywords.hidden { display: none; }
+.produce .saywords { font-size: 24px; }
+.hint-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 15px; color: var(--ink2); background: var(--card); box-shadow: inset 0 0 0 2px var(--line); }
+.hint-btn svg { width: 18px; height: 18px; }
+.story-title { display: block; }
+.story-title span { display: block; font-family: var(--f-ui); font-size: 15px; font-weight: 600; color: var(--ink3); margin-top: 4px; letter-spacing: 0; }
+.story { display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.sline { display: grid; grid-template-columns: 40px 1fr; gap: 4px 12px; align-items: start; padding: 12px 14px 12px 12px; border-radius: 18px; background: var(--card); box-shadow: inset 0 0 0 2px var(--line); cursor: pointer; animation: lineIn .35s var(--ease); opacity: .72; transition: opacity .3s; }
+.sline.cur { opacity: 1; box-shadow: inset 0 0 0 2px var(--cobalt); }
+.sline .es { font-family: var(--f-display); font-size: 19px; font-weight: 500; line-height: 1.3; }
+.sline .tr { grid-column: 2; display: none; color: var(--ink2); font-weight: 600; font-size: 15px; }
+.sline.open .tr { display: block; }
+.speak.sm { width: 40px; height: 40px; border-radius: 14px; }
+.speak.sm svg { width: 20px; height: 20px; }
+@keyframes lineIn { from { opacity: 0; transform: translateY(10px); } }
+.qtext { font-size: 22px; }

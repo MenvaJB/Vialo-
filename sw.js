@@ -6,7 +6,7 @@ const SHELL = [
   'js/app.js', 'js/util.js', 'js/icons.js', 'js/tiles.js', 'js/store.js', 'js/srs.js', 'js/content.js', 'js/audio.js',
   'js/session.js', 'js/ex.js', 'js/asr.js', 'js/fx.js', 'js/vendor/fsrs.mjs',
   'js/screens/home.js', 'js/screens/run.js', 'js/screens/games.js', 'js/screens/review.js', 'js/screens/me.js', 'js/screens/onboarding.js',
-  'data/core.json', 'data/a1.json',
+  'data/core.json', 'data/a1.json', 'data/x-a1.json',
   'fonts/fraunces-latin-full-normal.woff2', 'fonts/bricolage-grotesque-latin-wght-normal.woff2',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',
 ];

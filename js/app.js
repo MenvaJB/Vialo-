@@ -1,8 +1,8 @@
 // Vialo — app shell: theme, navigation, tab bar, boot.
 import { h } from './util.js';
 import { icon } from './icons.js';
-import { loadCore } from './content.js';
-import { get, onChange, refreshStreak } from './store.js';
+import { loadCore, C } from './content.js';
+import { get, save, onChange, refreshStreak } from './store.js';
 import { dueCount } from './srs.js';
 import { sfx, unlock } from './audio.js';
 import { homeScreen } from './screens/home.js';
@@ -45,11 +45,23 @@ export function tab(name = currentTab) {
 // Full-screen flows (lessons, games) hand back here when done.
 export const home = () => tab('home');
 
+// Units finished before the extra speaking/story steps existed stay "finished" for progression.
+function markLegacy() {
+  const S = get();
+  if (S.xmig) return;
+  for (const p of C().plan) {
+    const pr = S.progress[p.id];
+    if (pr && pr.done.filter(k => k < p.nb).length >= p.nb) pr.legacy = true;
+  }
+  S.xmig = 1; save();
+}
+
 async function boot() {
   applyTheme();
   try { await loadCore(); }
   catch { root.replaceChildren(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, 'Kon de lessen niet laden. Check je verbinding en probeer opnieuw.')); }
   refreshStreak();
+  markLegacy();
   document.addEventListener('pointerdown', unlock, { once: true, capture: true });
   if (!get().profile) onboarding(() => tab('home'));
   else tab('home');

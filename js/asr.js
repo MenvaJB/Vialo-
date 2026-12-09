@@ -196,13 +196,13 @@ export function align(target, heard) {
 export const passMark = (n) => n <= 3 ? 1 : n <= 5 ? 0.8 : 0.78;
 
 /** Best verdict over all acceptable forms and all recogniser candidates. */
-export function judge(forms, heardList) {
+export function judge(forms, heardList, slack = 0) {
   let best = null;
   for (const f of forms) for (const hd of (heardList.length ? heardList : [''])) {
     const a = align(f, hd);
     if (!best || a.ratio > best.ratio) best = { ...a, form: f, heard: hd };
   }
-  best.pass = best.ratio >= passMark(best.T.length);
+  best.pass = best.ratio >= passMark(best.T.length) - (best.T.length > 3 ? slack : 0);
   best.perfect = best.ratio === 1;
   return best;
 }

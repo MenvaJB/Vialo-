@@ -2,9 +2,9 @@
 import { h, svg, dayKey } from '../util.js';
 import { icon } from '../icons.js';
 import { C, getUnit, steps, LVLS } from '../content.js';
+import { buildLesson, buildDialog, buildSpeak, buildStory } from '../session.js';
 import { get, today, lessonsDone, markLesson, openUnit } from '../store.js';
 import { tileSVG, patternSVG, LEVELS } from '../tiles.js';
-import { buildLesson, buildDialog } from '../session.js';
 import { runSession } from './run.js';
 import { root, home } from '../app.js';
 import { sfx } from '../audio.js';
@@ -20,7 +20,7 @@ export function startIndex() {
 // The unit the learner is working on: first unfinished unit from their start level.
 export function currentUnit() {
   const plan = C().plan;
-  for (let i = startIndex(); i < plan.length; i++) if (lessonsDone(plan[i].id).length < plan[i].n) return i;
+  for (let i = startIndex(); i < plan.length; i++) if (needed(plan[i])) return i;
   return plan.length - 1;
 }
 export function unitState(i, cur = currentUnit()) {
@@ -107,6 +107,13 @@ export function homeScreen() {
       h('span', null, h('i', { style: { boxShadow: 'inset 0 0 0 2px var(--line2)' } }), 'Nog te doen'))));
 }
 
+const STEP_ICON = { dlg: 'chat', speak: 'mic', story: 'book' };
+// still part of the main path? (units completed before the extra steps existed only need their core steps)
+function needed(p) {
+  const d = lessonsDone(p.id);
+  return get().progress[p.id]?.legacy ? d.filter(k => k < p.nb).length < p.nb : d.length < p.n;
+}
+
 // Bottom sheet with all steps of a unit.
 export async function unitSheet(i) {
   const p = C().plan[i];
@@ -119,8 +126,8 @@ export async function unitSheet(i) {
   const name = h('div', { class: 'lesson-name' });
   const go = h('button', { class: 'btn block', style: { '--c': LEVELS[p.lvl].c, '--cd': LEVELS[p.lvl].ink } });
   const dots = h('div', { class: 'lessons' }, S.map((s, k) => h('button', {
-    class: 'lesson-dot' + (s.kind === 'dlg' ? ' dlg' : '') + (done.includes(k) ? ' done' : ''), style: { '--c': LEVELS[p.lvl].c },
-    onclick: () => { sfx('tap'); sel = k; upd(); } }, s.kind === 'dlg' ? icon('chat') : k + 1 - S.slice(0, k).filter(x => x.kind === 'dlg').length)));
+    class: 'lesson-dot' + (s.kind !== 'lesson' ? ' dlg' : '') + (done.includes(k) ? ' done' : ''), style: { '--c': LEVELS[p.lvl].c },
+    onclick: () => { sfx('tap'); sel = k; upd(); } }, s.kind !== 'lesson' ? icon(STEP_ICON[s.kind]) : k + 1 - S.slice(0, k).filter(x => x.kind !== 'lesson').length)));
   function upd() {
     [...dots.children].forEach((d, k) => d.classList.toggle('next', k === sel && !done.includes(k)));
     [...dots.children].forEach((d, k) => d.style.transform = k === sel ? 'scale(1.08)' : '');
@@ -146,7 +153,7 @@ export async function startStep(i, k) {
   const unit = await getUnit(p.id);
   const S = steps(unit), step = S[k];
   const repeat = lessonsDone(p.id).includes(k);
-  const queue = step.kind === 'dlg' ? buildDialog(unit, step) : buildLesson(unit, step, repeat);
+  const queue = step.kind === 'dlg' ? buildDialog(unit, step) : step.kind === 'speak' ? buildSpeak(unit, step) : step.kind === 'story' ? buildStory(unit, step) : buildLesson(unit, step, repeat);
   const before = lessonsDone(p.id).length / p.n;
   runSession(root, {
     kind: 'lesson', queue,

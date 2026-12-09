@@ -82,6 +82,20 @@ export function buildLesson(unit, step, repeat = false) {
 
 export const buildDialog = (unit, step) => [{ type: 'chat', d: step.d, u: unit.id, lvl: unit.lvl }];
 
+// Speaking lesson: first shadow each model sentence, then produce it from a Dutch cue or a spoken question.
+export function buildSpeak(unit, step) {
+  const items = step.sp.items.map(it => ({ es: it.es, nl: it.nl, alt: it.alt || [], q: it.q }));
+  const q = items.map(it => ({ type: 'speak', item: { ...it, nl: it.nl.replace(/^Antwoord:\s*/i, '') } }));
+  shuffle(items).forEach(it => q.push({ type: 'speak', produce: true, q: it.q, item: it }));
+  return q;
+}
+
+// Story: read along, then three comprehension questions.
+export function buildStory(unit, step) {
+  const st = step.st;
+  return [{ type: 'story', st }, ...st.qs.map(q => ({ type: 'storyq', q, title: st.title }))];
+}
+
 // Review: pick the exercise by how stable the memory is (recognition → production).
 function reviewEx(d, P) {
   const pool = P || reviewPool();
