@@ -2,7 +2,7 @@
 // api.answer(ok, info) → feedback sheet; api.next() → move on ungraded; api.grade(item, ok) → silent SRS grade.
 import { h, shuffle, norm, sleep, haptic } from './util.js';
 import { icon } from './icons.js';
-import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech } from './audio.js';
+import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech, prefetchSpeech } from './audio.js';
 import { get } from './store.js';
 import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgress, modelProgress, toPCM16k, transcribe, judge, markup } from './asr.js';
 
@@ -258,6 +258,7 @@ export const RENDER = {
   // A short graded story: lines appear one by one with audio; tap a line for its translation.
   story(ex, api) {
     const st = ex.st;
+    st.lines.forEach(l => prefetchSpeech(l[0]));
     const list = h('div', { class: 'story' });
     let i = 0;
     api.stage.append(prompt('Verhaal', h('div', { class: 'story-title' }, st.title, h('span', null, st.nl))), list);
@@ -294,6 +295,7 @@ export const RENDER = {
 
   chat(ex, api) {
     const d = ex.d;
+    d.lines.forEach(l => prefetchSpeech(l.npc));
     const showNl = ['A1', 'A2'].includes(ex.lvl);
     const chat = h('div', { class: 'chat' }, h('div', { class: 'scene' }, d.scene));
     const replies = h('div', { class: 'replies' });

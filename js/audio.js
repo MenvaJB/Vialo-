@@ -1,5 +1,6 @@
 // Speech (es-ES TTS), sound effects (WebAudio) and voice recording.
 import { get } from './store.js';
+import { audioPath, speechText } from './akey.js';
 
 const synth = window.speechSynthesis;
 let voices = [];
@@ -19,7 +20,7 @@ if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices)
 export const esVoices = () => voices;
 
 function voiceFor(alt) {
-  const pref = get().settings.voice;
+  const pref = get().settings.stem;
   const main = voices.find(v => v.name === pref) || voices[0];
   if (!alt) return main;
   return voices.find(v => v !== main && /^es[-_]ES/i.test(v.lang) && !NOVELTY.test(v.name)) || main;
@@ -29,20 +30,75 @@ let unlocked = false;
 export function unlock() {
   if (unlocked) return;
   unlocked = true;
+  try { player.src = SILENT; player.play().catch(() => {}); } catch {}   // iOS: an element started inside a tap may play later without one
   try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth?.speak(u); } catch {}
   ctx();
 }
 
 let current = null;
-// alt: second speaker (other voice or lower pitch) for dialogues.
-export function speak(text, { rate, alt = false, slow = false } = {}) {
+
+/* ───── recorded voice (pre-generated clips in /audio), speech synthesis as fallback ───── */
+const player = new Audio();
+player.preload = 'auto';
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+const blobs = new Map(), missing = new Set();
+let req = 0, playEnd = null;
+export const recordedVoice = () => !get().settings.stem;
+
+async function clipUrl(text) {
+  const p = audioPath(text);
+  if (missing.has(p)) return null;
+  if (blobs.has(p)) { const u = blobs.get(p); blobs.delete(p); blobs.set(p, u); return u; }
+  try {
+    const r = await fetch(p);
+    if (!r.ok) { missing.add(p); return null; }
+    const u = URL.createObjectURL(await r.blob());   // blob URL: no range requests through the service worker
+    blobs.set(p, u);
+    if (blobs.size > 60) { const [k, v] = blobs.entries().next().value; URL.revokeObjectURL(v); blobs.delete(k); }
+    return u;
+  } catch { return null; }
+}
+export function prefetchSpeech(text) { if (text && recordedVoice()) clipUrl(speechText(text)); }
+
+function playClip(url, rate) {
   return new Promise(res => {
-    if (!synth || !text) return res();
+    playEnd?.();
+    let settled = false;
+    const fin = (ok) => { if (settled) return; settled = true; if (playEnd === stop) playEnd = null; res(ok); };
+    const stop = () => fin(true);
+    playEnd = stop;
+    player.onended = () => fin(true);
+    player.onerror = () => fin(false);
+    player.src = url;
+    player.preservesPitch = true; player.webkitPreservesPitch = true;
+    player.playbackRate = rate;
+    player.defaultPlaybackRate = rate;
+    player.play().catch(() => fin(false));
+  });
+}
+
+// alt: second speaker (other voice or lower pitch) for dialogues — only used by the synthetic voice.
+export async function speak(text, { rate, alt = false, slow = false } = {}) {
+  if (!text) return;
+  const r = (rate || get().settings.rate) * (slow ? 0.7 : 1);
+  if (recordedVoice()) {
+    stopSpeech();
+    const my = req;
+    const url = await clipUrl(speechText(text));
+    if (my !== req) return;                    // stopped or superseded while loading
+    if (url && await playClip(url, Math.max(0.5, Math.min(1.6, r / 0.95)))) return;
+  }
+  return speakSynth(text, { r, alt });
+}
+
+function speakSynth(text, { r, alt }) {
+  return new Promise(res => {
+    if (!synth) return res();
     synth.cancel();
     const u = new SpeechSynthesisUtterance(text.replace(/___/g, '…'));
     const v = voiceFor(alt);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = 'es-ES';
-    u.rate = (rate || get().settings.rate) * (slow ? 0.68 : 1);
+    u.rate = r;
     u.pitch = alt && voiceFor(true) === voiceFor(false) ? 0.82 : 1;
     let done = false;
     const end = () => { if (!done) { done = true; current = null; res(); } };
@@ -52,8 +108,8 @@ export function speak(text, { rate, alt = false, slow = false } = {}) {
     setTimeout(() => synth.speak(u), 40);
   });
 }
-export function stopSpeech() { try { synth?.cancel(); } catch {} }
-export const speaking = () => !!current;
+export function stopSpeech() { req++; try { synth?.cancel(); } catch {} try { player.pause(); } catch {} playEnd?.(); playEnd = null; }
+export const speaking = () => !!current || !player.paused;
 
 // Bind a speak button: pulses while playing.
 export function speakBtn(btn, text, opts) {

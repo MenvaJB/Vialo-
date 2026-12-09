@@ -11,7 +11,7 @@ const DEFAULT = () => ({
   streak: { count: 0, last: null, freezes: 1, best: 0, frozen: [] },
   best: {},                      // game -> best score
   skills: { vocab: [0, 0], grammar: [0, 0], listening: [0, 0], speaking: [0, 0], writing: [0, 0] },
-  settings: { theme: 'auto', sfx: true, rate: 0.95, voice: '', autoplay: true },
+  settings: { theme: 'auto', sfx: true, rate: 0.95, stem: '', autoplay: true },
   xp: 0,
 });
 

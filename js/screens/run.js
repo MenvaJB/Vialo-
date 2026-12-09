@@ -2,7 +2,7 @@
 import { h, sleep, haptic } from '../util.js';
 import { icon } from '../icons.js';
 import { RENDER } from '../ex.js';
-import { speak, speakBtn, sfx, stopSpeech, unlock } from '../audio.js';
+import { speak, speakBtn, sfx, stopSpeech, unlock, prefetchSpeech } from '../audio.js';
 import { grade } from '../srs.js';
 import { addSession, skill, get } from '../store.js';
 import { confetti } from '../fx.js';
@@ -78,6 +78,8 @@ export function runSession(root, opts) {
     const r = RENDER[ex.type];
     if (!r) { idx++; return show(); }
     r(ex, api);
+    const nx = queue[idx + 1];
+    prefetchSpeech(nx?.item?.es); prefetchSpeech(nx?.q && typeof nx.q === 'string' ? nx.q : null);
   }
 
   function record(item, ok, ms) {

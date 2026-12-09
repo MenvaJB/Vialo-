@@ -40,8 +40,8 @@ export function meScreen() {
 
   const voices = esVoices();
   const vsel = h('select', { style: { maxWidth: '150px', border: 0, background: 'var(--bg2)', borderRadius: '10px', padding: '8px', fontWeight: 700 },
-    onchange: (e) => { setSetting('voice', e.target.value); speak('Hola, ¿qué tal? Soy tu voz en español.'); } },
-    h('option', { value: '' }, 'Automatisch'), voices.map(v => h('option', { value: v.name, selected: v.name === set.voice }, v.name.replace(/\s*\(.*\)/, ''))));
+    onchange: (e) => { setSetting('stem', e.target.value); speak('Hola, ¿qué tal? Soy tu voz en español.'); } },
+    h('option', { value: '' }, 'Lucía (Vialo)'), voices.map(v => h('option', { value: v.name, selected: v.name === set.stem }, v.name.replace(/\s*\(.*\)/, ''))));
 
   const body = h('div', { class: 'stagger' },
     h('div', { class: 'me-head' }, h('div', { class: 'avatar' }, name[0].toUpperCase()),
@@ -61,7 +61,7 @@ export function meScreen() {
       row('target', 'Dagdoel', null, seg([[5, '5'], [10, '10'], [15, '15'], [20, '20']], S.profile?.goal || 10, v => setProfile({ goal: v }))),
       row('snail', 'Spreektempo', null, seg([[0.8, 'Rustig'], [0.95, 'Normaal'], [1.08, 'Vlot']], set.rate, v => { setSetting('rate', v); speak('Así suena mi voz.'); })),
       hasNative() ? row('mic', 'Uitspraakcheck', null, seg([['native', 'Snel'], ['whisper', 'Op toestel']], engine(), v => setEngine(v))) : null,
-      row('voice', 'Stem', voices.length ? null : 'Geen Spaanse stem gevonden', voices.length ? vsel : null),
+      row('voice', 'Stem', null, vsel),
       row('speaker', 'Automatisch voorlezen', null, sw(set.autoplay, v => setSetting('autoplay', v))),
       row('sparkle', 'Geluidjes', null, sw(set.sfx, v => setSetting('sfx', v)))),
     h('p', { class: 'muted', style: { padding: '12px 26px 0', fontSize: '13.5px', fontWeight: 600 } },
