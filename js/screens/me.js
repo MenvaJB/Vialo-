@@ -1,4 +1,5 @@
 // Ik: progress, activity, skills and settings.
+import { engine, setEngine, hasNative } from '../asr.js';
 import { h, dayKey, toast } from '../util.js';
 import { icon } from '../icons.js';
 import { get, setSetting, setProfile, exportCode, importCode, reset } from '../store.js';
@@ -59,6 +60,7 @@ export function meScreen() {
       row('moon', 'Weergave', null, seg([['auto', 'Auto'], ['light', 'Licht'], ['dark', 'Donker']], set.theme, v => { setSetting('theme', v); applyTheme(); })),
       row('target', 'Dagdoel', null, seg([[5, '5'], [10, '10'], [15, '15'], [20, '20']], S.profile?.goal || 10, v => setProfile({ goal: v }))),
       row('snail', 'Spreektempo', null, seg([[0.8, 'Rustig'], [0.95, 'Normaal'], [1.08, 'Vlot']], set.rate, v => { setSetting('rate', v); speak('Así suena mi voz.'); })),
+      hasNative() ? row('mic', 'Uitspraakcheck', null, seg([['native', 'Snel'], ['whisper', 'Op toestel']], engine(), v => setEngine(v))) : null,
       row('voice', 'Stem', voices.length ? null : 'Geen Spaanse stem gevonden', voices.length ? vsel : null),
       row('speaker', 'Automatisch voorlezen', null, sw(set.autoplay, v => setSetting('autoplay', v))),
       row('sparkle', 'Geluidjes', null, sw(set.sfx, v => setSetting('sfx', v)))),

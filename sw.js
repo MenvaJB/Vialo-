@@ -1,9 +1,10 @@
 // Vialo service worker: pages network-first (updates arrive right away), assets stale-while-revalidate.
-const V = 'vialo2-1';
+const V = 'vialo2-2';
+const ASR = 'vialo-asr-1';   // big speech-recognition runtime: cache-first, kept across app updates
 const SHELL = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/icons.js', 'js/tiles.js', 'js/store.js', 'js/srs.js', 'js/content.js', 'js/audio.js',
-  'js/session.js', 'js/ex.js', 'js/fx.js', 'js/vendor/fsrs.mjs',
+  'js/session.js', 'js/ex.js', 'js/asr.js', 'js/fx.js', 'js/vendor/fsrs.mjs',
   'js/screens/home.js', 'js/screens/run.js', 'js/screens/games.js', 'js/screens/review.js', 'js/screens/me.js', 'js/screens/onboarding.js',
   'data/core.json', 'data/a1.json',
   'fonts/fraunces-latin-full-normal.woff2', 'fonts/bricolage-grotesque-latin-wght-normal.woff2',
@@ -20,9 +21,18 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (url.href.startsWith('https://cdn.jsdelivr.net/npm/@huggingface/transformers@')) {
+    e.respondWith(caches.open(ASR).then(async c => (await c.match(req)) || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; })));
+    return;
+  }
   if (url.origin !== location.origin) return;
   if (!url.pathname.startsWith(new URL(self.registration.scope).pathname) || url.pathname.includes('/klassiek/')) return;
 
+  if (url.pathname.includes('/vendor/asr/')) {
+    if (url.pathname.includes('/models/')) return;   // transformers.js keeps its own model cache
+    e.respondWith(caches.open(ASR).then(async c => (await c.match(req)) || fetch(req).then(res => { if (res.ok) c.put(req, res.clone()); return res; })));
+    return;
+  }
   if (req.mode === 'navigate') {
     e.respondWith(fetch(req).then(res => { const copy = res.clone(); caches.open(V).then(c => c.put(req, copy)); return res; })
       .catch(() => caches.match(req).then(r => r || caches.match('index.html'))));

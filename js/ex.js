@@ -4,6 +4,7 @@ import { h, shuffle, norm, sleep, haptic } from './util.js';
 import { icon } from './icons.js';
 import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech } from './audio.js';
 import { get } from './store.js';
+import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgress, modelProgress, toPCM16k, transcribe, judge, markup } from './asr.js';
 
 const spk = (text, cls = '', opts) => speakBtn(h('button', { class: 'speak ' + cls, 'aria-label': 'Luister' }, icon(opts?.slow ? 'snail' : 'speaker')), text, opts);
 const prompt = (hint, main) => h('div', { class: 'prompt' }, h('span', { class: 'hint' }, hint), main);
@@ -148,47 +149,103 @@ export const RENDER = {
 
   speak(ex, api) {
     const it = ex.item;
-    const recBtn = h('button', { class: 'rec', 'aria-label': 'Opnemen' }, icon('mic'));
+    const forms = [...new Set([it.es, ...[].concat(Array.isArray(it.alt) ? it.alt : it.alt?.es || []), ...it.es.split('/').map(x => x.trim())].filter(x => typeof x === 'string' && x))];
+    const recBtn = h('button', { class: 'rec', 'aria-label': 'Spreek in' }, icon('mic'));
     const wave = h('div', { class: 'wave' }, Array.from({ length: 16 }, () => h('i')));
-    const area = h('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' } }, recBtn, wave);
-    api.stage.append(prompt('Zeg het hardop', null), h('div', { class: 'speakcard' },
-      h('div', { class: 'es' }, it.es), h('div', { class: 'nl' }, it.nl),
-      h('div', { style: { display: 'flex', gap: '12px' } }, spk(it.es), spk(it.es, 'slow', { slow: true })), area));
-    auto(it.es);
-    let stop = null, url = null;
-    const rate = () => {
-      api.dock.innerHTML = '';
-      const row = h('div', { class: 'row' },
-        h('button', { class: 'btn ghost', style: { flex: 1 }, onclick: () => api.answer(false, { es: it.es, nl: it.nl, skill: 'speaking', soft: true }) }, 'Nog lastig'),
-        h('button', { class: 'btn verde', style: { flex: 1 }, onclick: () => api.answer(true, { es: it.es, nl: it.nl, skill: 'speaking' }) }, 'Klonk goed'));
-      api.dock.append(row);
+    const status = h('div', { class: 'rec-status' });
+    const heardEl = h('div', { class: 'heard' });
+    const area = h('div', { class: 'rec-area' }, recBtn, wave, status);
+    const sent = h('div', { class: 'es saywords' });
+    const paint = (form, hit, live) => sent.replaceChildren(...markup(form, hit).map(w => h('span', { class: w.ok == null ? '' : w.ok ? 'hit' : live ? '' : 'miss' }, w.text)));
+    paint(forms[0], []);
+    api.stage.append(prompt(ex.q ? 'Antwoord hardop' : 'Zeg het hardop', null), h('div', { class: 'speakcard' },
+      ex.q ? h('div', { class: 'q' }, ex.q) : null,
+      ex.q ? null : sent, h('div', { class: 'nl' }, it.nl),
+      ex.q ? null : h('div', { style: { display: 'flex', gap: '12px' } }, spk(it.es), spk(it.es, 'slow', { slow: true })),
+      heardEl, area));
+    if (!ex.q) auto(it.es);
+    const info = (extra) => ({ es: it.es, nl: it.nl, skill: 'speaking', ...extra });
+    const selfRate = (msg) => {
+      status.textContent = msg; recBtn.remove(); wave.remove();
+      api.dock.replaceChildren(h('div', { class: 'row' },
+        h('button', { class: 'btn ghost', style: { flex: 1 }, onclick: () => api.answer(false, info({ soft: true })) }, 'Nog lastig'),
+        h('button', { class: 'btn verde', style: { flex: 1 }, onclick: () => api.answer(true, info()) }, 'Klonk goed')));
     };
-    if (!canRecord()) {
-      recBtn.remove(); wave.remove();
-      area.append(h('p', { class: 'muted center', style: { fontWeight: 600 } }, 'Zeg de zin hardop, net als de stem.'));
-      rate(); return;
-    }
-    recBtn.addEventListener('click', async () => {
-      if (stop) {
-        url = await stop(); stop = null; recBtn.classList.remove('on'); recBtn.replaceChildren(icon('mic'));
-        wave.querySelectorAll('i').forEach(i => i.style.height = '8px');
-        area.replaceChildren(h('div', { class: 'compare' },
-          h('div', null, spk(it.es), h('div', { class: 'lbl' }, 'Origineel')),
-          h('div', null, h('button', { class: 'speak', style: { '--c': 'var(--terra)' }, onclick: async (e) => { const b = e.currentTarget; b.classList.add('playing'); await playUrl(url); b.classList.remove('playing'); } }, icon('replay')), h('div', { class: 'lbl' }, 'Jij')),
-          h('div', null, h('button', { class: 'speak slow', style: { width: '72px', height: '72px', borderRadius: '22px' }, onclick: () => { area.replaceChildren(recBtn, wave); recBtn.click(); } }, icon('mic')), h('div', { class: 'lbl' }, 'Opnieuw'))));
-        await playUrl(url);
-        rate();
+    if (!hasNative() && !canRecord()) return selfRate('Zeg de zin hardop, net als de stem.');
+    if (engine() === 'whisper') loadWhisper().catch(() => {});
+
+    let busy = false, stopFn = null, tries = 0, lastUrl = null;
+    const bars = [...wave.children];
+    const level = (lv) => bars.forEach((b, i) => b.style.height = (8 + Math.max(0, lv * 36 * (0.5 + Math.abs(Math.sin(i * 1.7 + Date.now() / 120))))) + 'px');
+    const idle = () => { recBtn.classList.remove('on', 'wait'); recBtn.replaceChildren(icon('mic')); bars.forEach(b => b.style.height = '8px'); };
+    const showLoad = (p) => { status.textContent = p < 1 ? `Spraakherkenning laden… ${Math.round(p * 100)}%` : 'Even luisteren…'; };
+
+    async function verdict(heardList) {
+      idle(); busy = false;
+      const v = judge(forms, heardList);
+      if (!ex.q || v.pass) paint(v.form, v.hit, false);
+      heardEl.replaceChildren(v.heard ? h('span', null, h('b', null, 'Wij hoorden '), '“' + v.heard + '”') : h('span', null, 'We hoorden niets.'));
+      if (lastUrl) heardEl.append(h('button', { class: 'mini-play', 'aria-label': 'Jouw opname', onclick: () => playUrl(lastUrl) }, icon('replay')));
+      tries++;
+      if (v.pass) {
+        sfx('ok');
+        const missed = markup(v.form, v.hit).filter(w => w.ok === false).map(w => w.text.replace(/[¿?¡!.,;:]/g, ''));
+        status.textContent = '';
+        await sleep(650);
+        api.answer(true, info({ es: v.form, why: missed.length ? 'Bijna perfect — oefen nog: ' + missed.join(', ') : '' }));
         return;
       }
-      try {
-        stopSpeech();
-        const bars = [...wave.children];
-        stop = await startRecording(lv => bars.forEach((b, i) => b.style.height = (8 + Math.max(0, lv * 36 * (0.5 + Math.abs(Math.sin(i * 1.7 + Date.now() / 120))))) + 'px'));
-        recBtn.classList.add('on'); recBtn.replaceChildren(icon('stop')); haptic();
-      } catch {
-        area.replaceChildren(h('p', { class: 'muted center', style: { fontWeight: 600 } }, 'Geen microfoon. Zeg het gewoon hardop.'));
-        rate();
+      haptic('heavy');
+      if (tries >= 3) { await sleep(500); api.answer(false, info({ soft: true, why: v.heard ? 'Wij hoorden: “' + v.heard + '”' : '' })); return; }
+      status.textContent = v.heard ? 'Nog niet helemaal. Luister en probeer opnieuw.' : 'Niets gehoord. Tik en spreek duidelijk.';
+      api.dock.replaceChildren(h('button', { class: 'btn quiet block', onclick: () => api.answer(false, info({ soft: true })) }, 'Verder'));
+    }
+
+    async function goNative() {
+      const ses = listenNative({ onInterim: (t) => { const v = judge(forms, [t]); paint(v.form, v.hit, true); } });
+      stopFn = () => ses.stop();
+      recBtn.classList.add('on'); recBtn.replaceChildren(icon('stop')); status.textContent = 'Ik luister…';
+      let pulse = setInterval(() => level(0.25 + Math.random() * 0.4), 90);
+      try { const list = await ses.done; clearInterval(pulse); stopFn = null; await verdict(list); }
+      catch (e) {
+        clearInterval(pulse); stopFn = null; idle(); busy = false;
+        if (canRecord()) { setEngine('whisper'); loadWhisper().catch(() => {}); status.textContent = 'Tik nog een keer en spreek in.'; }
+        else selfRate('Spraakherkenning werkt hier niet. Zeg het hardop.');
       }
+    }
+
+    async function goWhisper() {
+      let heardLoud = false, quietSince = 0, t0 = Date.now();
+      const stopRec = await startRecording((lv) => {
+        level(lv);
+        const now = Date.now();
+        if (lv > 0.14) { heardLoud = true; quietSince = 0; }
+        else if (heardLoud && lv < 0.05) { quietSince ||= now; if (now - quietSince > 1300) finish(); }
+        if (now - t0 > 12000) finish();
+      });
+      recBtn.classList.add('on'); recBtn.replaceChildren(icon('stop')); status.textContent = 'Ik luister… tik als je klaar bent';
+      let finished = false;
+      async function finish() {
+        if (finished) return; finished = true; stopFn = null;
+        const url = await stopRec(); lastUrl = url;
+        idle(); recBtn.classList.add('wait'); recBtn.replaceChildren(h('span', { class: 'spin' }));
+        const off = onModelProgress(showLoad); showLoad(modelProgress());
+        try {
+          const blob = await (await fetch(url)).blob();
+          const text = await transcribe(await toPCM16k(blob));
+          off(); await verdict(text ? [text] : []);
+        } catch (e) { off(); idle(); busy = false; console.warn(e); selfRate('Controle lukt nu niet. Zeg het hardop.'); }
+      }
+      stopFn = finish;
+    }
+
+    recBtn.addEventListener('click', async () => {
+      if (stopFn) { haptic(); return stopFn(); }
+      if (busy) return;
+      busy = true; stopSpeech(); haptic(); heardEl.replaceChildren(); api.dock.replaceChildren(h('button', { class: 'btn quiet block', onclick: () => api.answer(false, info({ soft: true })) }, 'Verder'));
+      if (!ex.q) paint(forms[0], []);
+      try { engine() === 'native' ? await goNative() : await goWhisper(); }
+      catch { busy = false; idle(); selfRate('Geen microfoon. Zeg het hardop.'); }
     });
     api.quiet('Kan nu niet praten', () => api.skip());
   },
