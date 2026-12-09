@@ -28,9 +28,32 @@ function load() {
     return { ...d, ...s, settings: { ...d.settings, ...(s.settings || {}) }, streak: { ...d.streak, ...(s.streak || {}) }, skills: { ...d.skills, ...(s.skills || {}) } };
   } catch { return DEFAULT(); }
 }
+// Second copy in IndexedDB: if localStorage is ever cleared on its own, progress comes back from here.
+const IDB = 'vialo-store';
+function idb(mode, fn) {
+  return new Promise((res) => {
+    try {
+      const r = indexedDB.open(IDB, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => { const db = r.result; const t = db.transaction('kv', mode); const q = fn(t.objectStore('kv')); t.oncomplete = () => { res(q?.result); db.close(); }; t.onerror = () => { res(null); db.close(); }; };
+      r.onerror = () => res(null);
+    } catch { res(null); }
+  });
+}
+const mirror = () => idb('readwrite', st => st.put(JSON.stringify(state), KEY));
+// On boot: ask the browser to keep our data, and restore from the mirror when localStorage came back empty.
+export async function guard() {
+  try { if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist(); } catch {}
+  let hasLocal = false; try { hasLocal = !!localStorage.getItem(KEY); } catch {}
+  if (hasLocal) { mirror(); return false; }
+  const raw = await idb('readonly', st => st.get(KEY));
+  if (!raw) return false;
+  try { const s = JSON.parse(raw); if (s?.v === 9 && s.profile) { state = { ...DEFAULT(), ...s, settings: { ...DEFAULT().settings, ...(s.settings || {}) } }; save(true); return true; } } catch {}
+  return false;
+}
 export function save(now = false) {
   clearTimeout(timer);
-  const w = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+  const w = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} mirror(); };
   if (now) w(); else timer = setTimeout(w, 250);
   listeners.forEach(f => f(state));
 }

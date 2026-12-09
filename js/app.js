@@ -2,7 +2,7 @@
 import { h } from './util.js';
 import { icon } from './icons.js';
 import { loadCore, C } from './content.js';
-import { get, save, onChange, refreshStreak } from './store.js';
+import { get, save, onChange, refreshStreak, guard } from './store.js';
 import { dueCount } from './srs.js';
 import { sfx, unlock } from './audio.js';
 import { homeScreen } from './screens/home.js';
@@ -60,6 +60,7 @@ async function boot() {
   applyTheme();
   try { await loadCore(); }
   catch { root.replaceChildren(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, 'Kon de lessen niet laden. Check je verbinding en probeer opnieuw.')); }
+  await guard();
   refreshStreak();
   markLegacy();
   document.addEventListener('pointerdown', unlock, { once: true, capture: true });

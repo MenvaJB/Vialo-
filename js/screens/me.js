@@ -64,7 +64,7 @@ export function meScreen() {
       row('voice', 'Stem', null, vsel),
       row('speaker', 'Automatisch voorlezen', null, sw(set.autoplay, v => setSetting('autoplay', v))),
       row('sparkle', 'Geluidjes', null, sw(set.sfx, v => setSetting('sfx', v)))),
-    h('p', { class: 'muted', style: { padding: '12px 26px 0', fontSize: '13.5px', fontWeight: 600 } },
+    set.stem && h('p', { class: 'muted', style: { padding: '12px 26px 0', fontSize: '13.5px', fontWeight: 600 } },
       'Tip voor iPhone: Instellingen › Toegankelijkheid › Gesproken materiaal › Stemmen › Spaans (Spanje) › download “Mónica (Verbeterd)”. Dat klinkt veel natuurlijker.'),
     h('div', { class: 'section-t' }, h('h2', null, 'Jouw gegevens')),
     h('div', { class: 'list' },
@@ -79,9 +79,15 @@ export function meScreen() {
         try { importCode(c); toast('Teruggezet'); tab('home'); } catch { toast('Die code werkt niet'); }
       }),
       row('trash', 'Opnieuw beginnen', 'Wist al je voortgang', icon('next'), () => { if (confirm('Alles wissen en opnieuw beginnen?')) { reset(); location.reload(); } })),
+    h('p', { class: 'muted', style: { padding: '12px 26px 0', fontSize: '13.5px', fontWeight: 600 } },
+      installed()
+        ? 'Je voortgang staat veilig op dit toestel. Maak af en toe een back-up als je van telefoon wisselt.'
+        : 'Zet Vialo op je beginscherm (Safari: deel-knop › Zet op beginscherm), dan blijft je voortgang altijd bewaard. Anders kan de browser hem na een tijdje wissen.'),
     h('p', { class: 'center faint', style: { padding: '20px', fontSize: '12.5px', fontWeight: 600 } }, 'Vialo · Spaans uit Spanje · ', h('a', { href: 'klassiek/', style: { color: 'inherit' } }, 'oude versie')));
   return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, body));
 }
 function kpi(ic, c, bg, val, label) {
   return h('div', { class: 'kpi' }, h('div', { class: 'ki', style: { background: bg, color: c } }, icon(ic)), h('div', null, h('b', null, val), h('span', null, label)));
 }
+
+const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
