@@ -5,7 +5,8 @@ import { RENDER } from '../ex.js';
 import { speak, speakBtn, sfx, stopSpeech, unlock, prefetchSpeech } from '../audio.js';
 import { grade } from '../srs.js';
 import { addSession, skill, get } from '../store.js';
-import { confetti } from '../fx.js';
+import { confetti, sparkle, floatXP, banner, countUp } from '../fx.js';
+import { icon as ic } from '../icons.js';
 
 const PRAISE = ['¡Muy bien!', '¡Genial!', '¡Perfecto!', '¡Eso es!', '¡Olé!', '¡Bravo!', '¡Exacto!', '¡Qué bien!'];
 const SOFT = ['Bijna', 'Net niet', 'Nog even'];
@@ -17,7 +18,7 @@ export function runSession(root, opts) {
   const total = queue.length;
   const retried = new Set();
   const results = new Map();               // item key -> { item, ok, ms }
-  let idx = 0, combo = 0, bestCombo = 0, xp = 0, right = 0, wrong = 0;
+  let gain = 10, idx = 0, combo = 0, bestCombo = 0, xp = 0, right = 0, wrong = 0;
   const t0 = Date.now();
 
   const bar = h('b', { style: { width: '0%' } });
@@ -47,7 +48,9 @@ export function runSession(root, opts) {
     if (idx >= queue.length) return finish();
     const ex = queue[idx];
     const done = Math.min(idx, total);
-    bar.style.width = Math.max(4, done / Math.max(total, queue.length) * 100) + '%';
+    const w = Math.max(4, done / Math.max(total, queue.length) * 100) + '%';
+    if (bar.style.width && bar.style.width !== w) { bar.classList.remove('grow'); void bar.offsetWidth; bar.classList.add('grow'); }
+    bar.style.width = w;
     stage.replaceChildren(); dock.replaceChildren(); stage.scrollTop = 0; stage.dataset.type = ex.type + (ex.mode ? '-' + ex.mode : '') + (ex.listen ? '-listen' : '');
     stage.classList.remove('enter'); void stage.offsetWidth; stage.classList.add('enter');
     const started = Date.now();
@@ -67,7 +70,8 @@ export function runSession(root, opts) {
         const ms = Date.now() - started;
         if (ex.item) record(ex.item, ok, ms);
         if (info.skill) skill(info.skill, ok);
-        if (ok) { right++; setCombo(combo + 1); addXP(10 + (combo >= 3 ? 5 : 0)); sfx(combo >= 3 && combo % 3 === 0 ? 'combo' : 'ok'); haptic(); }
+        if (ok) { right++; setCombo(combo + 1); gain = 10 + (combo >= 3 ? 5 : 0); addXP(gain);
+          if (combo === 3 || combo === 5 || combo === 10 || (combo > 10 && combo % 5 === 0)) setTimeout(() => banner(scr, combo + ' op rij!', combo >= 10 ? '¡Imparable!' : combo >= 5 ? '¡Estás en racha!' : '¡En racha!'), 250); sfx(combo >= 3 && combo % 3 === 0 ? 'combo' : 'ok'); haptic(); }
         else {
           wrong++; setCombo(0); sfx('bad'); haptic('heavy');
           if (!retried.has(idx) && ex.type !== 'chat' && ex.type !== 'tip') { retried.add(queue.length); queue.push(ex); }
@@ -104,6 +108,7 @@ export function runSession(root, opts) {
     sheet.append(h('button', { class: 'btn block ' + (ok || info.chat ? 'verde' : 'terra'), onclick: () => { sfx('tap'); sheet.remove(); idx++; show(); } }, 'Verder'));
     dock.replaceChildren();
     scr.append(sheet);
+    if (ok && !info.chat) { const bd = sheet.querySelector('.badge'); sparkle(bd); floatXP(sheet.querySelector('.head'), gain); }
   }
 
   async function finish() {
@@ -118,18 +123,23 @@ export function runSession(root, opts) {
 
     const words = [...results.values()].filter(r => r.item.kind === 'w').map(r => r.item.es).slice(0, 8);
     const hero = opts.tile ? opts.tile() : h('div', { class: 'score-big' }, acc + '%');
+    const nStars = acc >= 95 ? 3 : acc >= 75 ? 2 : 1;
+    const stars = h('div', { class: 'stars' }, [0, 1, 2].map(i => h('span', { class: 'star' + (i < nStars ? ' on' : ''), style: { animationDelay: (0.35 + i * 0.22) + 's' } }, ic('star'))));
+    const xpEl = h('b', null, '+' + xp), accEl = h('b', null, acc + '%');
     const res = h('div', { class: 'screen enter' },
       h('div', { class: 'result stagger' },
         hero,
+        stars,
         h('h1', null, acc >= 90 ? '¡Fenomenal!' : acc >= 70 ? '¡Muy bien!' : '¡Sigue así!'),
         h('div', { class: 'stats3' },
-          h('div', { class: 'stat' }, h('b', null, '+' + xp), h('span', null, 'XP')),
-          h('div', { class: 'stat' }, h('b', null, acc + '%'), h('span', null, 'Goed')),
+          h('div', { class: 'stat' }, xpEl, h('span', null, 'XP')),
+          h('div', { class: 'stat' }, accEl, h('span', null, 'Goed')),
           h('div', { class: 'stat' }, h('b', null, fmt(sec)), h('span', null, 'Tijd'))),
         words.length ? h('div', { class: 'learned' }, words.map(w => speakBtn(h('span', null, w), w))) : null),
       h('div', { class: 'dock' }, h('button', { class: 'btn block', onclick: () => st.grew ? streakScreen(st.streak) : opts.onExit() }, 'Verder')));
     root.replaceChildren(res);
     sfx('done'); haptic('heavy');
+    countUp(xpEl, xp, { prefix: '+', delay: 300 }); countUp(accEl, acc, { suffix: '%', delay: 450 });
     confetti(root);
   }
 
