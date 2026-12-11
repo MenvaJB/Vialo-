@@ -3,6 +3,7 @@ import { h, svg, dayKey } from '../util.js';
 import { icon } from '../icons.js';
 import { C, getUnit, steps, LVLS } from '../content.js';
 import { buildLesson, buildDialog, buildSpeak, buildStory } from '../session.js';
+import { gateFor } from '../vocab.js';
 import { get, today, lessonsDone, markLesson, openUnit } from '../store.js';
 import { tileSVG, patternSVG, LEVELS } from '../tiles.js';
 import { runSession } from './run.js';
@@ -153,7 +154,10 @@ export async function startStep(i, k) {
   const unit = await getUnit(p.id);
   const S = steps(unit), step = S[k];
   const repeat = lessonsDone(p.id).includes(k);
-  const queue = step.kind === 'dlg' ? buildDialog(unit, step) : step.kind === 'speak' ? buildSpeak(unit, step) : step.kind === 'story' ? buildStory(unit, step) : buildLesson(unit, step, repeat);
+  // Word gate: every word this step shows is taught first (and lessons with room pre-teach the next steps' words).
+  let extra = [];
+  try { extra = await gateFor(unit, k); } catch (e) { console.warn('gate', e); }
+  const queue = step.kind === 'dlg' ? buildDialog(unit, step, extra) : step.kind === 'speak' ? buildSpeak(unit, step, extra) : step.kind === 'story' ? buildStory(unit, step, extra) : buildLesson(unit, step, repeat, extra);
   const before = lessonsDone(p.id).length / p.n;
   runSession(root, {
     kind: 'lesson', queue,

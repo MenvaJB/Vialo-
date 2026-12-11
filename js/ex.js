@@ -4,19 +4,45 @@ import { h, shuffle, norm, sleep, haptic } from './util.js';
 import { icon } from './icons.js';
 import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech, prefetchSpeech } from './audio.js';
 import { get } from './store.js';
+import { gloss } from './vocab.js';
 import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgress, modelProgress, toPCM16k, transcribe, judge, markup } from './asr.js';
 
 const spk = (text, cls = '', opts) => speakBtn(h('button', { class: 'speak ' + cls, 'aria-label': 'Luister' }, icon(opts?.slow ? 'snail' : 'speaker')), text, opts);
 const prompt = (hint, main) => h('div', { class: 'prompt' }, h('span', { class: 'hint' }, hint), main);
 const auto = (text, opts) => { if (get().settings.autoplay) setTimeout(() => speak(text, opts), 260); };
 
+// Spanish text where every word can be tapped for its meaning (stories and chats).
+let popEl = null;
+function showGloss(el, g) {
+  popEl?.remove();
+  const r = el.getBoundingClientRect();
+  popEl = h('div', { class: 'gloss-pop' }, h('b', null, g.es), h('span', null, g.nl), g.note ? h('small', null, g.note) : null);
+  document.getElementById('app').append(popEl);
+  const w = popEl.offsetWidth, x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+  popEl.style.left = x + 'px';
+  popEl.style.top = Math.max(12, r.top - popEl.offsetHeight - 8) + 'px';
+  const p = popEl; setTimeout(() => { p.classList.add('out'); setTimeout(() => p.remove(), 250); }, 2600);
+}
+export function tappable(text) {
+  let start = true;
+  return h('span', null, String(text).split(/(\s+)/).map(part => {
+    if (!part.trim()) return part;
+    const atStart = start || /^[¿¡«"“—]/.test(part);
+    start = /[.!?…:]["»”)]*$/.test(part);
+    if (!atStart && /^[A-ZÁÉÍÓÚÑ]/.test(part.replace(/^[¿¡«"“(—]+/, ''))) return part;   // a name
+    const g = gloss(part);
+    if (!g) return part;
+    return h('span', { class: 'w-tap', onclick: (e) => { e.stopPropagation(); sfx('tap'); speak(g.es); showGloss(e.currentTarget, g); } }, part);
+  }));
+}
+
 export const RENDER = {
   tip(ex, api) {
     const t = ex.tip;
-    const body = h('p', { style: { display: 'none' } }, t.body);
+    const body = h('p', { style: { display: ex.quiet ? '' : 'none' } }, t.body);
     const more = h('button', { class: 'more', onclick: () => { body.style.display = ''; more.remove(); sfx('flip'); } }, 'Uitleg', icon('next'));
     api.stage.append(h('div', { class: 'stagger', style: { padding: '8px 0 20px' } },
-      h('div', { class: 'tipcard' }, h('div', { class: 'ico' }, icon('bulb')), h('h3', null, t.title), body, t.body ? more : null),
+      h('div', { class: 'tipcard' }, h('div', { class: 'ico' }, icon(ex.quiet ? 'sparkle' : 'bulb')), h('h3', null, t.title), body, t.body && !ex.quiet ? more : null),
       h('div', { class: 'ex-list' }, (t.ex || []).map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
         h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es)))));
     api.button('Begrepen', () => api.next());
@@ -91,7 +117,7 @@ export const RENDER = {
   fill(ex, api) {
     const [a, b] = ex.text.split('___');
     const gap = h('span', { class: 'gap' }, ' ');
-    api.stage.append(prompt('Vul aan', null), h('div', { class: 'cloze es' }, a, gap, b), h('div', { class: 'sub' }, ex.item.nl),
+    api.stage.append(prompt('Vul aan', null), h('div', { class: 'cloze es' }, a, gap, b), h('div', { class: 'sub' }, ex.item.nl), ex.hint ? h('div', { class: 'cue' }, icon('bulb'), ex.hint) : null,
       h('div', { class: 'opts grid2' }, ex.options.map(o => h('button', { class: 'opt es-opt', onclick: (e) => {
         if (api.locked) return;
         const ok = o === ex.answer;
@@ -139,10 +165,11 @@ export const RENDER = {
     const btn = api.button('Controleer', () => {
       // "lo / la" → either form counts; "(España)" notes are ignored.
       const base = it.es.replace(/\(.*?\)/g, '').trim();
-      const forms = [base, ...base.split('/').map(s => s.trim())].filter(Boolean);
+      const forms = [base, ...base.split('/').map(s => s.trim()), ...(ex.alts || [])].filter(Boolean);
       const exact = forms.some(f => norm(box.value) === norm(f)), loose = forms.some(f => norm(box.value, true) === norm(f, true));
       box.classList.add(loose ? 'ok' : 'bad'); box.blur();
-      api.answer(loose, { es: it.es, nl: it.nl, skill: 'writing', why: loose && !exact ? 'Let op de accenten: ' + it.es : '' });
+      const other = loose && norm(box.value, true) !== norm(base, true) ? (ex.alts || []).find(a => norm(box.value, true) === norm(a, true)) : null;
+      api.answer(loose, { es: it.es, nl: it.nl, skill: 'writing', why: other ? `Ook goed! Hier zochten we ${it.es}.` : loose && !exact ? 'Let op de accenten: ' + it.es : '' });
     }, false);
     function upd() { btn.disabled = !box.value.trim(); }
   },
@@ -268,7 +295,7 @@ export const RENDER = {
       const [es, nl] = st.lines[i++];
       const tr = h('div', { class: 'tr' }, nl);
       const line = h('div', { class: 'sline', onclick: () => { line.classList.toggle('open'); sfx('flip'); } },
-        h('div', { class: 'es' }, es), tr);
+        h('div', { class: 'es' }, tappable(es)), tr);
       line.prepend(speakBtn(h('button', { class: 'speak sm', 'aria-label': 'Luister', onclick: (e) => e.stopPropagation() }, icon('speaker')), es));
       list.append(line);
       list.querySelectorAll('.sline.cur').forEach(x => x.classList.remove('cur')); line.classList.add('cur');
@@ -312,7 +339,7 @@ export const RENDER = {
       await sleep(650);
       typing.remove();
       const nl = h('small', { class: showNl ? '' : 'reveal-blur', onclick: (e) => e.currentTarget.classList.add('shown') }, L.nl);
-      chat.append(h('div', { class: 'bub npc' }, spk(L.npc), h('div', null, L.npc, nl)));
+      chat.append(h('div', { class: 'bub npc' }, spk(L.npc), h('div', null, tappable(L.npc), nl)));
       chat.lastChild.querySelector('button').className = '';
       scroll();
       speak(L.npc, { alt: true });

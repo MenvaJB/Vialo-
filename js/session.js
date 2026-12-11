@@ -7,8 +7,8 @@ const wItem = (w, u) => ({ k: 'w:' + w[0], es: w[0], nl: w[1], note: w[2], kind:
 const sItem = (s, u) => ({ k: 's:' + s[0], es: s[0], nl: s[1], alt: s[2] || {}, kind: 's', u });
 
 // Distractor pools from the whole unit (+ fallbacks), never equal to the answer.
-function pools(unit) {
-  const W = uniq(unit.lessons.flatMap(l => l.words || []), w => w[0]);
+function pools(unit, extra = []) {
+  const W = uniq(unit.lessons.flatMap(l => l.words || []).concat(extra), w => w[0]);
   const S = uniq(unit.lessons.flatMap(l => l.sents || []), s => s[0]);
   return { W, S };
 }
@@ -21,7 +21,8 @@ const choice = (item, mode, opts) => ({ type: 'choice', mode, item, ...opts });
 
 function wordChoice(item, mode, P) {
   if (mode === 'spanish') {
-    const d = others(P.W, 0, item.es, 3);
+    const same = norm(item.nl, true);
+    const d = others(P.W.filter(w => norm(w[1], true) !== same), 0, item.es, 3);
     return choice(item, mode, { options: shuffle([item.es, ...d]), answer: item.es });
   }
   const d = others(P.W, 1, item.nl, 3);
@@ -38,30 +39,44 @@ function build(item, P, listen = false) {
     .map(x => x.replace(/^[¿¡"«]+|[.,!?;:"»…]+$/g, '')).filter(x => x && !have.has(x.toLowerCase())), x => x.toLowerCase()), t.length > 6 ? 2 : 3);
   return { type: 'build', listen, item, words: t, bank: shuffle([...t, ...extra]) };
 }
-const fill = (g, u) => ({ type: 'fill', item: { k: 'g:' + g[0], es: g[0].replace('___', g[1]), nl: g[3], kind: 'g', u }, text: g[0], answer: g[1], options: shuffle([g[1], ...(g[2] || []).slice(0, 3)]) });
-const typeW = (item) => ({ type: 'type', item });
+const fill = (g, u) => ({ type: 'fill', item: { k: 'g:' + g[0], es: g[0].replace('___', g[1]).replace(/^([¿¡]?)(\p{Ll})/u, (m, a, c) => a + c.toUpperCase()), nl: g[3], kind: 'g', u }, text: g[0], answer: g[1], hint: g[4] || '', options: shuffle([g[1], ...(g[2] || []).slice(0, 3)]) });
+// A match round must never hold two cards with the same meaning.
+const matchable = (W) => uniq(W, w => norm(w.nl, true)).slice(0, 5);
+
+// Teach words in pairs: show each, then check each (recognition first).
+function teach(W, P, q) {
+  const modes = ['meaning', 'listen', 'spanish', 'meaning', 'listen'];
+  for (let i = 0; i < W.length; i += 2) {
+    const pair = W.slice(i, i + 2);
+    pair.forEach(w => q.push({ type: 'intro', item: w }));
+    pair.forEach((w, j) => q.push(wordChoice(w, modes[(i + j) % modes.length], P)));
+  }
+}
+// New words that a dialogue, story or speaking step needs, taught up front.
+function preteach(unit, extra) {
+  if (!extra?.length) return [];
+  const P = pools(unit, extra), W = extra.map(w => wItem(w, unit.id)), q = [];
+  q.push({ type: 'tip', tip: { title: W.length === 1 ? 'Eerst één nieuw woord' : `Eerst ${W.length} nieuwe woorden`, body: 'Zo ken je straks elk woord dat je hoort en leest.', ex: [] }, quiet: true });
+  teach(W, P, q);
+  if (W.length >= 3) q.push({ type: 'match', items: matchable(W) });
+  return q;
+}
+// Typing: any Spanish word with exactly the same meaning also counts (soy / estoy → "ik ben").
+const typeW = (item, P) => ({ type: 'type', item, alts: P ? P.W.filter(w => w[0] !== item.es && norm(w[1], true) === norm(item.nl, true)).map(w => w[0]) : [] });
 const speakS = (item) => ({ type: 'speak', item });
 
 // A brand-new lesson: introduce, retrieve, mix, produce, speak.
-export function buildLesson(unit, step, repeat = false) {
-  const P = pools(unit), l = step.l, u = unit.id;
-  const W = (l.words || []).map(w => wItem(w, u));
+export function buildLesson(unit, step, repeat = false, extra = []) {
+  const P = pools(unit, extra), l = step.l, u = unit.id;
+  const W = (l.words || []).concat(extra).map(w => wItem(w, u));
   const S = (l.sents || []).map(s => sItem(s, u));
   const G = (l.gram || []);
   const q = [];
+  // Words first, then the rule: the tip's examples only use words that were just taught.
+  if (!repeat) teach(W, P, q);
+  else W.forEach((w, i) => q.push(wordChoice(w, ['spanish', 'listen', 'meaning'][i % 3], P)));
   if (l.tip && !repeat) q.push({ type: 'tip', tip: l.tip });
-
-  const modes = ['meaning', 'listen', 'spanish', 'meaning', 'listen'];
-  if (!repeat) {
-    for (let i = 0; i < W.length; i += 2) {
-      const pair = W.slice(i, i + 2);
-      pair.forEach(w => q.push({ type: 'intro', item: w }));
-      pair.forEach((w, j) => q.push(wordChoice(w, modes[(i + j) % modes.length], P)));
-    }
-  } else {
-    W.forEach((w, i) => q.push(wordChoice(w, ['spanish', 'listen', 'meaning'][i % 3], P)));
-  }
-  if (W.length >= 3) q.push({ type: 'match', items: W.slice(0, 5) });
+  if (W.length >= 3) q.push({ type: 'match', items: matchable(W) });
 
   // Weave in 2 older due items (interleaving), never from this lesson.
   const fresh = new Set([...W, ...S].map(x => x.k));
@@ -74,26 +89,27 @@ export function buildLesson(unit, step, repeat = false) {
   if (s[2]) q.push(sentChoice(s[2], P));
   if (s[3]) q.push(build(s[3], P));
   const tw = W.filter(w => w.es.length <= 14);
-  if (tw.length) q.push(typeW(pick(tw)));
+  if (tw.length) q.push(typeW(pick(tw), P));
   const sp = S.slice().sort((a, b) => a.es.length - b.es.length)[0];
   if (sp) q.push(speakS(sp));
   return q;
 }
 
-export const buildDialog = (unit, step) => [{ type: 'chat', d: step.d, u: unit.id, lvl: unit.lvl }];
+export const buildDialog = (unit, step, extra) => [...preteach(unit, extra), { type: 'chat', d: step.d, u: unit.id, lvl: unit.lvl }];
 
 // Speaking lesson: first shadow each model sentence, then produce it from a Dutch cue or a spoken question.
-export function buildSpeak(unit, step) {
+export function buildSpeak(unit, step, extra) {
+  const pre = preteach(unit, extra);
   const items = step.sp.items.map(it => ({ es: it.es, nl: it.nl, alt: it.alt || [], q: it.q }));
   const q = items.map(it => ({ type: 'speak', item: { ...it, nl: it.nl.replace(/^Antwoord:\s*/i, '') } }));
   shuffle(items).forEach(it => q.push({ type: 'speak', produce: true, q: it.q, item: it }));
-  return q;
+  return [...pre, ...q];
 }
 
 // Story: read along, then three comprehension questions.
-export function buildStory(unit, step) {
+export function buildStory(unit, step, extra) {
   const st = step.st;
-  return [{ type: 'story', st }, ...st.qs.map(q => ({ type: 'storyq', q, title: st.title }))];
+  return [...preteach(unit, extra), { type: 'story', st }, ...st.qs.map(q => ({ type: 'storyq', q, title: st.title }))];
 }
 
 // Review: pick the exercise by how stable the memory is (recognition → production).
@@ -106,7 +122,7 @@ function reviewEx(d, P) {
   if (d.kind === 'g') return sentChoice(d, pool);
   if (d.stab < 2) return wordChoice(d, Math.random() < 0.5 ? 'meaning' : 'listen', pool);
   if (d.stab < 10) return wordChoice(d, Math.random() < 0.5 ? 'spanish' : 'listen', pool);
-  return d.es.length <= 16 ? typeW(d) : wordChoice(d, 'spanish', pool);
+  return d.es.length <= 16 ? typeW(d, pool) : wordChoice(d, 'spanish', pool);
 }
 function reviewPool() {
   const cards = Object.values(get().cards);
@@ -116,7 +132,7 @@ export function buildReview(items) {
   const P = reviewPool();
   return items.map(d => {
     const ex = reviewEx(d, P);
-    if (ex.type === 'choice' && ex.options.length < 3) return d.kind === 'w' ? (d.es.length <= 16 ? typeW(d) : speakS(d)) : build(d, P, Math.random() < 0.5);
+    if (ex.type === 'choice' && ex.options.length < 3) return d.kind === 'w' ? (d.es.length <= 16 ? typeW(d, P) : speakS(d)) : build(d, P, Math.random() < 0.5);
     return ex;
   }).filter(Boolean).slice(0, 20);
 }

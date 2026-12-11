@@ -581,3 +581,18 @@ svg { display: block; }
 @keyframes starIn2 { from { opacity: 0; transform: translateY(-8px) scale(0) rotate(-120deg); } to { transform: translateY(-8px); } }
 .combo.pop svg { animation: flick .4s var(--ease); }
 @keyframes flick { 30% { transform: rotate(-12deg) scale(1.2); } 60% { transform: rotate(8deg); } }
+
+/* fill-in context cue ("Ana zegt het") */
+.cue { display: inline-flex; align-items: center; gap: 6px; margin: -12px 0 20px; padding: 5px 11px; border-radius: 999px; background: var(--bg2); color: var(--ink2); font-size: 14px; font-weight: 600; }
+.cue::first-letter { text-transform: uppercase; }
+.cue svg { width: 15px; height: 15px; }
+
+/* tap a word for its meaning */
+.w-tap { cursor: pointer; border-radius: 4px; transition: background .15s; -webkit-tap-highlight-color: transparent; }
+.w-tap:active { background: var(--bg2); }
+.gloss-pop { position: fixed; z-index: 60; max-width: 260px; display: flex; flex-direction: column; gap: 2px; padding: 9px 13px; border-radius: 14px; background: var(--ink); color: var(--bg); box-shadow: 0 10px 30px rgba(0,0,0,.22); font-size: 15px; animation: popIn .18s ease-out both; pointer-events: none; }
+.gloss-pop b { font-family: var(--f-es, inherit); font-size: 16px; }
+.gloss-pop small { opacity: .75; font-size: 12.5px; }
+.gloss-pop.out { opacity: 0; transition: opacity .25s; }
+@keyframes popIn { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+@media (prefers-reduced-motion: reduce) { .gloss-pop { animation: none; } }

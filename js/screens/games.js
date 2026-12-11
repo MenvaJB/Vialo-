@@ -281,7 +281,7 @@ function regular(inf) {
 }
 RENDER.verb = (ex, api) => {
   api.stage.append(h('div', { class: 'prompt' }, h('span', { class: 'hint' }, ex.tense), h('span', { class: 'es', style: { fontSize: '40px' } }, ex.verb)),
-    h('div', { class: 'sub', style: { fontSize: '18px' } }, ex.nl),
+    h('div', { class: 'sub', style: { fontSize: '18px' } }, ex.nl, ex.note ? h('small', { style: { display: 'block', fontSize: '14px', color: 'var(--ink3)', marginTop: '2px' } }, ex.note) : null),
     h('div', { class: 'cloze es', style: { marginBottom: '26px' } }, h('span', { style: { color: 'var(--ink3)' } }, ex.person + ' '), h('span', { class: 'gap' }, ' ')),
     h('div', { class: 'opts grid2' }, ex.options.map(o => h('button', { class: 'opt es-opt', onclick: (e) => {
       if (api.locked) return; const ok = o === ex.answer;
@@ -300,7 +300,7 @@ function verbos() {
     const answer = V[verb][t[0]][p];
     const pool = uniq([...V[verb][t[0]], ...TENSES.map(x => V[verb][x[0]]?.[p])].filter(f => f && f !== answer), x => x);
     const options = shuffle([answer, ...sample(pool, 3)]);
-    return { type: 'verb', verb, nl: V[verb].nl, tense: t[1], person: PERS[p], answer, options };
+    return { type: 'verb', verb, nl: V[verb].nl, note: V[verb].note, tense: t[1], person: PERS[p], answer, options };
   });
   runSession(root, { kind: 'game', queue: q, onExit: back, onDone: ({ acc }) => setBest('verbos', acc) });
 }
