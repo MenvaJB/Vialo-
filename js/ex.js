@@ -3,7 +3,7 @@
 import { h, shuffle, norm, sleep, haptic } from './util.js';
 import { icon } from './icons.js';
 import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech, prefetchSpeech } from './audio.js';
-import { get } from './store.js';
+import { get, pronResult } from './store.js';
 import { gloss } from './vocab.js';
 import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgress, modelProgress, toPCM16k, transcribe, judge, markup } from './asr.js';
 
@@ -176,6 +176,7 @@ export const RENDER = {
 
   speak(ex, api) {
     const it = ex.item;
+    const answer = (ok, i) => { if (ex.pron) pronResult(ex.pron, ok); api.answer(ok, i); };
     const forms = [...new Set([it.es, ...[].concat(Array.isArray(it.alt) ? it.alt : it.alt?.es || []), ...it.es.split('/').map(x => x.trim())].filter(x => typeof x === 'string' && x))];
     const recBtn = h('button', { class: 'rec', 'aria-label': 'Spreek in' }, icon('mic'));
     const wave = h('div', { class: 'wave' }, Array.from({ length: 16 }, () => h('i')));
@@ -200,8 +201,8 @@ export const RENDER = {
     const selfRate = (msg) => {
       status.textContent = msg; recBtn.remove(); wave.remove();
       api.dock.replaceChildren(h('div', { class: 'row' },
-        h('button', { class: 'btn ghost', style: { flex: 1 }, onclick: () => api.answer(false, info({ soft: true })) }, 'Nog lastig'),
-        h('button', { class: 'btn verde', style: { flex: 1 }, onclick: () => api.answer(true, info()) }, 'Klonk goed')));
+        h('button', { class: 'btn ghost', style: { flex: 1 }, onclick: () => answer(false, info({ soft: true })) }, 'Nog lastig'),
+        h('button', { class: 'btn verde', style: { flex: 1 }, onclick: () => answer(true, info()) }, 'Klonk goed')));
     };
     if (!hasNative() && !canRecord()) return selfRate('Zeg de zin hardop, net als de stem.');
     if (engine() === 'whisper') loadWhisper().catch(() => {});
@@ -224,13 +225,16 @@ export const RENDER = {
         const missed = markup(v.form, v.hit).filter(w => w.ok === false).map(w => w.text.replace(/[¿?¡!.,;:]/g, ''));
         status.textContent = '';
         await sleep(650);
-        api.answer(true, info({ es: v.form, why: missed.length ? 'Bijna perfect — oefen nog: ' + missed.join(', ') : '' }));
+        answer(true, info({ es: v.form, why: missed.length ? 'Bijna perfect — oefen nog: ' + missed.join(', ') : '' }));
         return;
       }
       haptic('heavy');
-      if (tries >= 3) { await sleep(500); api.answer(false, info({ soft: true, why: v.heard ? 'Wij hoorden: “' + v.heard + '”' : '' })); return; }
-      status.textContent = v.heard ? 'Nog niet helemaal. Luister en probeer opnieuw.' : 'Niets gehoord. Tik en spreek duidelijk.';
-      api.dock.replaceChildren(h('button', { class: 'btn quiet block', onclick: () => api.answer(false, info({ soft: true })) }, 'Verder'));
+      if (tries >= 3) { await sleep(500); answer(false, info({ soft: true, why: v.heard ? 'Wij hoorden: “' + v.heard + '”' : '' })); return; }
+      // Pronunciation drills: say exactly what went wrong when we heard the other word of a minimal pair.
+      const heardW = norm(v.heard || '', true).split(' ');
+      const conf = (ex.confuse || []).find(([w]) => heardW.includes(norm(w, true)));
+      status.textContent = conf ? conf[1] : v.heard ? (ex.miss || 'Nog niet helemaal. Luister en probeer opnieuw.') : 'Niets gehoord. Tik en spreek duidelijk.';
+      api.dock.replaceChildren(h('button', { class: 'btn quiet block', onclick: () => answer(false, info({ soft: true })) }, 'Verder'));
     }
 
     async function goNative() {
@@ -274,7 +278,7 @@ export const RENDER = {
     recBtn.addEventListener('click', async () => {
       if (stopFn) { haptic(); return stopFn(); }
       if (busy) return;
-      busy = true; stopSpeech(); haptic(); heardEl.replaceChildren(); api.dock.replaceChildren(h('button', { class: 'btn quiet block', onclick: () => api.answer(false, info({ soft: true })) }, 'Verder'));
+      busy = true; stopSpeech(); haptic(); heardEl.replaceChildren(); api.dock.replaceChildren(h('button', { class: 'btn quiet block', onclick: () => answer(false, info({ soft: true })) }, 'Verder'));
       if (!produce) paint(forms[0], []);
       try { engine() === 'native' ? await goNative() : await goWhisper(); }
       catch { busy = false; idle(); selfRate('Geen microfoon. Zeg het hardop.'); }

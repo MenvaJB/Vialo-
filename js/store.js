@@ -11,6 +11,9 @@ const DEFAULT = () => ({
   streak: { count: 0, last: null, freezes: 1, best: 0, frozen: [] },
   best: {},                      // game -> best score
   skills: { vocab: [0, 0], grammar: [0, 0], listening: [0, 0], speaking: [0, 0], writing: [0, 0] },
+  recent: {},                    // skill -> last 60 results as a '1'/'0' string (coach trends)
+  pron: {},                      // sound id -> { r: '1010…', last: day }
+  talk: {},                      // conversation id -> { best: 0-100, n: tries, last: day }
   settings: { theme: 'auto', sfx: true, rate: 0.95, stem: '', autoplay: true },
   xp: 0,
 });
@@ -108,7 +111,23 @@ export function markLesson(unitId, idx) {
 export const lessonsDone = (unitId) => (state.progress[unitId]?.done || []);
 export function openUnit(unitId) { (state.progress[unitId] ||= { done: [] }).opened = true; save(); }
 
-export function skill(name, ok) { const s = state.skills[name] || (state.skills[name] = [0, 0]); s[0] += ok ? 1 : 0; s[1]++; }
+export function skill(name, ok) {
+  const s = state.skills[name] || (state.skills[name] = [0, 0]); s[0] += ok ? 1 : 0; s[1]++;
+  const r = (state.recent ||= {}); r[name] = ((r[name] || '') + (ok ? '1' : '0')).slice(-60);
+  const d = today(); (d.sk ||= {})[name] = (d.sk[name] || 0) + 1;
+}
+// Pronunciation drills: per sound, the last 30 attempts.
+export function pronResult(id, ok) {
+  const p = ((state.pron ||= {})[id] ||= { r: '' });
+  p.r = (p.r + (ok ? '1' : '0')).slice(-30); p.last = dayKey(); save();
+}
+// Free conversations: best score per scenario.
+export function talkResult(id, score) {
+  const t = ((state.talk ||= {})[id] ||= { best: 0, n: 0 });
+  t.best = Math.max(t.best, score); t.n++; t.last = dayKey(); save();
+}
+// Which coach tasks were done today.
+export function coachDone(task) { const d = today(); (d.coach ||= {})[task] = 1; save(); }
 
 export function setSetting(k, v) { state.settings[k] = v; save(); }
 export function setProfile(p) { state.profile = { ...(state.profile || {}), ...p }; save(true); }

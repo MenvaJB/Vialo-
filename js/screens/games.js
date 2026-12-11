@@ -10,6 +10,7 @@ import { RENDER } from '../ex.js';
 import { runSession } from './run.js';
 import { root, tab } from '../app.js';
 import { currentUnit } from './home.js';
+import { startPron } from './pron.js';
 import { confetti } from '../fx.js';
 
 // Spanish ↔ Dutch false friends: [es, real meaning, the trap].
@@ -214,6 +215,9 @@ RENDER.pair = (ex, api) => {
   setTimeout(() => speak(target), 300);
 };
 function soundRun(s) {
+  return startPron(s.id, sonidos);
+}
+function soundRunOld(s) {
   const q = [{ type: 'tip', tip: s.tip }];
   const pairs = s.pairs || [];
   shuffle([...pairs, ...pairs]).forEach(p => q.push({ type: 'pair', pair: p, target: Math.random() < 0.5 ? p[0] : p[1] }));

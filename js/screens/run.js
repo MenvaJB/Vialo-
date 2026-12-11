@@ -74,7 +74,7 @@ export function runSession(root, opts) {
           if (combo === 3 || combo === 5 || combo === 10 || (combo > 10 && combo % 5 === 0)) setTimeout(() => banner(scr, combo + ' op rij!', combo >= 10 ? '¡Imparable!' : combo >= 5 ? '¡Estás en racha!' : '¡En racha!'), 250); sfx(combo >= 3 && combo % 3 === 0 ? 'combo' : 'ok'); haptic(); }
         else {
           wrong++; setCombo(0); sfx('bad'); haptic('heavy');
-          if (!retried.has(idx) && ex.type !== 'chat' && ex.type !== 'tip') { retried.add(queue.length); queue.push(ex); }
+          if (!retried.has(idx) && !['chat', 'tip', 'talk', 'mirror'].includes(ex.type)) { retried.add(queue.length); queue.push(ex); }
         }
         feedback(ok, info, ex);
       },
@@ -104,7 +104,7 @@ export function runSession(root, opts) {
       if (!ok && ex.type !== 'speak') setTimeout(() => speak(info.es), 300);
     }
     if (info.why) sheet.append(h('div', { class: 'why' }, info.why));
-    if (!ok && !info.chat) sheet.append(h('div', { class: 'why' }, 'Komt zo nog een keer terug.'));
+    if (!ok && !info.chat && ex.type !== 'mirror') sheet.append(h('div', { class: 'why' }, 'Komt zo nog een keer terug.'));
     sheet.append(h('button', { class: 'btn block ' + (ok || info.chat ? 'verde' : 'terra'), onclick: () => { sfx('tap'); sheet.remove(); idx++; show(); } }, 'Verder'));
     dock.replaceChildren();
     scr.append(sheet);

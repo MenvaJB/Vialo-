@@ -10,6 +10,7 @@ import { homeScreen } from './screens/home.js';
 import { gamesScreen } from './screens/games.js';
 import { reviewScreen } from './screens/review.js';
 import { meScreen } from './screens/me.js';
+import { coachScreen } from './screens/coach.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
@@ -24,6 +25,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 
 const TABS = [
   ['home', 'Leren', 'mosaic', homeScreen],
+  ['coach', 'Coach', 'coach', coachScreen],
   ['games', 'Spelen', 'games', gamesScreen],
   ['review', 'Herhalen', 'review', reviewScreen],
   ['me', 'Ik', 'me', meScreen],

@@ -1,6 +1,6 @@
 // Builds exercise queues for lessons, dialogues and review sessions.
 import { shuffle, sample, pick, uniq, norm, tokens } from './util.js';
-import { due } from './srs.js';
+import { due, hardest } from './srs.js';
 import { get } from './store.js';
 
 const wItem = (w, u) => ({ k: 'w:' + w[0], es: w[0], nl: w[1], note: w[2], kind: 'w', u });
@@ -135,4 +135,33 @@ export function buildReview(items) {
     if (ex.type === 'choice' && ex.options.length < 3) return d.kind === 'w' ? (d.es.length <= 16 ? typeW(d, P) : speakS(d)) : build(d, P, Math.random() < 0.5);
     return ex;
   }).filter(Boolean).slice(0, 20);
+}
+
+// Coach training: what's due, the words that keep slipping, and extra drills on the weakest skill.
+export function buildTraining(focus, n = 14) {
+  const P = reviewPool();
+  const all = Object.entries(get().cards).map(([k, v]) => ({ k, es: v.es, nl: v.nl, kind: v.t, u: v.u, stab: v.c.s }));
+  if (all.length < 4) return [];
+  const W = all.filter(x => x.kind === 'w'), Sn = all.filter(x => x.kind === 's');
+  const q = [], used = new Set();
+  const add = (ex) => { if (!ex) return; const key = ex.type + (ex.mode || '') + ex.item?.k; if (used.has(key)) return; used.add(key); q.push(ex); };
+  due(4).forEach(d => add(reviewEx(d, P)));
+  hardest(4).forEach(d => add(reviewEx({ ...d, stab: 1 }, P)));
+  const short = (a, max) => a.filter(x => x.es.length <= max);
+  const drills = {
+    listening: () => [...sample(Sn, 3).map(x => build(x, P, true)), ...sample(W, 3).map(x => wordChoice(x, 'listen', P))],
+    speaking: () => [...sample(short(Sn, 40), 4).map(speakS), ...sample(W, 2).map(speakS)],
+    writing: () => [...sample(short(W, 16), 3).map(x => typeW(x, P)), ...sample(Sn, 3).map(x => build(x, P))],
+    vocab: () => sample(W, 6).map((x, i) => wordChoice(x, i % 2 ? 'meaning' : 'spanish', P)),
+    grammar: () => sample(Sn, 6).map(x => build(x, P)),
+  };
+  (drills[focus] || drills.vocab)().forEach(add);
+  if (q.length < n) sample(W, n - q.length).forEach(x => add(wordChoice(x, 'spanish', P)));
+  return shuffle(q).slice(0, n).map(ex => ex.type === 'choice' && ex.options.length < 3 ? (ex.item.kind === 'w' && ex.item.es.length <= 16 ? typeW(ex.item, P) : speakS(ex.item)) : ex);
+}
+// Pre-teach for free-standing activities (free conversations): known cards serve as distractors.
+export function buildPreteach(extra) {
+  if (!extra?.length) return [];
+  const W = uniq([...extra, ...reviewPool().W], w => w[0]);
+  return preteach({ id: 'vrij', lessons: [{ words: W }] }, extra);
 }
