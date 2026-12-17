@@ -3,6 +3,7 @@ import { h } from './util.js';
 import { icon } from './icons.js';
 import { loadCore, C } from './content.js';
 import { loadLex } from './vocab.js';
+import { loadPics } from './pics.js';
 import { get, save, onChange, refreshStreak, guard } from './store.js';
 import { dueCount } from './srs.js';
 import { sfx, unlock } from './audio.js';
@@ -65,6 +66,7 @@ async function boot() {
   catch { root.replaceChildren(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, 'Kon de lessen niet laden. Check je verbinding en probeer opnieuw.')); }
   await guard();
   loadLex().catch(() => {});   // word meanings for the word gate and tap-to-translate
+  loadPics().catch(() => {});  // pictures and memory hooks
   refreshStreak();
   markLegacy();
   document.addEventListener('pointerdown', unlock, { once: true, capture: true });

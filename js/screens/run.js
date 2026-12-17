@@ -6,6 +6,7 @@ import { speak, speakBtn, sfx, stopSpeech, unlock, prefetchSpeech } from '../aud
 import { grade } from '../srs.js';
 import { addSession, skill, get } from '../store.js';
 import { confetti, sparkle, floatXP, banner, countUp } from '../fx.js';
+import { pic, mnemo, esWord } from '../pics.js';
 import { icon as ic } from '../icons.js';
 
 const PRAISE = ['¡Muy bien!', '¡Genial!', '¡Perfecto!', '¡Eso es!', '¡Olé!', '¡Bravo!', '¡Exacto!', '¡Qué bien!'];
@@ -99,11 +100,13 @@ export function runSession(root, opts) {
     const title = info.chat ? (ok ? '¡Conversación perfecta!' : 'Gesprek gelukt') : ok ? PRAISE[Math.random() * PRAISE.length | 0] : SOFT[Math.random() * SOFT.length | 0];
     sheet.append(h('div', { class: 'head' }, h('div', { class: 'badge' }, icon(ok || info.chat ? 'check' : 'x')), h('h3', null, title)));
     if (info.es && (!ok || ex.type === 'build' || ex.type === 'fill' || info.why)) {
-      sheet.append(h('div', { class: 'sol' }, h('div', { class: 'es' }, info.es, info.nl ? h('span', { class: 'nl' }, info.nl) : null),
+      sheet.append(h('div', { class: 'sol' }, pic(info.es) ? h('span', { class: 'sol-pic' }, pic(info.es)) : null, h('div', { class: 'es' }, esWord(info.es), info.nl ? h('span', { class: 'nl' }, info.nl) : null),
         speakBtn(h('button', { class: 'speak' }, icon('speaker')), info.es)));
       if (!ok && ex.type !== 'speak') setTimeout(() => speak(info.es), 300);
     }
     if (info.why) sheet.append(h('div', { class: 'why' }, info.why));
+    // got a word wrong: hand over its memory hook
+    if (!ok && info.es && mnemo(info.es)) sheet.append(h('div', { class: 'mnemo' }, icon('bulb'), h('span', null, mnemo(info.es))));
     if (!ok && !info.chat && ex.type !== 'mirror') sheet.append(h('div', { class: 'why' }, 'Komt zo nog een keer terug.'));
     sheet.append(h('button', { class: 'btn block ' + (ok || info.chat ? 'verde' : 'terra'), onclick: () => { sfx('tap'); sheet.remove(); idx++; show(); } }, 'Verder'));
     dock.replaceChildren();

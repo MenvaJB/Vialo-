@@ -9,6 +9,7 @@ export async function loadLex() {
   return lex;
 }
 export const lexReady = () => !!lex;
+export const lexNow = () => lex;
 
 // Every word the learner has met (cards), plus everything below the level they placed into.
 export async function knownSet() {

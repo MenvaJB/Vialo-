@@ -2,6 +2,7 @@
 import { shuffle, sample, pick, uniq, norm, tokens } from './util.js';
 import { due, hardest } from './srs.js';
 import { get } from './store.js';
+import { pic, picStrong } from './pics.js';
 
 const wItem = (w, u) => ({ k: 'w:' + w[0], es: w[0], nl: w[1], note: w[2], kind: 'w', u });
 const sItem = (s, u) => ({ k: 's:' + s[0], es: s[0], nl: s[1], alt: s[2] || {}, kind: 's', u });
@@ -18,6 +19,16 @@ function others(pool, field, answer, n) {
 }
 
 const choice = (item, mode, opts) => ({ type: 'choice', mode, item, ...opts });
+
+// Picture exercises: four pictured words with different meanings. null when the pool has too few pictures.
+function picEx(item, type, P) {
+  if (!picStrong(item.es)) return null;
+  const p = pic(item.es);
+  const pool = uniq(P.W.filter(w => w[0] !== item.es && picStrong(w[0]) && pic(w[0]) !== p && norm(w[1], true) !== norm(item.nl, true)), w => pic(w[0]));
+  if (pool.length < 3) return null;
+  const options = shuffle([{ es: item.es, nl: item.nl, p }, ...sample(pool, 3).map(w => ({ es: w[0], nl: w[1], p: pic(w[0]) }))]);
+  return { type, item, options };
+}
 
 function wordChoice(item, mode, P) {
   if (mode === 'spanish') {
@@ -49,7 +60,11 @@ function teach(W, P, q) {
   for (let i = 0; i < W.length; i += 2) {
     const pair = W.slice(i, i + 2);
     pair.forEach(w => q.push({ type: 'intro', item: w }));
-    pair.forEach((w, j) => q.push(wordChoice(w, modes[(i + j) % modes.length], P)));
+    pair.forEach((w, j) => {
+      const m = modes[(i + j) % modes.length];
+      // a word with a picture is checked through the picture (sound → picture, picture → word)
+      q.push((m === 'listen' ? picEx(w, 'picture', P) : m === 'spanish' ? picEx(w, 'picword', P) : null) || wordChoice(w, m, P));
+    });
   }
 }
 // New words that a dialogue, story or speaking step needs, taught up front.
@@ -120,6 +135,7 @@ function reviewEx(d, P) {
     return Math.random() < 0.25 ? speakS(d) : build(d, pool, Math.random() < 0.5);
   }
   if (d.kind === 'g') return sentChoice(d, pool);
+  if (picStrong(d.es) && Math.random() < 0.4) { const px = picEx(d, d.stab < 2 ? 'picture' : 'picword', pool); if (px) return px; }
   if (d.stab < 2) return wordChoice(d, Math.random() < 0.5 ? 'meaning' : 'listen', pool);
   if (d.stab < 10) return wordChoice(d, Math.random() < 0.5 ? 'spanish' : 'listen', pool);
   return d.es.length <= 16 ? typeW(d, pool) : wordChoice(d, 'spanish', pool);
