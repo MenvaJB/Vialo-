@@ -1,5 +1,5 @@
 // Vialo service worker: pages network-first (updates arrive right away), assets stale-while-revalidate.
-const V = 'vialo2-17';
+const V = 'vialo2-18';
 const ASR = 'vialo-asr-1';
 const AUDIO = 'vialo-audio-4';   // recorded voice clips: cache-first, kept across app updates   // big speech-recognition runtime: cache-first, kept across app updates
 const SHELL = [

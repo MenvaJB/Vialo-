@@ -15,6 +15,8 @@ import { coachScreen } from './screens/coach.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
+export const VERSION = '2.18';   // keep in step with V in sw.js
+const bootAt = Date.now();
 
 export function applyTheme() {
   const t = get().settings.theme;
@@ -73,7 +75,16 @@ async function boot() {
   if (!get().profile) onboarding(() => tab('home'));
   else tab('home');
   setTimeout(() => document.getElementById('splash')?.classList.add('gone'), 60);
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // A new version that arrives right at startup is used at once: reload before the learner starts.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded || Date.now() - bootAt > 20000 || document.querySelector('.run-top')) return;
+      reloaded = true; location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').then(r => r.update?.()).catch(() => {});
+  }
 }
 onChange(() => {});
 boot();

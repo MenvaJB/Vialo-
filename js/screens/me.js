@@ -6,7 +6,8 @@ import { get, setSetting, setProfile, exportCode, importCode, reset } from '../s
 import { total } from '../srs.js';
 import { esVoices, speak, sfx } from '../audio.js';
 import { C } from '../content.js';
-import { root, tab, applyTheme } from '../app.js';
+import { root, tab, applyTheme, VERSION } from '../app.js';
+import { runSession } from './run.js';
 import { currentUnit } from './home.js';
 import { LEVELS } from '../tiles.js';
 
@@ -83,7 +84,20 @@ export function meScreen() {
       installed()
         ? 'Je voortgang staat veilig op dit toestel. Maak af en toe een back-up als je van telefoon wisselt.'
         : 'Zet Vialo op je beginscherm (Safari: deel-knop › Zet op beginscherm), dan blijft je voortgang altijd bewaard. Anders kan de browser hem na een tijdje wissen.'),
-    h('p', { class: 'center faint', style: { padding: '20px', fontSize: '12.5px', fontWeight: 600 } }, 'Vialo · Spaans uit Spanje · ', h('a', { href: 'klassiek/', style: { color: 'inherit' } }, 'oude versie')));
+    h('div', { class: 'section-t' }, h('h2', null, 'App')),
+    h('div', { class: 'list' },
+      row('sparkle', 'Tekeningen bekijken', 'Zo zie je ze bij een nieuw woord', icon('next'), () => runSession(root, { kind: 'game', onExit: () => tab('me'),
+        queue: [['el perro', 'de hond'], ['el pan', 'het brood'], ['la casa', 'het huis'], ['el coche', 'de auto']].map(([es, nl]) => ({ type: 'intro', item: { es, nl, k: 'w:' + es, kind: 'w' } })) })),
+      row('download', 'App bijwerken', 'Nu: versie ' + VERSION, icon('next'), async () => {
+        toast('Bijwerken…');
+        try {
+          const r = await navigator.serviceWorker?.getRegistration();
+          await r?.update();
+          for (const k of await caches.keys()) if (k.startsWith('vialo2-')) await caches.delete(k);
+        } catch {}
+        location.reload();
+      })),
+    h('p', { class: 'center faint', style: { padding: '20px', fontSize: '12.5px', fontWeight: 600 } }, 'Vialo ' + VERSION + ' · Spaans uit Spanje · ', h('a', { href: 'klassiek/', style: { color: 'inherit' } }, 'oude versie')));
   return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, body));
 }
 function kpi(ic, c, bg, val, label) {
