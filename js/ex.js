@@ -85,7 +85,7 @@ export const RENDER = {
   // See a picture, pick the Spanish word.
   picword(ex, api) {
     const it = ex.item;
-    api.stage.append(prompt('Hoe zeg je dit in het Spaans?', null), h('div', { class: 'bigpic' }, picEl(it.es)));
+    api.stage.append(prompt('Hoe zeg je dit in het Spaans?', null), h('div', { class: 'bigpic' }, picEl(it.es)), h('div', { class: 'piccap' }, it.nl));
     const opts = h('div', { class: 'opts' + (ex.options.every(o => o.es.length < 16) ? ' grid2' : '') }, ex.options.map(o => h('button', { class: 'opt es-opt', onclick: (e) => {
       if (api.locked) return;
       const ok = o.es === it.es; speak(o.es);
