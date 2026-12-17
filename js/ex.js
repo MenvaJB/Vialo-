@@ -10,6 +10,8 @@ import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgres
 
 const spk = (text, cls = '', opts) => speakBtn(h('button', { class: 'speak ' + cls, 'aria-label': 'Luister' }, icon(opts?.slow ? 'snail' : 'speaker')), text, opts);
 const prompt = (hint, main) => h('div', { class: 'prompt' }, h('span', { class: 'hint' }, hint), main);
+// A word that is still being learned gets its drawing big and centred above the question.
+const picHead = (es, ...parts) => { const p = helpPic(es, 'hpic'); return p ? [h('div', { class: 'pichead' }, p, ...parts)] : parts; };
 const auto = (text, opts) => { if (get().settings.autoplay) setTimeout(() => speak(text, opts), 260); };
 
 // Spanish text where every word can be tapped for its meaning (stories and chats).
@@ -99,9 +101,9 @@ export const RENDER = {
     const it = ex.item, m = ex.mode;
     let listenOnly = m === 'listen';
     const head = {
-      meaning: () => [helpPic(it.es, 'mpic top'), prompt('Wat betekent', h('span', { class: 'es', style: { fontSize: '40px' } }, it.es)), h('div', { style: { margin: '-6px 0 22px' } }, spk(it.es))],
+      meaning: () => picHead(it.es, prompt('Wat betekent', h('span', { class: 'es', style: { fontSize: '40px' } }, it.es)), h('div', { class: 'ph-spk', style: { margin: '-6px 0 22px' } }, spk(it.es))),
       sentence: () => [prompt('Wat betekent dit?', null), h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', margin: '0 0 22px' } }, spk(it.es), h('div', { class: 'es', style: { fontSize: '26px', fontWeight: 600, lineHeight: 1.2 } }, it.es))],
-      spanish: () => [helpPic(it.es, 'mpic top'), prompt('Hoe zeg je', it.nl)],
+      spanish: () => picHead(it.es, prompt('Hoe zeg je', it.nl)),
       listen: () => [prompt('Wat hoor je?', null), h('div', { style: { display: 'flex', gap: '14px', justifyContent: 'center', alignItems: 'center', margin: '6px 0 28px' } }, spk(it.es, 'big'), spk(it.es, 'slow', { slow: true }))],
     }[m]();
     const esOpts = m === 'spanish' || m === 'listen';
@@ -194,7 +196,7 @@ export const RENDER = {
     const box = h('input', { class: 'typebox es', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'In het Spaans…', enterkeyhint: 'done' });
     const acc = h('div', { class: 'accents' }, ['á', 'é', 'í', 'ó', 'ú', 'ñ', '¿', '¡'].map(c => h('button', { onpointerdown: (e) => { e.preventDefault(); insert(c); } }, c)));
     function insert(c) { const s = box.selectionStart ?? box.value.length; box.value = box.value.slice(0, s) + c + box.value.slice(box.selectionEnd ?? s); box.setSelectionRange(s + 1, s + 1); upd(); }
-    api.stage.append(helpPic(it.es, 'mpic top'), prompt('Typ in het Spaans', it.nl), box, acc);
+    api.stage.append(...picHead(it.es, prompt('Typ in het Spaans', it.nl)), box, acc);
     box.addEventListener('input', upd);
     box.addEventListener('keydown', e => { if (e.key === 'Enter' && box.value.trim()) btn.click(); });
     setTimeout(() => box.focus(), 350);
