@@ -1,6 +1,7 @@
 // Hand-drawn word pictures (shown only while a word is being learned) and el/la colouring.
 import { h, svg } from './util.js';
 import { lexKey } from './gate.js';
+import { get } from './store.js';
 
 let W = null;
 export async function loadPics() { if (!W) W = await (await fetch('data/wicons.json')).json(); }
@@ -13,6 +14,19 @@ export function picEl(es, cls = '') {
   return el;
 }
 // "el perro" → article in blue (masculine), "la casa" → red (feminine).
+// Pictures stay with a word while it is being learned and disappear once it is really known:
+// when the memory model says you will still remember it three weeks from now.
+export const MASTER_DAYS = 21;
+export function learning(es) {
+  const c = get().cards['w:' + es];
+  return !c || c.c.s < MASTER_DAYS;
+}
+// Small picture for a word that is still being learned (null otherwise).
+export function helpPic(es, cls = 'mpic') {
+  if (!es || !learning(es)) return null;
+  const p = picEl(es); return p ? h('span', { class: cls }, p) : null;
+}
+
 export function gender(es) {
   const m = String(es).match(/^(el|los|un|unos|la|las|una|unas)\s/i);
   if (!m) return null;

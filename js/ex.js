@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech, prefetchSpeech } from './audio.js';
 import { get, pronResult } from './store.js';
 import { gloss } from './vocab.js';
-import { picEl, gender, esWord } from './pics.js';
+import { picEl, gender, esWord, helpPic } from './pics.js';
 import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgress, modelProgress, toPCM16k, transcribe, judge, markup } from './asr.js';
 
 const spk = (text, cls = '', opts) => speakBtn(h('button', { class: 'speak ' + cls, 'aria-label': 'Luister' }, icon(opts?.slow ? 'snail' : 'speaker')), text, opts);
@@ -17,7 +17,7 @@ let popEl = null;
 function showGloss(el, g) {
   popEl?.remove();
   const r = el.getBoundingClientRect();
-  popEl = h('div', { class: 'gloss-pop' }, h('b', null, g.es), h('span', null, g.nl), g.note ? h('small', null, g.note) : null);
+  popEl = h('div', { class: 'gloss-pop' }, helpPic(g.es, 'gpic'), h('b', null, g.es), h('span', null, g.nl), g.note ? h('small', null, g.note) : null);
   document.getElementById('app').append(popEl);
   const w = popEl.offsetWidth, x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
   popEl.style.left = x + 'px';
@@ -99,9 +99,9 @@ export const RENDER = {
     const it = ex.item, m = ex.mode;
     let listenOnly = m === 'listen';
     const head = {
-      meaning: () => [prompt('Wat betekent', h('span', { class: 'es', style: { fontSize: '40px' } }, it.es)), h('div', { style: { margin: '-6px 0 22px' } }, spk(it.es))],
+      meaning: () => [helpPic(it.es, 'mpic top'), prompt('Wat betekent', h('span', { class: 'es', style: { fontSize: '40px' } }, it.es)), h('div', { style: { margin: '-6px 0 22px' } }, spk(it.es))],
       sentence: () => [prompt('Wat betekent dit?', null), h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', margin: '0 0 22px' } }, spk(it.es), h('div', { class: 'es', style: { fontSize: '26px', fontWeight: 600, lineHeight: 1.2 } }, it.es))],
-      spanish: () => [prompt('Hoe zeg je', it.nl)],
+      spanish: () => [helpPic(it.es, 'mpic top'), prompt('Hoe zeg je', it.nl)],
       listen: () => [prompt('Wat hoor je?', null), h('div', { style: { display: 'flex', gap: '14px', justifyContent: 'center', alignItems: 'center', margin: '6px 0 28px' } }, spk(it.es, 'big'), spk(it.es, 'slow', { slow: true }))],
     }[m]();
     const esOpts = m === 'spanish' || m === 'listen';
@@ -119,7 +119,7 @@ export const RENDER = {
       const ok = norm(o, true) === norm(ex.answer, true);
       if (m === 'spanish') speak(o);
       [...opts.children].forEach((b, i) => { if (b === btn) b.classList.add(ok ? 'ok' : 'bad'); else if (norm(options[i], true) === norm(ex.answer, true)) { if (!ok) b.classList.add('ok'); } else b.classList.add('dim'); });
-      api.answer(ok, { es: it.es, nl: it.nl, skill: m === 'listen' ? 'listening' : 'vocab' });
+      api.answer(ok, { es: it.es, nl: it.nl, skill: m === 'listen' ? 'listening' : 'vocab', pic: m === 'listen' });
     }
   },
 
@@ -170,7 +170,7 @@ export const RENDER = {
     let R = shuffle(items);
     for (let t = 0; t < 8 && items.length > 1 && R.some((x, i) => x === L[i]); t++) R = shuffle(items);
     let sel = null, left = items.length, misses = new Set();
-    const mk = (it, side) => h('button', { class: 'mt' + (side === 'es' ? ' es-t' : ''), onclick: (e) => tap(e.currentTarget, it, side) }, side === 'es' ? esWord(it.es) : it.nl);
+    const mk = (it, side) => h('button', { class: 'mt' + (side === 'es' ? ' es-t' : ''), onclick: (e) => tap(e.currentTarget, it, side) }, side === 'es' ? esWord(it.es) : h('span', { class: 'mt-in' }, helpPic(it.es, 'tpic'), it.nl));
     const colA = h('div', { class: 'col' }, L.map(it => mk(it, 'es')));
     const colB = h('div', { class: 'col' }, R.map(it => mk(it, 'nl')));
     api.stage.append(prompt('Maak paren', null), h('div', { class: 'match' }, colA, colB));
@@ -194,7 +194,7 @@ export const RENDER = {
     const box = h('input', { class: 'typebox es', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'In het Spaans…', enterkeyhint: 'done' });
     const acc = h('div', { class: 'accents' }, ['á', 'é', 'í', 'ó', 'ú', 'ñ', '¿', '¡'].map(c => h('button', { onpointerdown: (e) => { e.preventDefault(); insert(c); } }, c)));
     function insert(c) { const s = box.selectionStart ?? box.value.length; box.value = box.value.slice(0, s) + c + box.value.slice(box.selectionEnd ?? s); box.setSelectionRange(s + 1, s + 1); upd(); }
-    api.stage.append(prompt('Typ in het Spaans', it.nl), box, acc);
+    api.stage.append(helpPic(it.es, 'mpic top'), prompt('Typ in het Spaans', it.nl), box, acc);
     box.addEventListener('input', upd);
     box.addEventListener('keydown', e => { if (e.key === 'Enter' && box.value.trim()) btn.click(); });
     setTimeout(() => box.focus(), 350);
