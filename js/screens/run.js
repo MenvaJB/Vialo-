@@ -6,7 +6,7 @@ import { speak, speakBtn, sfx, stopSpeech, unlock, prefetchSpeech } from '../aud
 import { grade } from '../srs.js';
 import { addSession, skill, get } from '../store.js';
 import { confetti, sparkle, floatXP, banner, countUp } from '../fx.js';
-import { pic, mnemo, esWord } from '../pics.js';
+import { pic, esWord } from '../pics.js';
 import { icon as ic } from '../icons.js';
 
 const PRAISE = ['¡Muy bien!', '¡Genial!', '¡Perfecto!', '¡Eso es!', '¡Olé!', '¡Bravo!', '¡Exacto!', '¡Qué bien!'];
@@ -105,8 +105,6 @@ export function runSession(root, opts) {
       if (!ok && ex.type !== 'speak') setTimeout(() => speak(info.es), 300);
     }
     if (info.why) sheet.append(h('div', { class: 'why' }, info.why));
-    // got a word wrong: hand over its memory hook
-    if (!ok && info.es && mnemo(info.es)) sheet.append(h('div', { class: 'mnemo' }, icon('bulb'), h('span', null, mnemo(info.es))));
     if (!ok && !info.chat && ex.type !== 'mirror') sheet.append(h('div', { class: 'why' }, 'Komt zo nog een keer terug.'));
     sheet.append(h('button', { class: 'btn block ' + (ok || info.chat ? 'verde' : 'terra'), onclick: () => { sfx('tap'); sheet.remove(); idx++; show(); } }, 'Verder'));
     dock.replaceChildren();

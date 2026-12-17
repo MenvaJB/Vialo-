@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech, prefetchSpeech } from './audio.js';
 import { get, pronResult } from './store.js';
 import { gloss } from './vocab.js';
-import { pic, picNl, mnemo, gender, esWord } from './pics.js';
+import { pic, picNl, gender, esWord } from './pics.js';
 import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgress, modelProgress, toPCM16k, transcribe, judge, markup } from './asr.js';
 
 const spk = (text, cls = '', opts) => speakBtn(h('button', { class: 'speak ' + cls, 'aria-label': 'Luister' }, icon(opts?.slow ? 'snail' : 'speaker')), text, opts);
@@ -50,7 +50,7 @@ export const RENDER = {
   },
 
   intro(ex, api) {
-    const it = ex.item, p = pic(it.es), mn = mnemo(it.es), g = gender(it.es);
+    const it = ex.item, p = pic(it.es), g = gender(it.es);
     api.stage.append(h('div', { class: 'wordcard' },
       h('span', { class: 'new' }, icon('sparkle'), 'Nieuw'),
       p ? h('div', { class: 'wpic' }, p) : null,
@@ -59,7 +59,6 @@ export const RENDER = {
       h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center' } }, spk(it.es, 'big'), spk(it.es, 'slow', { slow: true })),
       h('div', { class: 'nl' }, it.nl),
       it.note ? h('div', { class: 'note' }, it.note) : null,
-      mn ? h('div', { class: 'mnemo' }, icon('bulb'), h('span', null, mn)) : null,
       h('div', { class: 'sayit' }, icon('mic'), 'Zeg het hardop na')));
     auto(it.es);
     api.button('Verder', () => api.next());

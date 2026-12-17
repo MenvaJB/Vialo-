@@ -1,14 +1,13 @@
-// Pictures (emoji) for concrete words, memory hooks for key words, and el/la colouring.
+// Pictures (emoji) for concrete words, and el/la colouring.
 import { h } from './util.js';
 import { lexKey } from './gate.js';
 import { lexNow } from './vocab.js';
 
-let P = null, M = null, NL = null;
+let P = null, NL = null;
 export async function loadPics() {
-  if (!P) [P, M] = await Promise.all([fetch('data/pics.json').then(r => r.json()), fetch('data/mnemo.json').then(r => r.json())]);
+  if (!P) P = await (await fetch('data/pics.json')).json();
 }
 export const pic = (es) => (P && es ? P[lexKey(es)] : null) || null;
-export const mnemo = (es) => (M && es ? M[lexKey(es)] : null) || null;
 // Picture for a Dutch meaning (answer options show the picture next to the meaning).
 export function picNl(nl) {
   const lex = lexNow();
