@@ -6,7 +6,7 @@ import { buildReview } from '../session.js';
 import { runSession } from './run.js';
 import { root, tab } from '../app.js';
 import { speakBtn, sfx } from '../audio.js';
-import { pic, esWord } from '../pics.js';
+import { esWord } from '../pics.js';
 
 export function reviewScreen() {
   const n = dueCount(), all = total(), b = buckets();
@@ -30,7 +30,7 @@ export function reviewScreen() {
       h('div', { class: 'bucket' }, h('i', { style: { background: col } }), h('b', null, b[i]), h('span', null, t)))) : null,
     hard.length ? h('div', { class: 'section-t' }, h('h2', null, 'Lastig'), h('button', { class: 'chip', style: { color: 'var(--terra)' }, onclick: () => start(hard) }, icon('target'), 'Oefen')) : null,
     hard.length ? h('div', { class: 'list' }, hard.slice(0, 8).map(x => speakBtn(h('button', { class: 'li' },
-      h('span', { class: 'lic' }, pic(x.es) ? h('span', { style: { fontSize: '21px' } }, pic(x.es)) : icon('speaker')), h('div', { class: 'grow' }, h('div', { class: 'es', style: { fontSize: '18px', fontWeight: 600 } }, esWord(x.es)), h('small', null, x.nl)),
+      h('span', { class: 'lic' }, icon('speaker')), h('div', { class: 'grow' }, h('div', { class: 'es', style: { fontSize: '18px', fontWeight: 600 } }, esWord(x.es)), h('small', null, x.nl)),
       h('span', { class: 'faint', style: { fontWeight: 800, fontSize: '13px' } }, x.lapses + '×')), x.es))) : null);
   return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, body));
 }

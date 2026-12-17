@@ -5,7 +5,7 @@ import { icon } from './icons.js';
 import { speak, speakBtn, sfx, canRecord, startRecording, playUrl, stopSpeech, prefetchSpeech } from './audio.js';
 import { get, pronResult } from './store.js';
 import { gloss } from './vocab.js';
-import { pic, picNl, gender, esWord } from './pics.js';
+import { picEl, gender, esWord } from './pics.js';
 import { engine, setEngine, hasNative, listenNative, loadWhisper, onModelProgress, modelProgress, toPCM16k, transcribe, judge, markup } from './asr.js';
 
 const spk = (text, cls = '', opts) => speakBtn(h('button', { class: 'speak ' + cls, 'aria-label': 'Luister' }, icon(opts?.slow ? 'snail' : 'speaker')), text, opts);
@@ -17,7 +17,7 @@ let popEl = null;
 function showGloss(el, g) {
   popEl?.remove();
   const r = el.getBoundingClientRect();
-  popEl = h('div', { class: 'gloss-pop' }, h('b', null, pic(g.es) ? pic(g.es) + ' ' : '', g.es), h('span', null, g.nl), g.note ? h('small', null, g.note) : null);
+  popEl = h('div', { class: 'gloss-pop' }, h('b', null, g.es), h('span', null, g.nl), g.note ? h('small', null, g.note) : null);
   document.getElementById('app').append(popEl);
   const w = popEl.offsetWidth, x = Math.max(12, Math.min(innerWidth - w - 12, r.left + r.width / 2 - w / 2));
   popEl.style.left = x + 'px';
@@ -50,7 +50,7 @@ export const RENDER = {
   },
 
   intro(ex, api) {
-    const it = ex.item, p = pic(it.es), g = gender(it.es);
+    const it = ex.item, p = picEl(it.es), g = gender(it.es);
     api.stage.append(h('div', { class: 'wordcard' },
       h('span', { class: 'new' }, icon('sparkle'), 'Nieuw'),
       p ? h('div', { class: 'wpic' }, p) : null,
@@ -69,7 +69,7 @@ export const RENDER = {
     const it = ex.item;
     api.stage.append(prompt('Welk plaatje hoor je?', null),
       h('div', { style: { display: 'flex', gap: '14px', justifyContent: 'center', alignItems: 'center', margin: '0 0 24px' } }, spk(it.es, 'big'), spk(it.es, 'slow', { slow: true })));
-    const grid = h('div', { class: 'picgrid' }, ex.options.map(o => h('button', { class: 'pictile', onclick: (e) => choose(e.currentTarget, o) }, h('span', { class: 'pe' }, o.p), h('small', { class: 'pn' }, o.nl))));
+    const grid = h('div', { class: 'picgrid' }, ex.options.map(o => h('button', { class: 'pictile', onclick: (e) => choose(e.currentTarget, o) }, h('span', { class: 'pe' }, picEl(o.es)), h('small', { class: 'pn' }, o.nl))));
     api.stage.append(grid);
     auto(it.es);
     api.quiet('Kan nu niet luisteren', () => api.skip());
@@ -85,7 +85,7 @@ export const RENDER = {
   // See a picture, pick the Spanish word.
   picword(ex, api) {
     const it = ex.item;
-    api.stage.append(prompt('Hoe zeg je dit in het Spaans?', null), h('div', { class: 'bigpic' }, pic(it.es)));
+    api.stage.append(prompt('Hoe zeg je dit in het Spaans?', null), h('div', { class: 'bigpic' }, picEl(it.es)));
     const opts = h('div', { class: 'opts' + (ex.options.every(o => o.es.length < 16) ? ' grid2' : '') }, ex.options.map(o => h('button', { class: 'opt es-opt', onclick: (e) => {
       if (api.locked) return;
       const ok = o.es === it.es; speak(o.es);
@@ -101,7 +101,7 @@ export const RENDER = {
     const head = {
       meaning: () => [prompt('Wat betekent', h('span', { class: 'es', style: { fontSize: '40px' } }, it.es)), h('div', { style: { margin: '-6px 0 22px' } }, spk(it.es))],
       sentence: () => [prompt('Wat betekent dit?', null), h('div', { style: { display: 'flex', gap: '12px', alignItems: 'center', margin: '0 0 22px' } }, spk(it.es), h('div', { class: 'es', style: { fontSize: '26px', fontWeight: 600, lineHeight: 1.2 } }, it.es))],
-      spanish: () => [prompt('Hoe zeg je', h('span', null, pic(it.es) ? h('span', { class: 'ppic' }, pic(it.es)) : null, it.nl))],
+      spanish: () => [prompt('Hoe zeg je', it.nl)],
       listen: () => [prompt('Wat hoor je?', null), h('div', { style: { display: 'flex', gap: '14px', justifyContent: 'center', alignItems: 'center', margin: '6px 0 28px' } }, spk(it.es, 'big'), spk(it.es, 'slow', { slow: true }))],
     }[m]();
     const esOpts = m === 'spanish' || m === 'listen';
@@ -110,7 +110,7 @@ export const RENDER = {
     const opts = h('div', { class: 'opts' + (options.every(o => o.length < 16) && options.length === 4 ? ' grid2' : '') },
       options.map((o, i) => h('button', { class: 'opt' + (esOpts && m === 'spanish' ? ' es-opt' : ''), onclick: (e) => choose(e.currentTarget, o) },
         options.length === 4 && !options.every(x => x.length < 16) ? h('span', { class: 'k' }, i + 1) : null,
-        (m === 'meaning' || m === 'listen') && picNl(o) ? h('span', { class: 'opic' }, picNl(o)) : null, m === 'spanish' ? esWord(o) : o)));
+        m === 'spanish' ? esWord(o) : o)));
     api.stage.append(...head, opts);
     if (m === 'meaning' || m === 'listen' || m === 'sentence') auto(it.es);
     if (listenOnly) api.quiet('Kan nu niet luisteren', () => { api.skip(); });
@@ -170,7 +170,7 @@ export const RENDER = {
     let R = shuffle(items);
     for (let t = 0; t < 8 && items.length > 1 && R.some((x, i) => x === L[i]); t++) R = shuffle(items);
     let sel = null, left = items.length, misses = new Set();
-    const mk = (it, side) => h('button', { class: 'mt' + (side === 'es' ? ' es-t' : ''), onclick: (e) => tap(e.currentTarget, it, side) }, side === 'es' ? esWord(it.es) : [pic(it.es) ? h('span', { class: 'opic' }, pic(it.es)) : null, it.nl]);
+    const mk = (it, side) => h('button', { class: 'mt' + (side === 'es' ? ' es-t' : ''), onclick: (e) => tap(e.currentTarget, it, side) }, side === 'es' ? esWord(it.es) : it.nl);
     const colA = h('div', { class: 'col' }, L.map(it => mk(it, 'es')));
     const colB = h('div', { class: 'col' }, R.map(it => mk(it, 'nl')));
     api.stage.append(prompt('Maak paren', null), h('div', { class: 'match' }, colA, colB));
@@ -194,7 +194,7 @@ export const RENDER = {
     const box = h('input', { class: 'typebox es', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: false, placeholder: 'In het Spaans…', enterkeyhint: 'done' });
     const acc = h('div', { class: 'accents' }, ['á', 'é', 'í', 'ó', 'ú', 'ñ', '¿', '¡'].map(c => h('button', { onpointerdown: (e) => { e.preventDefault(); insert(c); } }, c)));
     function insert(c) { const s = box.selectionStart ?? box.value.length; box.value = box.value.slice(0, s) + c + box.value.slice(box.selectionEnd ?? s); box.setSelectionRange(s + 1, s + 1); upd(); }
-    api.stage.append(prompt('Typ in het Spaans', h('span', null, pic(it.es) ? h('span', { class: 'ppic' }, pic(it.es)) : null, it.nl)), box, acc);
+    api.stage.append(prompt('Typ in het Spaans', it.nl), box, acc);
     box.addEventListener('input', upd);
     box.addEventListener('keydown', e => { if (e.key === 'Enter' && box.value.trim()) btn.click(); });
     setTimeout(() => box.focus(), 350);

@@ -663,34 +663,34 @@ svg { display: block; }
 .sk .grow, .ctask .grow { flex: 1; min-width: 0; }
 .sk-top b { margin-right: 8px; }
 
-/* ───── Pictures & memory aids ───── */
+/* ───── Word pictures (only while learning) & el/la colours ───── */
 :root { --g-m: #2F64D9; --g-f: #D2405F; }
 :root[data-theme="dark"] { --g-m: #7FA2FF; --g-f: #FF7E98; }
 .art.g-m { color: var(--g-m); }
 .art.g-f { color: var(--g-f); }
-.gtag { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-top: -12px; }
+.gtag { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-top: -10px; }
 .gtag.g-m { color: var(--g-m); background: color-mix(in srgb, var(--g-m) 12%, transparent); }
 .gtag.g-f { color: var(--g-f); background: color-mix(in srgb, var(--g-f) 12%, transparent); }
 .wordcard { gap: 16px; }
-.wordcard .wpic { font-size: 84px; line-height: 1; filter: drop-shadow(0 6px 10px rgba(0,0,0,.12)); animation: picPop .45s var(--spring) both; }
-@keyframes picPop { from { transform: scale(.6) rotate(-8deg); opacity: 0; } }
-.mnemo { display: flex; gap: 9px; align-items: flex-start; text-align: left; max-width: 340px; padding: 10px 13px; border-radius: 14px; background: var(--saffron-l); color: var(--saffron-d); font-weight: 700; font-size: 14.5px; line-height: 1.35; }
-.mnemo svg { width: 17px; height: 17px; flex: none; margin-top: 1px; }
-.fb-sheet .mnemo { max-width: none; margin-bottom: 12px; }
+.wi { display: block; width: 100%; height: 100%; overflow: visible; }
+.wi * { stroke: #2A2420; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.wi .w { fill: #FFFDF6; } .wi .r { fill: #EE7458; } .wi .y { fill: #F6C24C; } .wi .g { fill: #79C08E; }
+.wi .b { fill: #8FB0F2; } .wi .p { fill: #B98AD6; } .wi .n { fill: #C98E5A; } .wi .s { fill: #F6CBA6; }
+.wi .e { fill: #CFC6B8; } .wi .k { fill: #2A2420; } .wi .o { fill: #F4A64A; }
+.wordcard .wpic { width: 132px; height: 132px; padding: 18px; border-radius: 36px; background: #FFF6E6;
+  box-shadow: inset 0 0 0 2px rgba(42,36,32,.06), var(--shadow-1); animation: picPop .45s var(--spring) both; }
+@keyframes picPop { from { transform: scale(.7) rotate(-6deg); opacity: 0; } }
 .sayit { display: inline-flex; align-items: center; gap: 6px; color: var(--ink3); font-size: 13px; font-weight: 700; }
 .sayit svg { width: 15px; height: 15px; }
-.ppic { margin-right: 8px; }
-.opic { font-size: 22px; margin-right: 8px; line-height: 1; }
-.bigpic { font-size: 110px; line-height: 1; text-align: center; margin: 4px 0 26px; animation: picPop .45s var(--spring) both; }
+.bigpic { width: 150px; height: 150px; padding: 20px; margin: 0 auto 26px; border-radius: 40px; background: #FFF6E6; box-shadow: var(--shadow-1); animation: picPop .45s var(--spring) both; }
 .picgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pictile { aspect-ratio: 1.15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: var(--r-m);
-  background: var(--card); box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line2); transition: transform .12s var(--ease); }
+.pictile { aspect-ratio: 1.1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: var(--r-m);
+  background: #FFF6E6; box-shadow: inset 0 0 0 2px var(--line), 0 3px 0 var(--line2); transition: transform .12s var(--ease); }
 .pictile:active { transform: translateY(2px); }
-.pictile .pe { font-size: 58px; line-height: 1; }
-.pictile .pn { font-size: 13px; font-weight: 700; color: var(--ink3); opacity: 0; transition: opacity .25s; }
+.pictile .pe { width: 72px; height: 72px; }
+.pictile .pn { font-size: 13px; font-weight: 700; color: #6B6157; opacity: 0; transition: opacity .25s; }
 .picgrid.shown .pn { opacity: 1; }
-.pictile.ok { box-shadow: inset 0 0 0 3px var(--verde), 0 3px 0 var(--verde); background: color-mix(in srgb, var(--verde) 10%, var(--card)); }
+.pictile.ok { box-shadow: inset 0 0 0 3px var(--verde), 0 3px 0 var(--verde); }
 .pictile.bad { box-shadow: inset 0 0 0 3px var(--terra), 0 3px 0 var(--terra); animation: shake .35s; }
 .pictile.dim { opacity: .45; }
-.sol-pic { font-size: 34px; line-height: 1; flex: none; }
-@media (max-height: 700px) { .wordcard .wpic { font-size: 64px; } .wordcard .es { font-size: 38px; } }
+@media (max-height: 700px) { .wordcard .wpic { width: 104px; height: 104px; padding: 14px; } .wordcard .es { font-size: 38px; } }

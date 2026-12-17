@@ -1,26 +1,16 @@
-// Pictures (emoji) for concrete words, and el/la colouring.
-import { h } from './util.js';
+// Hand-drawn word pictures (shown only while a word is being learned) and el/la colouring.
+import { h, svg } from './util.js';
 import { lexKey } from './gate.js';
-import { lexNow } from './vocab.js';
 
-let P = null, NL = null;
-export async function loadPics() {
-  if (!P) P = await (await fetch('data/pics.json')).json();
-}
-export const pic = (es) => (P && es ? P[lexKey(es)] : null) || null;
-// Picture for a Dutch meaning (answer options show the picture next to the meaning).
-export function picNl(nl) {
-  const lex = lexNow();
-  if (!P || !lex) return null;
-  if (!NL) { NL = {}; for (const k in P) { const v = lex[k]; if (v && !(v[0] in NL)) NL[v[0]] = P[k]; } }
-  return NL[nl] || null;
-}
-// A picture strong enough to test with: a thing (noun). Answer options never share a picture.
-export function picStrong(es) {
-  const lex = lexNow();
-  if (!pic(es) || !lex) return false;
-  const v = lex[lexKey(es)];
-  return !!v && /^(de|het) /.test(v[0]);
+let W = null;
+export async function loadPics() { if (!W) W = await (await fetch('data/wicons.json')).json(); }
+// id of the drawing for a word, or null
+export const pic = (es) => (W && es ? W.map[lexKey(es)] : null) || null;
+export function picEl(es, cls = '') {
+  const id = pic(es);
+  if (!id) return null;
+  const el = svg(`<svg class="wi ${cls}" viewBox="0 0 64 64" aria-hidden="true">${W.svg[id]}</svg>`);
+  return el;
 }
 // "el perro" → article in blue (masculine), "la casa" → red (feminine).
 export function gender(es) {

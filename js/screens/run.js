@@ -6,7 +6,7 @@ import { speak, speakBtn, sfx, stopSpeech, unlock, prefetchSpeech } from '../aud
 import { grade } from '../srs.js';
 import { addSession, skill, get } from '../store.js';
 import { confetti, sparkle, floatXP, banner, countUp } from '../fx.js';
-import { pic, esWord } from '../pics.js';
+import { esWord } from '../pics.js';
 import { icon as ic } from '../icons.js';
 
 const PRAISE = ['¡Muy bien!', '¡Genial!', '¡Perfecto!', '¡Eso es!', '¡Olé!', '¡Bravo!', '¡Exacto!', '¡Qué bien!'];
@@ -100,7 +100,7 @@ export function runSession(root, opts) {
     const title = info.chat ? (ok ? '¡Conversación perfecta!' : 'Gesprek gelukt') : ok ? PRAISE[Math.random() * PRAISE.length | 0] : SOFT[Math.random() * SOFT.length | 0];
     sheet.append(h('div', { class: 'head' }, h('div', { class: 'badge' }, icon(ok || info.chat ? 'check' : 'x')), h('h3', null, title)));
     if (info.es && (!ok || ex.type === 'build' || ex.type === 'fill' || info.why)) {
-      sheet.append(h('div', { class: 'sol' }, pic(info.es) ? h('span', { class: 'sol-pic' }, pic(info.es)) : null, h('div', { class: 'es' }, esWord(info.es), info.nl ? h('span', { class: 'nl' }, info.nl) : null),
+      sheet.append(h('div', { class: 'sol' }, h('div', { class: 'es' }, esWord(info.es), info.nl ? h('span', { class: 'nl' }, info.nl) : null),
         speakBtn(h('button', { class: 'speak' }, icon('speaker')), info.es)));
       if (!ok && ex.type !== 'speak') setTimeout(() => speak(info.es), 300);
     }
