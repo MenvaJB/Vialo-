@@ -1,5 +1,5 @@
 // Vialo service worker: pages network-first (updates arrive right away), assets stale-while-revalidate.
-const V = 'vialo2-16';
+const V = 'vialo2-17';
 const ASR = 'vialo-asr-1';
 const AUDIO = 'vialo-audio-4';   // recorded voice clips: cache-first, kept across app updates   // big speech-recognition runtime: cache-first, kept across app updates
 const SHELL = [
@@ -13,7 +13,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache, so an update never mixes old and new files
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => (k !== V && (k.startsWith('vialo2-') || /^vialo-v\d/.test(k))) || (k.startsWith('vialo-audio-') && k !== AUDIO)).map(k => caches.delete(k)))).then(() => self.clients.claim()));
