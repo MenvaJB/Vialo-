@@ -15,7 +15,7 @@ import { coachScreen } from './screens/coach.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
-export const VERSION = '2.23';   // keep in step with V in sw.js
+export const VERSION = '2.24';   // keep in step with V in sw.js
 const bootAt = Date.now();
 
 export function applyTheme() {
