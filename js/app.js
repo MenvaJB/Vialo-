@@ -13,10 +13,11 @@ import { reviewScreen } from './screens/review.js';
 import { meScreen } from './screens/me.js';
 import { coachScreen } from './screens/coach.js';
 import { lifeScreen, loadLife, unread } from './screens/life.js';
+import { stopAmbient } from './ambient.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
-export const VERSION = '2.30';   // keep in step with V in sw.js
+export const VERSION = '2.31';   // keep in step with V in sw.js
 const bootAt = Date.now();
 
 export function applyTheme() {
@@ -40,6 +41,7 @@ let currentTab = 'home';
 // Render a tab screen with the floating tab bar.
 export function tab(name = currentTab) {
   currentTab = name;
+  if (name !== 'vida') stopAmbient();
   const T = TABS.find(t => t[0] === name);
   const scr = T[3]();
   scr.classList.add('with-tabs');

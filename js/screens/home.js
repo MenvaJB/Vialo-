@@ -11,6 +11,7 @@ import { runSession } from './run.js';
 import { root, home } from '../app.js';
 import { sfx } from '../audio.js';
 import { lifeStrip } from './life.js';
+import { skyClass, skyFx } from '../world.js';
 
 let viewLvl = null;
 
@@ -74,7 +75,7 @@ export function homeScreen() {
 
   const city = CITY[cp.lvl];
   const emblem = tileEl(cur, 1); emblem.style.setProperty('--c', L.c);
-  const band = h('div', { class: 'band band-home' }, top,
+  const band = h('div', { class: 'band band-home ' + skyClass(city) }, skyFx(city), top,
     h('button', { class: 'band-city', 'aria-label': 'Stadsgids ' + city, onclick: () => { sfx('tap'); cityGuide(city); } },
       h('span', { class: 'city-pill' }, icon('book'), city), skyline(city)));
   maybeArrive(city);

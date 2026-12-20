@@ -8,6 +8,8 @@ import { C } from '../content.js';
 import { picEl, picOf, esWord, loadPics } from '../pics.js';
 import { CITY } from '../spain.js';
 import { currentUnit } from './home.js';
+import { skyClass, skyFx, weather, WX, wxNow } from '../world.js';
+import { startAmbient, stopAmbient, ambientOn } from '../ambient.js';
 
 let L = null;
 export async function loadLife() { if (!L) L = await (await fetch('data/life.json')).json(); return L; }
@@ -74,7 +76,7 @@ function recadoCard(lvl) {
 }
 
 function openThread(t, lvl) {
-  sfx('tap');
+  sfx('tap'); stopAmbient();
   import('./run.js').then(({ runSession }) => import('../app.js').then(({ tab }) => runSession(document.getElementById('app'), {
     kind: 'game', queue: [{ type: 'chat', d: { who: t.who, scene: t.scene, lines: t.lines }, lvl }],
     onDone: () => { const S = get(); S.life ||= {}; if (t.recado) S.life.recado = dayKey(); else { S.life.read ||= []; if (!S.life.read.includes(t.id)) S.life.read.push(t.id); } save(); },
@@ -106,7 +108,19 @@ export function lifeScreen() {
     const home = L.home[city];
     const F = fiestas(now);
     const T = threads();
-    const clock = h('div', { class: 'life-clock' }, now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }));
+    const wx = weather(city, now), W = WX[wxNow(city, now)];
+    const sndOn = get().settings.ambient !== false;
+    const snd = h('button', { class: 'amb-btn' + (sndOn ? ' on' : ''), 'aria-label': 'Straatgeluiden', onclick: () => {
+      const S = get(); S.settings.ambient = !(S.settings.ambient !== false); save();
+      if (S.settings.ambient) startAmbient(city); else stopAmbient();
+      snd.classList.toggle('on', S.settings.ambient); snd.lastChild.textContent = S.settings.ambient ? 'geluid aan' : 'geluid uit'; } }, icon('sound'), sndOn ? 'geluid aan' : 'geluid uit');
+    const clock = h('div', { class: 'life-right' }, h('div', { class: 'life-clock' }, now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })),
+      h('div', { class: 'wx-chip' }, h('span', { class: 'wx-ic' }, picOf(W.pic) || ''), wx.now + '°'));
+    const wxCard = h('div', { class: 'wx-card' },
+      h('div', { class: 'wx-top' }, h('div', { class: 'wx-pic' }, picOf(W.pic) || ''),
+        h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'El tiempo en ' + city), speakBtn(h('button', { class: 'wx-es' }, W.es, icon('speaker')), W.es), h('small', null, W.nl)),
+        h('div', { class: 'wx-temp' }, h('b', null, wx.now + '°'), h('small', null, 'máx. ' + wx.hi + '°'))),
+      speakBtn(h('button', { class: 'wx-say' }, h('span', { class: 'msg-av' }, (L.msgs[city]?.[0]?.who || 'V')[0]), h('div', null, h('div', { class: 'es' }, '«' + W.say + '»'), h('div', { class: 'nl' }, W.sayNl))), W.say));
 
     const nowCard = h('div', { class: 'now-card' },
       h('div', { class: 'now-top' }, h('div', { class: 'now-pic' }, phaseEl(phase)),
@@ -133,9 +147,9 @@ export function lifeScreen() {
       h('div', { class: 'room-pic' }, picEl(r.es) || ''), h('b', null, esWord(r.es)), h('small', null, r.nl))));
 
     scr.replaceChildren(h('div', { class: 'scroll' },
-      h('header', { class: 'band band-s' }, h('div', { class: 'band-row' },
-        h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, 'Mi vida'), h('div', { class: 'band-es' }, 'en ' + city + ' · ' + home.barrio)), clock)),
-      h('div', { class: 'pad' }, nowCard, recadoCard(lvl)),
+      h('header', { class: 'band band-s band-life ' + skyClass(city) }, skyFx(city), h('div', { class: 'band-row' },
+        h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, 'Mi vida'), h('div', { class: 'band-es' }, 'en ' + city + ' · ' + home.barrio), snd), clock)),
+      h('div', { class: 'pad' }, nowCard, wxCard, recadoCard(lvl)),
       h('div', { class: 'section-t' }, h('h2', null, 'Mensajes'), h('span', { class: 'eyebrow' }, T.filter(t => !t.read).length ? T.filter(t => !t.read).length + ' nieuw' : 'alles gelezen')),
       msgs,
       h('div', { class: 'section-t' }, h('h2', null, 'Mi piso'), h('span', { class: 'eyebrow' }, home.addr)),
@@ -144,7 +158,8 @@ export function lifeScreen() {
       h('div', { class: 'pad fiestas' }, F.today ? fiestaCard(F.today, true) : null, nextBig ? fiestaCard(nextBig, true) : null,
         ...F.next.filter(x => x !== nextBig).slice(0, 3).map(x => fiestaCard(x, false)))));
   };
-  if (L && picOf('bed')) draw(); else { scr.append(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, '…')); Promise.all([loadLife(), loadPics()]).then(draw); }
+  const go = () => { draw(); if (get().settings.ambient !== false) startAmbient(cityNow().city); };
+  if (L && picOf('bed')) go(); else { scr.append(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, '…')); Promise.all([loadLife(), loadPics()]).then(go); }
   return scr;
 }
 function phaseEl(p) { return picById(p.pic); }
@@ -158,7 +173,7 @@ export function lifeStrip() {
     const T = threads(), un = T.filter(t => !t.read);
     const r = recado(), rd = recadoDone();
     el.replaceChildren(h('div', { class: 'ls-pic' }, picOf(phase.pic) || ''),
-      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Ahora · ' + now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })), h('b', null, phase.es),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Ahora · ' + now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' · ' + weather(cityNow().city, now).now + '°'), h('b', null, phase.es),
         h('small', null, un.length ? `${un[0].who} te ha escrito${un.length > 1 ? ` (+${un.length - 1})` : ''}` : r && !rd ? 'Recado de hoy: ' + r.es.toLowerCase() : 'Mi vida en ' + cityNow().city)),
       un.length ? h('span', { class: 'ls-badge' }, un.length) : icon('next'));
     el.hidden = false;

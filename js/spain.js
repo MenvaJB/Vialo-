@@ -5,6 +5,7 @@ import { speakBtn, speak, sfx } from './audio.js';
 import { get, save } from './store.js';
 import { C, getUnit } from './content.js';
 import { pic, picEl, esWord, gender } from './pics.js';
+import { skyClass, skyFx } from './world.js';
 
 // Skylines on a 400×90 strip, drawn as one colour (currentColor). Back layer (b) is drawn fainter.
 const S = {
@@ -61,10 +62,21 @@ export const CITY_LINE = {
   Valencia: 'Sinaasappels en paella', Granada: 'Onder het Alhambra',
 };
 
+// Little lit windows inside the buildings: shown at dusk and at night.
+let skyN = 0;
+function windows(city) {
+  let out = '';
+  for (let y = 10; y < 84; y += 7) for (let x = 2; x < 398; x += 6) {
+    const r = hash(city + x + ':' + y) % 100;
+    if (r < 22) out += `<rect x="${x}" y="${y}" width="2.4" height="3.2" rx=".6" opacity="${r < 8 ? 1 : .65}"/>`;
+  }
+  return out;
+}
 export function skyline(city, cls = '', fit = 'none') {
-  const s = S[city] || S.Madrid;
+  const s = S[city] || S.Madrid, id = 'skc' + (++skyN);
   return svg(`<svg class="skyline ${cls}" viewBox="0 0 400 90" preserveAspectRatio="${fit}" aria-hidden="true">
-    <g class="sk-b">${s.b}</g><g class="sk-f">${s.f}</g></svg>`);
+    <defs><clipPath id="${id}">${s.f}</clipPath></defs>
+    <g class="sk-b">${s.b}</g><g class="sk-f">${s.f}</g><g class="sk-l" clip-path="url(#${id})">${windows(city)}</g></svg>`);
 }
 
 // Blue tiled header for the tab screens: Dutch title, Spanish subtitle, optional extra on the right.
@@ -124,7 +136,7 @@ export function cityGuide(city, arrival = false) {
   const close = () => { sfx('tap'); el.classList.add('out'); setTimeout(() => el.remove(), 250); };
   const el = h('div', { class: 'screen guide' + (arrival ? ' arrival' : '') },
     h('div', { class: 'scroll' },
-      h('header', { class: 'band guide-band' },
+      h('header', { class: 'band guide-band ' + skyClass(city) }, skyFx(city),
         h('button', { class: 'guide-x', 'aria-label': 'Sluiten', onclick: close }, icon('close')),
         h('div', { class: 'guide-kicker' }, arrival ? 'Nieuwe stad' : 'Stadsgids'),
         h('h1', { class: 'band-t' }, arrival ? hi(g) : city),
