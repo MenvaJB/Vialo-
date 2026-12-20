@@ -61,11 +61,23 @@ export function threads() {
 }
 export const unread = () => threads().filter(t => !t.read).length;
 
+// Recado de hoy: one small errand per weekday (Sunday churros, Saturday vermú…), played as a chat.
+export const recado = () => L?.recados?.find(r => r.dow === new Date().getDay());
+export const recadoDone = () => get().life?.recado === dayKey();
+function recadoCard(lvl) {
+  const r = recado(); if (!r) return null;
+  const done = recadoDone();
+  return h('button', { class: 'recado' + (done ? ' done' : ''), onclick: () => openThread({ id: null, who: r.who, scene: r.scene, lines: r.lines, recado: true }, lvl) },
+    h('div', { class: 'rec-pic' }, picOf(r.pic) || ''),
+    h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, done ? '¡Hecho! · recado de hoy' : 'Recado de hoy'), h('b', null, r.es), h('small', null, r.nl)),
+    icon(done ? 'check' : 'next'));
+}
+
 function openThread(t, lvl) {
   sfx('tap');
   import('./run.js').then(({ runSession }) => import('../app.js').then(({ tab }) => runSession(document.getElementById('app'), {
     kind: 'game', queue: [{ type: 'chat', d: { who: t.who, scene: t.scene, lines: t.lines }, lvl }],
-    onDone: () => { const S = get(); S.life ||= {}; S.life.read ||= []; if (!S.life.read.includes(t.id)) S.life.read.push(t.id); save(); },
+    onDone: () => { const S = get(); S.life ||= {}; if (t.recado) S.life.recado = dayKey(); else { S.life.read ||= []; if (!S.life.read.includes(t.id)) S.life.read.push(t.id); } save(); },
     onExit: () => tab('vida'),
   })));
 }
@@ -123,7 +135,7 @@ export function lifeScreen() {
     scr.replaceChildren(h('div', { class: 'scroll' },
       h('header', { class: 'band band-s' }, h('div', { class: 'band-row' },
         h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, 'Mi vida'), h('div', { class: 'band-es' }, 'en ' + city + ' · ' + home.barrio)), clock)),
-      h('div', { class: 'pad' }, nowCard),
+      h('div', { class: 'pad' }, nowCard, recadoCard(lvl)),
       h('div', { class: 'section-t' }, h('h2', null, 'Mensajes'), h('span', { class: 'eyebrow' }, T.filter(t => !t.read).length ? T.filter(t => !t.read).length + ' nieuw' : 'alles gelezen')),
       msgs,
       h('div', { class: 'section-t' }, h('h2', null, 'Mi piso'), h('span', { class: 'eyebrow' }, home.addr)),
@@ -136,3 +148,21 @@ export function lifeScreen() {
   return scr;
 }
 function phaseEl(p) { return picById(p.pic); }
+
+// A small "life" strip on the Leren screen: what Spain is doing right now, and who wrote to you.
+export function lifeStrip() {
+  const el = h('button', { class: 'life-strip', hidden: true, onclick: () => { sfx('tap'); import('../app.js').then(({ tab }) => tab('vida')); } });
+  const fill = () => {
+    const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
+    const phase = L.day.find(p => hr >= p.from && hr < p.to) || L.day[0];
+    const T = threads(), un = T.filter(t => !t.read);
+    const r = recado(), rd = recadoDone();
+    el.replaceChildren(h('div', { class: 'ls-pic' }, picOf(phase.pic) || ''),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Ahora · ' + now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })), h('b', null, phase.es),
+        h('small', null, un.length ? `${un[0].who} te ha escrito${un.length > 1 ? ` (+${un.length - 1})` : ''}` : r && !rd ? 'Recado de hoy: ' + r.es.toLowerCase() : 'Mi vida en ' + cityNow().city)),
+      un.length ? h('span', { class: 'ls-badge' }, un.length) : icon('next'));
+    el.hidden = false;
+  };
+  Promise.all([loadLife(), loadPics()]).then(fill).catch(() => {});
+  return el;
+}

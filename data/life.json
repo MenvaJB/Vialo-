@@ -1,103 +1,1958 @@
 {
-  "day": [
-    { "from": 0, "to": 7, "es": "La madrugada", "pic": "l-luna", "say": { "es": "La ciudad duerme. Bueno, casi toda.", "nl": "De stad slaapt. Nou ja, bijna helemaal." }, "note": "Uitgaan begint in Spanje vaak pas na middernacht. De metro rijdt in het weekend tot laat." },
-    { "from": 7, "to": 10.5, "es": "El desayuno", "pic": "toast", "say": { "es": "Un café con leche y una tostada con tomate, por favor.", "nl": "Een koffie verkeerd en een geroosterde boterham met tomaat, alstublieft." }, "note": "Spanjaarden ontbijten licht: koffie met een tostada met tomaat en olijfolie." },
-    { "from": 10.5, "to": 13.5, "es": "La media mañana", "pic": "koffie", "say": { "es": "¿Hacemos una pausa para el café?", "nl": "Zullen we even pauze nemen voor koffie?" }, "note": "Rond elf uur nemen veel Spanjaarden een tweede ontbijtje of koffie: el almuerzo of el café de media mañana." },
-    { "from": 13.5, "to": 16, "es": "La comida", "pic": "eten", "say": { "es": "¡A comer! Hoy hay menú del día.", "nl": "Aan tafel! Vandaag is er een dagmenu." }, "note": "De warme maaltijd is tussen twee en vier uur. Veel restaurants hebben dan een goedkoop menú del día met drie gangen." },
-    { "from": 16, "to": 17.5, "es": "La siesta", "pic": "z-siesta", "say": { "es": "Después de comer, una siesta cortita.", "nl": "Na het eten een kort dutje." }, "note": "Niet iedereen doet een siësta, maar in kleinere steden zijn veel winkels nu dicht tot vijf uur." },
-    { "from": 17.5, "to": 20, "es": "La merienda", "pic": "chocolade", "say": { "es": "¿Merendamos? Me apetece un chocolate con churros.", "nl": "Zullen we iets lekkers nemen? Ik heb zin in chocolade met churros." }, "note": "Rond zes uur is er een tussendoortje: la merienda. Kinderen krijgen vaak een bocadillo." },
-    { "from": 20, "to": 21.5, "es": "El paseo", "pic": "terras", "say": { "es": "Vamos a dar un paseo y a tomar algo.", "nl": "We gaan een wandelingetje maken en iets drinken." }, "note": "'s Avonds gaat iedereen de straat op: wandelen, een terrasje, wat tapas." },
-    { "from": 21.5, "to": 24, "es": "La cena", "pic": "avondeten", "say": { "es": "Cenamos a las diez. ¡Todavía es pronto!", "nl": "We eten om tien uur. Het is nog vroeg!" }, "note": "Avondeten om tien uur is heel normaal. Wie om zes uur wil eten, vindt nauwelijks een open keuken." }
-  ],
-  "home": {
-    "Madrid": { "addr": "Calle de las Huertas 14, 3.º B", "barrio": "Barrio de las Letras" },
-    "Sevilla": { "addr": "Calle Betis 8, 2.º A", "barrio": "Triana, aan de rivier" },
-    "Barcelona": { "addr": "Calle Verdi 22, 4.º 1.ª", "barrio": "Gràcia" },
-    "Valencia": { "addr": "Calle de Cádiz 31, 1.º", "barrio": "Ruzafa" },
-    "Granada": { "addr": "Calle Pagés 5", "barrio": "Albaicín, met uitzicht op het Alhambra" }
+ "day": [
+  {
+   "from": 0,
+   "to": 7,
+   "es": "La madrugada",
+   "pic": "l-luna",
+   "say": {
+    "es": "La ciudad duerme. Bueno, casi toda.",
+    "nl": "De stad slaapt. Nou ja, bijna helemaal."
+   },
+   "note": "Uitgaan begint in Spanje vaak pas na middernacht. De metro rijdt in het weekend tot laat."
   },
-  "rooms": [
-    { "es": "la cocina", "nl": "de keuken", "pic": "keuken", "items": [["la nevera", "de koelkast", "h-minibar"], ["el microondas", "de magnetron"], ["la sartén", "de koekenpan"], ["el plato", "het bord"], ["el grifo", "de kraan"], ["el aceite de oliva", "de olijfolie", "olijfolie"], ["la lavadora", "de wasmachine"]] },
-    { "es": "el salón", "nl": "de woonkamer", "pic": "bank", "items": [["el sofá", "de bank"], ["la tele", "de tv"], ["la mesa", "de tafel"], ["la silla", "de stoel"], ["la lámpara", "de lamp"], ["el libro", "het boek"], ["la guitarra", "de gitaar"]] },
-    { "es": "el dormitorio", "nl": "de slaapkamer", "pic": "bed", "items": [["la cama", "het bed"], ["la almohada", "het kussen"], ["el armario", "de kledingkast"], ["el despertador", "de wekker"], ["la ventana", "het raam"], ["la persiana", "het rolluik"], ["el abanico", "de waaier"]] },
-    { "es": "el baño", "nl": "de badkamer", "pic": "douche", "items": [["la ducha", "de douche"], ["el espejo", "de spiegel"], ["la toalla", "de handdoek"], ["el grifo", "de kraan"]] },
-    { "es": "el balcón", "nl": "het balkon", "pic": "balkon", "items": [["la ropa tendida", "de was aan de lijn"], ["la maceta", "de bloempot"], ["la persiana", "het rolluik"], ["el sol", "de zon"], ["los vecinos", "de buren", "buren"]] },
-    { "es": "la entrada", "nl": "de hal en het trappenhuis", "pic": "deur", "items": [["la llave", "de sleutel"], ["la puerta", "de deur"], ["el ascensor", "de lift"], ["la escalera", "de trap"], ["el buzón", "de brievenbus"], ["el paquete", "het pakketje", "doos"]] }
-  ],
-  "msgs": {
-    "Madrid": [
-      { "id": "m1", "who": "Lucía", "role": "je buurvrouw van 3.º A", "scene": "Een berichtje van je nieuwe buurvrouw.", "lines": [
-        { "npc": "¡Hola! Soy Lucía, tu vecina del tercero. ¡Te doy la bienvenida al edificio!", "nl": "Hoi! Ik ben Lucía, je buurvrouw van de derde. Welkom in het gebouw!", "opts": [["¡Hola, Lucía! Muchas gracias.", 1], ["¡Hola, Lucía! De nada.", 0, "Zij heet jou welkom: je zegt gracias, niet de nada."], ["¡Adiós, Lucía!", 0, "Adiós is doei; je begint net het gesprek."]] },
-        { "npc": "Si necesitas algo, llama a mi puerta.", "nl": "Als je iets nodig hebt, klop bij me aan.", "opts": [["¡Gracias! Eres muy amable.", 1], ["¡Gracias! Llamo a tu perro.", 0, "Puerta = deur, perro = hond."], ["Sí, necesito algo mañana ayer.", 0, "Mañana (morgen) en ayer (gisteren) tegelijk kan niet."]] } ] },
-      { "id": "m2", "who": "Doña Carmen", "role": "de conciërge", "scene": "De conciërge van je gebouw stuurt een berichtje.", "lines": [
-        { "npc": "Buenos días. Tiene usted un paquete en la portería.", "nl": "Goedemorgen. Er ligt een pakketje voor u bij de conciërge.", "opts": [["Buenos días. ¡Ahora bajo, gracias!", 1], ["Buenas noches. ¡Ahora bajo!", 0, "Het is ochtend: buenos días."], ["Tengo un paquete en la portería.", 0, "Zij vertelt dat jíj een pakketje hebt; je herhaalt het alleen."]] },
-        { "npc": "¿Usted es quien se ha mudado al tercero, verdad?", "nl": "U bent degene die op de derde is komen wonen, toch?", "opts": [["Sí, soy yo. Mucho gusto.", 1], ["Sí, estoy yo. Mucho gusto.", 0, "Wie je bent: ser → soy yo."], ["No, soy de usted.", 0, "Dat betekent: ik ben van u."]] } ] },
-      { "id": "m3", "who": "Pablo", "role": "een vriend", "scene": "Pablo, die je bij de taalcursus leerde kennen, stuurt een appje.", "lines": [
-        { "npc": "¿Quedamos esta tarde para tomar algo?", "nl": "Spreken we vanmiddag af om iets te drinken?", "opts": [["¡Vale! ¿A qué hora?", 1], ["Vale, a las tarde.", 0, "Een tijd is bijvoorbeeld: a las siete."], ["No, gracias, tengo veinte años.", 0, "Dat is je leeftijd."]] },
-        { "npc": "A las ocho en la Plaza de Santa Ana.", "nl": "Om acht uur op de Plaza de Santa Ana.", "opts": [["¡Perfecto! Hasta luego.", 1], ["¡Perfecto! Buenos días.", 0, "Je neemt afscheid: hasta luego."], ["¿Dónde está las ocho?", 0, "Las ocho is een tijd, geen plek."]] } ] },
-      { "id": "m4", "who": "Carlos", "role": "een collega", "scene": "Je collega Carlos vraagt hoe je eerste week was.", "lines": [
-        { "npc": "¿Qué tal tu primera semana en Madrid?", "nl": "Hoe was je eerste week in Madrid?", "opts": [["¡Muy bien! Me gusta mucho la ciudad.", 1], ["Muy bien, me gustan la ciudad.", 0, "De stad is één ding: me gusta."], ["Tengo una semana.", 0, "Dat betekent: ik heb een week."]] },
-        { "npc": "¿Ya has probado el cocido madrileño?", "nl": "Heb je de cocido madrileño (stoofpot) al geproefd?", "opts": [["No, todavía no. ¿Está bueno?", 1], ["Sí, mañana.", 0, "Al geproefd en morgen gaat niet samen."], ["No, no tengo hambre de Madrid.", 0, "Dat betekent niets."]] },
-        { "npc": "¡Está buenísimo! El domingo te llevo a comerlo.", "nl": "Superlekker! Zondag neem ik je mee om het te eten.", "opts": [["¡Genial, muchas gracias!", 1], ["¡Genial, de nada!", 0, "Hij nodigt jou uit: gracias."], ["El domingo es lunes.", 0, "Zondag is geen maandag."]] } ] },
-      { "id": "m5", "who": "Lucía", "role": "je buurvrouw van 3.º A", "scene": "Lucía staat te koken en mist iets.", "lines": [
-        { "npc": "¿Tienes sal? Estoy cocinando y no me queda.", "nl": "Heb je zout? Ik ben aan het koken en heb niets meer.", "opts": [["Sí, claro. Ahora te la llevo.", 1], ["Sí, claro. Ahora te lo llevo.", 0, "La sal is vrouwelijk: te la llevo."], ["No, no tengo sol.", 0, "Sol = zon. Zout is sal."]] },
-        { "npc": "¡Eres un sol! Luego te subo un trozo de tortilla.", "nl": "Je bent een schat! Straks breng ik je een stukje tortilla.", "opts": [["¡Qué rica! Gracias, Lucía.", 1], ["¿Por qué soy el sol?", 0, "‘Eres un sol’ betekent: je bent een schat."], ["No me gusta la sal.", 0, "Je gaf haar net zout…"]] } ] },
-      { "id": "m6", "who": "Pablo", "role": "een vriend", "scene": "Morgen is het een vrije dag.", "lines": [
-        { "npc": "¡Mañana es fiesta! ¿Vamos al Retiro?", "nl": "Morgen is het een feestdag! Gaan we naar het Retiro?", "opts": [["¡Buena idea! ¿Llevo algo de comer?", 1], ["Buena idea. ¿Llevo algo de comer ayer?", 0, "Ayer is gisteren; het gaat over morgen."], ["No, mañana es fiesta.", 0, "Juist daarom heeft hij tijd!"]] },
-        { "npc": "Sí, trae unas bebidas. Yo llevo bocadillos.", "nl": "Ja, neem wat drinken mee. Ik neem broodjes mee.", "opts": [["Vale. ¡Hasta mañana!", 1], ["Vale. ¡Hasta ayer!", 0, "Je ziet elkaar morgen: hasta mañana."], ["Vale, yo llevo bocadillos.", 0, "Dat neemt Pablo al mee; jij neemt drinken mee."]] } ] }
+  {
+   "from": 7,
+   "to": 10.5,
+   "es": "El desayuno",
+   "pic": "toast",
+   "say": {
+    "es": "Un café con leche y una tostada con tomate, por favor.",
+    "nl": "Een koffie verkeerd en een geroosterde boterham met tomaat, alstublieft."
+   },
+   "note": "Spanjaarden ontbijten licht: koffie met een tostada met tomaat en olijfolie."
+  },
+  {
+   "from": 10.5,
+   "to": 13.5,
+   "es": "La media mañana",
+   "pic": "koffie",
+   "say": {
+    "es": "¿Hacemos una pausa para el café?",
+    "nl": "Zullen we even pauze nemen voor koffie?"
+   },
+   "note": "Rond elf uur nemen veel Spanjaarden een tweede ontbijtje of koffie: el almuerzo of el café de media mañana."
+  },
+  {
+   "from": 13.5,
+   "to": 16,
+   "es": "La comida",
+   "pic": "eten",
+   "say": {
+    "es": "¡A comer! Hoy hay menú del día.",
+    "nl": "Aan tafel! Vandaag is er een dagmenu."
+   },
+   "note": "De warme maaltijd is tussen twee en vier uur. Veel restaurants hebben dan een goedkoop menú del día met drie gangen."
+  },
+  {
+   "from": 16,
+   "to": 17.5,
+   "es": "La siesta",
+   "pic": "z-siesta",
+   "say": {
+    "es": "Después de comer, una siesta cortita.",
+    "nl": "Na het eten een kort dutje."
+   },
+   "note": "Niet iedereen doet een siësta, maar in kleinere steden zijn veel winkels nu dicht tot vijf uur."
+  },
+  {
+   "from": 17.5,
+   "to": 20,
+   "es": "La merienda",
+   "pic": "chocolade",
+   "say": {
+    "es": "¿Merendamos? Me apetece un chocolate con churros.",
+    "nl": "Zullen we iets lekkers nemen? Ik heb zin in chocolade met churros."
+   },
+   "note": "Rond zes uur is er een tussendoortje: la merienda. Kinderen krijgen vaak een bocadillo."
+  },
+  {
+   "from": 20,
+   "to": 21.5,
+   "es": "El paseo",
+   "pic": "terras",
+   "say": {
+    "es": "Vamos a dar un paseo y a tomar algo.",
+    "nl": "We gaan een wandelingetje maken en iets drinken."
+   },
+   "note": "'s Avonds gaat iedereen de straat op: wandelen, een terrasje, wat tapas."
+  },
+  {
+   "from": 21.5,
+   "to": 24,
+   "es": "La cena",
+   "pic": "avondeten",
+   "say": {
+    "es": "Cenamos a las diez. ¡Todavía es pronto!",
+    "nl": "We eten om tien uur. Het is nog vroeg!"
+   },
+   "note": "Avondeten om tien uur is heel normaal. Wie om zes uur wil eten, vindt nauwelijks een open keuken."
+  }
+ ],
+ "home": {
+  "Madrid": {
+   "addr": "Calle de las Huertas 14, 3.º B",
+   "barrio": "Barrio de las Letras"
+  },
+  "Sevilla": {
+   "addr": "Calle Betis 8, 2.º A",
+   "barrio": "Triana, aan de rivier"
+  },
+  "Barcelona": {
+   "addr": "Calle Verdi 22, 4.º 1.ª",
+   "barrio": "Gràcia"
+  },
+  "Valencia": {
+   "addr": "Calle de Cádiz 31, 1.º",
+   "barrio": "Ruzafa"
+  },
+  "Granada": {
+   "addr": "Calle Pagés 5",
+   "barrio": "Albaicín, met uitzicht op het Alhambra"
+  }
+ },
+ "rooms": [
+  {
+   "es": "la cocina",
+   "nl": "de keuken",
+   "pic": "keuken",
+   "items": [
+    [
+     "la nevera",
+     "de koelkast",
+     "h-minibar"
     ],
-    "Sevilla": [
-      { "id": "s1", "who": "Rocío", "role": "je buurvrouw", "scene": "Je bent net verhuisd naar Triana.", "lines": [
-        { "npc": "¡Hola! Soy Rocío, la de enfrente. ¿Qué tal la mudanza?", "nl": "Hoi! Ik ben Rocío, van hiernaast. Hoe ging de verhuizing?", "opts": [["Ha sido mucho trabajo, pero ya casi está todo.", 1], ["Ha estado mucho trabajo.", 0, "Ha sido (ser) mucho trabajo."], ["Todavía no me he mudado ayer.", 0, "Todavía no en ayer botsen."]] },
-        { "npc": "Esta noche hacemos una barbacoa en la azotea. ¿Te vienes?", "nl": "Vanavond doen we een barbecue op het dakterras. Kom je ook?", "opts": [["¡Me encantaría! ¿Llevo algo?", 1], ["Me encantaría. ¿Llevé algo?", 0, "Het gaat over straks: ¿llevo algo?"], ["No, la azotea me viene.", 0, "Dat betekent niets."]] } ] },
-      { "id": "s2", "who": "Manolo", "role": "van het barretje beneden", "scene": "Manolo van de bar op de hoek stuurt je een berichtje.", "lines": [
-        { "npc": "¡Te he guardado un sitio para ver el partido del Betis esta noche!", "nl": "Ik heb een plekje voor je vrijgehouden om vanavond de wedstrijd van Betis te kijken!", "opts": [["¡Qué detalle! Allí estaré a las nueve.", 1], ["¡Qué detalle! Allí seré a las nueve.", 0, "Ergens zijn: estar → estaré."], ["Ya lo vi mañana.", 0, "Vi (verleden) en mañana (morgen) botsen."]] } ] },
-      { "id": "s3", "who": "Rocío", "role": "je buurvrouw", "scene": "Het is juli in Sevilla.", "lines": [
-        { "npc": "¿Has visto qué calor? ¡Cuarenta y dos grados!", "nl": "Heb je gezien hoe heet het is? Tweeënveertig graden!", "opts": [["¡Es increíble! No salgo de casa hasta las ocho.", 1], ["Estoy mucho calor.", 0, "Je hebt het warm: tengo calor."], ["Hace cuarenta grados de frío.", 0, "Het is juist heet."]] } ] }
+    [
+     "el microondas",
+     "de magnetron"
     ],
-    "Barcelona": [
-      { "id": "b1", "who": "Núria", "role": "je huisgenote", "scene": "Je huisgenote Núria stuurt een appje.", "lines": [
-        { "npc": "Oye, ¿te importa si esta noche vienen unos amigos a cenar?", "nl": "Hé, vind je het erg als er vanavond wat vrienden komen eten?", "opts": [["Para nada, me parece genial. ¿Quieres que cocine algo?", 1], ["Para nada. ¿Quieres que cocino algo?", 0, "Na ‘quieres que’ volgt de subjuntivo: cocine."], ["Sí, me importa que venís.", 0, "Na ‘me importa que’ volgt de subjuntivo, en het klinkt ook niet vriendelijk."]] } ] },
-      { "id": "b2", "who": "Marc", "role": "je onderbuurman", "scene": "Je onderbuurman Marc stuurt een berichtje.", "lines": [
-        { "npc": "Perdona, se te ha caído una camiseta al patio.", "nl": "Sorry, er is een T-shirt van je op de binnenplaats gevallen.", "opts": [["¡Vaya! Gracias por avisarme, ahora bajo a por ella.", 1], ["¡Vaya! Ahora bajo a por él.", 0, "La camiseta is vrouwelijk: a por ella."], ["Se me ha caído el patio.", 0, "De binnenplaats valt niet."]] } ] },
-      { "id": "b3", "who": "Núria", "role": "je huisgenote", "scene": "Het weekend komt eraan.", "lines": [
-        { "npc": "¿Te vienes el sábado a la playa? Si hace bueno, claro.", "nl": "Ga je zaterdag mee naar het strand? Als het mooi weer is, natuurlijk.", "opts": [["Si hace bueno, cuenta conmigo.", 1], ["Si hará bueno, cuenta conmigo.", 0, "Na si (als) gebruik je hier de tegenwoordige tijd: si hace."], ["Cuenta contigo.", 0, "Over jezelf: cuenta conmigo."]] } ] }
+    [
+     "la sartén",
+     "de koekenpan"
     ],
-    "Valencia": [
-      { "id": "v1", "who": "Doña Amparo", "role": "je oudere buurvrouw", "scene": "Je buurvrouw van boven staat beneden met boodschappen.", "lines": [
-        { "npc": "Joven, ¿me podría ayudar a subir la compra? El ascensor no funciona.", "nl": "Zou u me kunnen helpen de boodschappen naar boven te brengen? De lift doet het niet.", "opts": [["Por supuesto, no se preocupe. Déjeme las bolsas.", 1], ["Por supuesto, no te preocupas.", 0, "Een gebiedende wijs met usted: no se preocupe."], ["El ascensor me ayuda.", 0, "De lift doet het juist niet."]] } ] },
-      { "id": "v2", "who": "Toni", "role": "een vriend", "scene": "Toni stuurt je een berichtje tijdens de Fallas.", "lines": [
-        { "npc": "Si hubieras venido ayer a la plaza, habrías visto la mascletà.", "nl": "Als je gisteren naar het plein was gekomen, had je de mascletà (knalvuurwerk) gezien.", "opts": [["¡Qué rabia! La próxima vez no me la pierdo.", 1], ["¡Qué rabia! La próxima vez no me lo pierdo.", 0, "La mascletà is vrouwelijk: no me la pierdo."], ["Sí, la vi ayer.", 0, "Je was er juist níet."]] } ] },
-      { "id": "v3", "who": "Doña Amparo", "role": "je oudere buurvrouw", "scene": "Er staat iets voor je deur.", "lines": [
-        { "npc": "Le he dejado una paella en la puerta, que he hecho demasiada.", "nl": "Ik heb een paella voor uw deur gezet; ik had te veel gemaakt.", "opts": [["¡Qué amable! No hacía falta que se molestara.", 1], ["¡Qué amable! No hacía falta que se molestaba.", 0, "Na ‘no hacía falta que’ volgt de subjuntivo: se molestara."], ["Gracias, la puerta está buenísima.", 0, "Het gaat om de paella, niet de deur."]] } ] }
+    [
+     "el plato",
+     "het bord"
     ],
-    "Granada": [
-      { "id": "g1", "who": "Don Rafael", "role": "je buurman", "scene": "Don Rafael, die je in de tapasbar ontmoette, woont twee huizen verderop.", "lines": [
-        { "npc": "Me alegro de que por fin se haya instalado usted en el Albaicín.", "nl": "Ik ben blij dat u zich eindelijk in het Albaicín hebt gevestigd.", "opts": [["Gracias; no me imaginaba que fuera tan bonito vivir aquí.", 1], ["Gracias; no me imaginaba que sea tan bonito vivir aquí.", 0, "Na een verleden tijd schuift de subjuntivo mee: fuera."], ["Me alegro de que me haya instalado.", 0, "Over jezelf: me alegro de haberme instalado."]] } ] },
-      { "id": "g2", "who": "Lola", "role": "een vriendin", "scene": "Lola stuurt 's avonds een appje.", "lines": [
-        { "npc": "Ojalá no estuviera tan cansada, porque hoy hay flamenco en el Sacromonte.", "nl": "Was ik maar niet zo moe, want vandaag is er flamenco in de Sacromonte.", "opts": [["Pues tómate un café y vamos, que algo así no se ve todos los días.", 1], ["Pues tómate un café y vamos, que algo así no se vea todos los días.", 0, "Een gewone reden na que: indicativo (se ve)."], ["Ojalá estoy cansada.", 0, "Ojalá + subjuntivo, en zij is moe, niet jij."]] } ] },
-      { "id": "g3", "who": "Don Rafael", "role": "je buurman", "scene": "Het is januari en er ligt sneeuw op de Sierra Nevada.", "lines": [
-        { "npc": "Mañana subimos a la Sierra a esquiar. ¿Se apunta usted?", "nl": "Morgen gaan we naar de Sierra om te skiën. Doet u mee?", "opts": [["Me apunto, siempre y cuando me presten unos esquís.", 1], ["Me apunto, siempre y cuando me prestan unos esquís.", 0, "Siempre y cuando (op voorwaarde dat) + subjuntivo: presten."], ["Me apunté mañana.", 0, "Verleden tijd en morgen botsen."]] } ] }
+    [
+     "el grifo",
+     "de kraan"
+    ],
+    [
+     "el aceite de oliva",
+     "de olijfolie",
+     "olijfolie"
+    ],
+    [
+     "la lavadora",
+     "de wasmachine"
     ]
+   ]
   },
-  "fiestas": [
-    { "m": 1, "d": 1, "es": "Año Nuevo", "nl": "Nieuwjaar", "say": ["¡Feliz Año Nuevo!", "Gelukkig nieuwjaar!"], "note": "Na de twaalf druiven van middernacht vier je het nieuwe jaar." },
-    { "m": 1, "d": 6, "es": "Día de Reyes", "nl": "Driekoningen", "pic": "l-roscon", "say": ["¿Qué te han traído los Reyes?", "Wat hebben de Drie Koningen je gebracht?"], "note": "Spaanse kinderen krijgen hun cadeaus op 6 januari. Je eet roscón de Reyes, met een verrassing erin." },
-    { "m": 3, "d": 15, "to": 19, "es": "Las Fallas", "nl": "Fallas (Valencia)", "say": ["¡Esta noche es la cremà!", "Vanavond is de cremà (de verbranding)!"], "note": "Valencia bouwt enorme beelden van papier-maché en verbrandt ze op 19 maart." },
-    { "easter": -3, "len": 4, "es": "Semana Santa", "nl": "Paasweek", "say": ["Vamos a ver las procesiones.", "We gaan naar de processies kijken."], "note": "Processies trekken door de straten, vooral in Sevilla en Málaga." },
-    { "easter": 16, "len": 6, "es": "La Feria de Abril", "nl": "Aprilfeest (Sevilla)", "pic": "feest", "say": ["¡Nos vemos en la caseta!", "We zien elkaar in de feesttent!"], "note": "Een week lang flamencojurken, paarden, sevillanas dansen en rebujito drinken." },
-    { "m": 4, "d": 23, "es": "Sant Jordi", "nl": "Sint-Joris (Barcelona)", "say": ["Un libro y una rosa.", "Een boek en een roos."], "note": "In Barcelona geef je elkaar een boek en een roos. De hele stad staat vol kraampjes." },
-    { "m": 5, "d": 15, "es": "San Isidro", "nl": "San Isidro (Madrid)", "say": ["¿Vamos a la pradera de San Isidro?", "Gaan we naar de weide van San Isidro?"], "note": "Madrid viert zijn beschermheilige met picknicks, chotis-dansen en rosquillas." },
-    { "m": 6, "d": 23, "es": "La Noche de San Juan", "nl": "Sint-Jansnacht", "pic": "l-hoguera", "say": ["¡Saltamos las hogueras en la playa!", "We springen over de vuren op het strand!"], "note": "De kortste nacht vier je met vuren op het strand en een duik in zee om middernacht." },
-    { "m": 7, "d": 6, "to": 14, "es": "San Fermín", "nl": "San Fermín (Pamplona)", "say": ["¡Viva San Fermín!", "Leve San Fermín!"], "note": "Pamplona viert een week feest in het wit met een rode sjaal." },
-    { "tomatina": true, "es": "La Tomatina", "nl": "Tomatengevecht (Buñol)", "pic": "tomaat", "say": ["¡Cuidado, que viene un tomate!", "Pas op, daar komt een tomaat!"], "note": "Op de laatste woensdag van augustus gooit een heel dorp met tomaten." },
-    { "m": 10, "d": 12, "es": "Fiesta Nacional", "nl": "Nationale feestdag", "say": ["Hoy es fiesta nacional.", "Vandaag is het nationale feestdag."], "note": "De nationale feestdag van Spanje, met een parade in Madrid." },
-    { "m": 11, "d": 1, "es": "Todos los Santos", "nl": "Allerheiligen", "say": ["¿Has probado los huesos de santo?", "Heb je de huesos de santo (marsepeinsnoepjes) al geproefd?"], "note": "Families bezoeken de begraafplaats en eten zoete buñuelos en huesos de santo." },
-    { "m": 12, "d": 6, "to": 8, "es": "El Puente de diciembre", "nl": "De Constitutie en Onbevlekte Ontvangenis", "say": ["¡Este puente nos vamos a la sierra!", "Dit lange weekend gaan we naar de bergen!"], "note": "Twee feestdagen vlak na elkaar: veel Spanjaarden nemen er een ‘brug’ van." },
-    { "m": 12, "d": 22, "es": "La Lotería de Navidad", "nl": "De kerstloterij", "pic": "x-loterij", "say": ["¡Nos ha tocado el Gordo!", "We hebben de hoofdprijs gewonnen!"], "note": "Heel Spanje kijkt naar de trekking, gezongen door schoolkinderen. Bijna iedereen deelt een lot met familie of collega's." },
-    { "m": 12, "d": 24, "es": "Nochebuena", "nl": "Kerstavond", "say": ["¡Feliz Nochebuena!", "Fijne kerstavond!"], "note": "Het belangrijkste kerstdiner is op de avond van de 24e, met de hele familie." },
-    { "m": 12, "d": 25, "es": "Navidad", "nl": "Kerst", "say": ["¡Feliz Navidad!", "Vrolijk kerstfeest!"], "note": "Een rustige familiedag met turrón en polvorones." },
-    { "m": 12, "d": 28, "es": "Los Santos Inocentes", "nl": "Spaanse 1 april", "say": ["¡Inocente, inocente!", "Erin getrapt!"], "note": "Op 28 december houd je elkaar voor de gek, net als bij ons op 1 april." },
-    { "m": 12, "d": 31, "es": "Nochevieja", "nl": "Oudejaarsavond", "pic": "druiven", "say": ["¡Las doce uvas! Una por cada campanada.", "De twaalf druiven! Eén bij elke klokslag."], "note": "Om middernacht eet je twaalf druiven, één bij elke klokslag van de Puerta del Sol." }
+  {
+   "es": "el salón",
+   "nl": "de woonkamer",
+   "pic": "bank",
+   "items": [
+    [
+     "el sofá",
+     "de bank"
+    ],
+    [
+     "la tele",
+     "de tv"
+    ],
+    [
+     "la mesa",
+     "de tafel"
+    ],
+    [
+     "la silla",
+     "de stoel"
+    ],
+    [
+     "la lámpara",
+     "de lamp"
+    ],
+    [
+     "el libro",
+     "het boek"
+    ],
+    [
+     "la guitarra",
+     "de gitaar"
+    ]
+   ]
+  },
+  {
+   "es": "el dormitorio",
+   "nl": "de slaapkamer",
+   "pic": "bed",
+   "items": [
+    [
+     "la cama",
+     "het bed"
+    ],
+    [
+     "la almohada",
+     "het kussen"
+    ],
+    [
+     "el armario",
+     "de kledingkast"
+    ],
+    [
+     "el despertador",
+     "de wekker"
+    ],
+    [
+     "la ventana",
+     "het raam"
+    ],
+    [
+     "la persiana",
+     "het rolluik"
+    ],
+    [
+     "el abanico",
+     "de waaier"
+    ]
+   ]
+  },
+  {
+   "es": "el baño",
+   "nl": "de badkamer",
+   "pic": "douche",
+   "items": [
+    [
+     "la ducha",
+     "de douche"
+    ],
+    [
+     "el espejo",
+     "de spiegel"
+    ],
+    [
+     "la toalla",
+     "de handdoek"
+    ],
+    [
+     "el grifo",
+     "de kraan"
+    ]
+   ]
+  },
+  {
+   "es": "el balcón",
+   "nl": "het balkon",
+   "pic": "balkon",
+   "items": [
+    [
+     "la ropa tendida",
+     "de was aan de lijn"
+    ],
+    [
+     "la maceta",
+     "de bloempot"
+    ],
+    [
+     "la persiana",
+     "het rolluik"
+    ],
+    [
+     "el sol",
+     "de zon"
+    ],
+    [
+     "los vecinos",
+     "de buren",
+     "buren"
+    ]
+   ]
+  },
+  {
+   "es": "la entrada",
+   "nl": "de hal en het trappenhuis",
+   "pic": "deur",
+   "items": [
+    [
+     "la llave",
+     "de sleutel"
+    ],
+    [
+     "la puerta",
+     "de deur"
+    ],
+    [
+     "el ascensor",
+     "de lift"
+    ],
+    [
+     "la escalera",
+     "de trap"
+    ],
+    [
+     "el buzón",
+     "de brievenbus"
+    ],
+    [
+     "el paquete",
+     "het pakketje",
+     "doos"
+    ]
+   ]
+  }
+ ],
+ "msgs": {
+  "Madrid": [
+   {
+    "id": "m1",
+    "who": "Lucía",
+    "role": "je buurvrouw van 3.º A",
+    "scene": "Een berichtje van je nieuwe buurvrouw.",
+    "lines": [
+     {
+      "npc": "¡Hola! Soy Lucía, tu vecina del tercero. ¡Te doy la bienvenida al edificio!",
+      "nl": "Hoi! Ik ben Lucía, je buurvrouw van de derde. Welkom in het gebouw!",
+      "opts": [
+       [
+        "¡Hola, Lucía! Muchas gracias.",
+        1
+       ],
+       [
+        "¡Hola, Lucía! De nada.",
+        0,
+        "Zij heet jou welkom: je zegt gracias, niet de nada."
+       ],
+       [
+        "¡Adiós, Lucía!",
+        0,
+        "Adiós is doei; je begint net het gesprek."
+       ]
+      ]
+     },
+     {
+      "npc": "Si necesitas algo, llama a mi puerta.",
+      "nl": "Als je iets nodig hebt, klop bij me aan.",
+      "opts": [
+       [
+        "¡Gracias! Eres muy amable.",
+        1
+       ],
+       [
+        "¡Gracias! Llamo a tu perro.",
+        0,
+        "Puerta = deur, perro = hond."
+       ],
+       [
+        "Sí, necesito algo mañana ayer.",
+        0,
+        "Mañana (morgen) en ayer (gisteren) tegelijk kan niet."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m2",
+    "who": "Doña Carmen",
+    "role": "de conciërge",
+    "scene": "De conciërge van je gebouw stuurt een berichtje.",
+    "lines": [
+     {
+      "npc": "Buenos días. Tiene usted un paquete en la portería.",
+      "nl": "Goedemorgen. Er ligt een pakketje voor u bij de conciërge.",
+      "opts": [
+       [
+        "Buenos días. ¡Ahora bajo, gracias!",
+        1
+       ],
+       [
+        "Buenas noches. ¡Ahora bajo!",
+        0,
+        "Het is ochtend: buenos días."
+       ],
+       [
+        "Tengo un paquete en la portería.",
+        0,
+        "Zij vertelt dat jíj een pakketje hebt; je herhaalt het alleen."
+       ]
+      ]
+     },
+     {
+      "npc": "¿Usted es quien se ha mudado al tercero, verdad?",
+      "nl": "U bent degene die op de derde is komen wonen, toch?",
+      "opts": [
+       [
+        "Sí, soy yo. Mucho gusto.",
+        1
+       ],
+       [
+        "Sí, estoy yo. Mucho gusto.",
+        0,
+        "Wie je bent: ser → soy yo."
+       ],
+       [
+        "No, soy de usted.",
+        0,
+        "Dat betekent: ik ben van u."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m3",
+    "who": "Pablo",
+    "role": "een vriend",
+    "scene": "Pablo, die je bij de taalcursus leerde kennen, stuurt een appje.",
+    "lines": [
+     {
+      "npc": "¿Quedamos esta tarde para tomar algo?",
+      "nl": "Spreken we vanmiddag af om iets te drinken?",
+      "opts": [
+       [
+        "¡Vale! ¿A qué hora?",
+        1
+       ],
+       [
+        "Vale, a las tarde.",
+        0,
+        "Een tijd is bijvoorbeeld: a las siete."
+       ],
+       [
+        "No, gracias, tengo veinte años.",
+        0,
+        "Dat is je leeftijd."
+       ]
+      ]
+     },
+     {
+      "npc": "A las ocho en la Plaza de Santa Ana.",
+      "nl": "Om acht uur op de Plaza de Santa Ana.",
+      "opts": [
+       [
+        "¡Perfecto! Hasta luego.",
+        1
+       ],
+       [
+        "¡Perfecto! Buenos días.",
+        0,
+        "Je neemt afscheid: hasta luego."
+       ],
+       [
+        "¿Dónde está las ocho?",
+        0,
+        "Las ocho is een tijd, geen plek."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m4",
+    "who": "Carlos",
+    "role": "een collega",
+    "scene": "Je collega Carlos vraagt hoe je eerste week was.",
+    "lines": [
+     {
+      "npc": "¿Qué tal tu primera semana en Madrid?",
+      "nl": "Hoe was je eerste week in Madrid?",
+      "opts": [
+       [
+        "¡Muy bien! Me gusta mucho la ciudad.",
+        1
+       ],
+       [
+        "Muy bien, me gustan la ciudad.",
+        0,
+        "De stad is één ding: me gusta."
+       ],
+       [
+        "Tengo una semana.",
+        0,
+        "Dat betekent: ik heb een week."
+       ]
+      ]
+     },
+     {
+      "npc": "¿Ya has probado el cocido madrileño?",
+      "nl": "Heb je de cocido madrileño (stoofpot) al geproefd?",
+      "opts": [
+       [
+        "No, todavía no. ¿Está bueno?",
+        1
+       ],
+       [
+        "Sí, mañana.",
+        0,
+        "Al geproefd en morgen gaat niet samen."
+       ],
+       [
+        "No, no tengo hambre de Madrid.",
+        0,
+        "Dat betekent niets."
+       ]
+      ]
+     },
+     {
+      "npc": "¡Está buenísimo! El domingo te llevo a comerlo.",
+      "nl": "Superlekker! Zondag neem ik je mee om het te eten.",
+      "opts": [
+       [
+        "¡Genial, muchas gracias!",
+        1
+       ],
+       [
+        "¡Genial, de nada!",
+        0,
+        "Hij nodigt jou uit: gracias."
+       ],
+       [
+        "El domingo es lunes.",
+        0,
+        "Zondag is geen maandag."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m5",
+    "who": "Lucía",
+    "role": "je buurvrouw van 3.º A",
+    "scene": "Lucía staat te koken en mist iets.",
+    "lines": [
+     {
+      "npc": "¿Tienes sal? Estoy cocinando y no me queda.",
+      "nl": "Heb je zout? Ik ben aan het koken en heb niets meer.",
+      "opts": [
+       [
+        "Sí, claro. Ahora te la llevo.",
+        1
+       ],
+       [
+        "Sí, claro. Ahora te lo llevo.",
+        0,
+        "La sal is vrouwelijk: te la llevo."
+       ],
+       [
+        "No, no tengo sol.",
+        0,
+        "Sol = zon. Zout is sal."
+       ]
+      ]
+     },
+     {
+      "npc": "¡Eres un sol! Luego te subo un trozo de tortilla.",
+      "nl": "Je bent een schat! Straks breng ik je een stukje tortilla.",
+      "opts": [
+       [
+        "¡Qué rica! Gracias, Lucía.",
+        1
+       ],
+       [
+        "¿Por qué soy el sol?",
+        0,
+        "‘Eres un sol’ betekent: je bent een schat."
+       ],
+       [
+        "No me gusta la sal.",
+        0,
+        "Je gaf haar net zout…"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "m6",
+    "who": "Pablo",
+    "role": "een vriend",
+    "scene": "Morgen is het een vrije dag.",
+    "lines": [
+     {
+      "npc": "¡Mañana es fiesta! ¿Vamos al Retiro?",
+      "nl": "Morgen is het een feestdag! Gaan we naar het Retiro?",
+      "opts": [
+       [
+        "¡Buena idea! ¿Llevo algo de comer?",
+        1
+       ],
+       [
+        "Buena idea. ¿Llevo algo de comer ayer?",
+        0,
+        "Ayer is gisteren; het gaat over morgen."
+       ],
+       [
+        "No, mañana es fiesta.",
+        0,
+        "Juist daarom heeft hij tijd!"
+       ]
+      ]
+     },
+     {
+      "npc": "Sí, trae unas bebidas. Yo llevo bocadillos.",
+      "nl": "Ja, neem wat drinken mee. Ik neem broodjes mee.",
+      "opts": [
+       [
+        "Vale. ¡Hasta mañana!",
+        1
+       ],
+       [
+        "Vale. ¡Hasta ayer!",
+        0,
+        "Je ziet elkaar morgen: hasta mañana."
+       ],
+       [
+        "Vale, yo llevo bocadillos.",
+        0,
+        "Dat neemt Pablo al mee; jij neemt drinken mee."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "Sevilla": [
+   {
+    "id": "s1",
+    "who": "Rocío",
+    "role": "je buurvrouw",
+    "scene": "Je bent net verhuisd naar Triana.",
+    "lines": [
+     {
+      "npc": "¡Hola! Soy Rocío, la de enfrente. ¿Qué tal la mudanza?",
+      "nl": "Hoi! Ik ben Rocío, van hiernaast. Hoe ging de verhuizing?",
+      "opts": [
+       [
+        "Ha sido mucho trabajo, pero ya casi está todo.",
+        1
+       ],
+       [
+        "Ha estado mucho trabajo.",
+        0,
+        "Ha sido (ser) mucho trabajo."
+       ],
+       [
+        "Todavía no me he mudado ayer.",
+        0,
+        "Todavía no en ayer botsen."
+       ]
+      ]
+     },
+     {
+      "npc": "Esta noche hacemos una barbacoa en la azotea. ¿Te vienes?",
+      "nl": "Vanavond doen we een barbecue op het dakterras. Kom je ook?",
+      "opts": [
+       [
+        "¡Me encantaría! ¿Llevo algo?",
+        1
+       ],
+       [
+        "Me encantaría. ¿Llevé algo?",
+        0,
+        "Het gaat over straks: ¿llevo algo?"
+       ],
+       [
+        "No, la azotea me viene.",
+        0,
+        "Dat betekent niets."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "s2",
+    "who": "Manolo",
+    "role": "van het barretje beneden",
+    "scene": "Manolo van de bar op de hoek stuurt je een berichtje.",
+    "lines": [
+     {
+      "npc": "¡Te he guardado un sitio para ver el partido del Betis esta noche!",
+      "nl": "Ik heb een plekje voor je vrijgehouden om vanavond de wedstrijd van Betis te kijken!",
+      "opts": [
+       [
+        "¡Qué detalle! Allí estaré a las nueve.",
+        1
+       ],
+       [
+        "¡Qué detalle! Allí seré a las nueve.",
+        0,
+        "Ergens zijn: estar → estaré."
+       ],
+       [
+        "Ya lo vi mañana.",
+        0,
+        "Vi (verleden) en mañana (morgen) botsen."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "s3",
+    "who": "Rocío",
+    "role": "je buurvrouw",
+    "scene": "Het is juli in Sevilla.",
+    "lines": [
+     {
+      "npc": "¿Has visto qué calor? ¡Cuarenta y dos grados!",
+      "nl": "Heb je gezien hoe heet het is? Tweeënveertig graden!",
+      "opts": [
+       [
+        "¡Es increíble! No salgo de casa hasta las ocho.",
+        1
+       ],
+       [
+        "Estoy mucho calor.",
+        0,
+        "Je hebt het warm: tengo calor."
+       ],
+       [
+        "Hace cuarenta grados de frío.",
+        0,
+        "Het is juist heet."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "s4",
+    "who": "Manolo",
+    "role": "van het barretje beneden",
+    "scene": "Het is vrijdagavond.",
+    "lines": [
+     {
+      "npc": "¿Te vienes esta noche a la Alameda? Hay música en directo.",
+      "nl": "Ga je vanavond mee naar de Alameda? Er is livemuziek.",
+      "opts": [
+       [
+        "¡Claro que sí! ¿A qué hora quedamos?",
+        1
+       ],
+       [
+        "¡Claro que sí! ¿A qué hora quedaremos ayer?",
+        0,
+        "Ayer (gisteren) past niet bij vanavond."
+       ],
+       [
+        "No, la música me queda bien.",
+        0,
+        "‘Quedar bien’ gaat over kleren die goed staan."
+       ]
+      ]
+     },
+     {
+      "npc": "Sobre las once. Aquí la noche empieza tarde.",
+      "nl": "Rond elf uur. Hier begint de avond laat.",
+      "opts": [
+       [
+        "Entonces me echo una siesta antes.",
+        1
+       ],
+       [
+        "Entonces me echo una siesta después de mañana.",
+        0,
+        "Je wilt nú uitrusten, vóór het uitgaan."
+       ],
+       [
+        "Entonces me acuesto a las nueve.",
+        0,
+        "Dan mis je het feest."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "s5",
+    "who": "Rocío",
+    "role": "je buurvrouw",
+    "scene": "Rocío heeft goed nieuws.",
+    "lines": [
+     {
+      "npc": "¡Me han dado entradas para la Feria! ¿Te apetece venir conmigo?",
+      "nl": "Ik heb kaartjes voor de Feria gekregen! Heb je zin om mee te gaan?",
+      "opts": [
+       [
+        "¡Me encantaría! Nunca he estado en una caseta.",
+        1
+       ],
+       [
+        "¡Me encantaría! Nunca he estado a una caseta.",
+        0,
+        "In een tent zijn: estar en."
+       ],
+       [
+        "No me apetecen las entradas.",
+        0,
+        "Ze nodigt je uit; dit klinkt onaardig."
+       ]
+      ]
+     },
+     {
+      "npc": "Te presto un traje de flamenca, si quieres. O un sombrero cordobés.",
+      "nl": "Ik leen je een flamencojurk, als je wilt. Of een Cordobese hoed.",
+      "opts": [
+       [
+        "¡Qué ilusión! Me quedo con el sombrero.",
+        1
+       ],
+       [
+        "¡Qué ilusión! Me quedo con la sombrero.",
+        0,
+        "Sombrero is mannelijk: el sombrero."
+       ],
+       [
+        "Gracias, pero hace frío en agosto.",
+        0,
+        "De Feria is in april, en in augustus is het juist heet."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "s6",
+    "who": "Abuela Pepa",
+    "role": "de oma van Rocío",
+    "scene": "Rocío's oma heeft je nummer gekregen.",
+    "lines": [
+     {
+      "npc": "Hijo, ¿has comido? Que estás muy delgado.",
+      "nl": "Kind, heb je al gegeten? Je bent zo mager.",
+      "opts": [
+       [
+        "Sí, abuela, he comido gazpacho. ¡Estaba buenísimo!",
+        1
+       ],
+       [
+        "Sí, abuela, he comido gazpacho. ¡Estuve buenísimo!",
+        0,
+        "De soep was lekker: estaba."
+       ],
+       [
+        "No, abuela, estoy muy gordo.",
+        0,
+        "Dat zei ze niet."
+       ]
+      ]
+     },
+     {
+      "npc": "Mañana te hago croquetas. Pásate a las dos.",
+      "nl": "Morgen maak ik kroketten voor je. Kom om twee uur langs.",
+      "opts": [
+       [
+        "¡Allí estaré! Muchas gracias, abuela.",
+        1
+       ],
+       [
+        "¡Allí seré! Muchas gracias.",
+        0,
+        "Ergens zijn: estaré."
+       ],
+       [
+        "Mejor a las ocho de la mañana.",
+        0,
+        "Om acht uur 's ochtends eet niemand kroketten."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "Barcelona": [
+   {
+    "id": "b1",
+    "who": "Núria",
+    "role": "je huisgenote",
+    "scene": "Je huisgenote Núria stuurt een appje.",
+    "lines": [
+     {
+      "npc": "Oye, ¿te importa si esta noche vienen unos amigos a cenar?",
+      "nl": "Hé, vind je het erg als er vanavond wat vrienden komen eten?",
+      "opts": [
+       [
+        "Para nada, me parece genial. ¿Quieres que cocine algo?",
+        1
+       ],
+       [
+        "Para nada. ¿Quieres que cocino algo?",
+        0,
+        "Na ‘quieres que’ volgt de subjuntivo: cocine."
+       ],
+       [
+        "Sí, me importa que venís.",
+        0,
+        "Na ‘me importa que’ volgt de subjuntivo, en het klinkt ook niet vriendelijk."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b2",
+    "who": "Marc",
+    "role": "je onderbuurman",
+    "scene": "Je onderbuurman Marc stuurt een berichtje.",
+    "lines": [
+     {
+      "npc": "Perdona, se te ha caído una camiseta al patio.",
+      "nl": "Sorry, er is een T-shirt van je op de binnenplaats gevallen.",
+      "opts": [
+       [
+        "¡Vaya! Gracias por avisarme, ahora bajo a por ella.",
+        1
+       ],
+       [
+        "¡Vaya! Ahora bajo a por él.",
+        0,
+        "La camiseta is vrouwelijk: a por ella."
+       ],
+       [
+        "Se me ha caído el patio.",
+        0,
+        "De binnenplaats valt niet."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b3",
+    "who": "Núria",
+    "role": "je huisgenote",
+    "scene": "Het weekend komt eraan.",
+    "lines": [
+     {
+      "npc": "¿Te vienes el sábado a la playa? Si hace bueno, claro.",
+      "nl": "Ga je zaterdag mee naar het strand? Als het mooi weer is, natuurlijk.",
+      "opts": [
+       [
+        "Si hace bueno, cuenta conmigo.",
+        1
+       ],
+       [
+        "Si hará bueno, cuenta conmigo.",
+        0,
+        "Na si (als) gebruik je hier de tegenwoordige tijd: si hace."
+       ],
+       [
+        "Cuenta contigo.",
+        0,
+        "Over jezelf: cuenta conmigo."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b4",
+    "who": "Marc",
+    "role": "je onderbuurman",
+    "scene": "Er is iets met het water.",
+    "lines": [
+     {
+      "npc": "Oye, ¿a ti también te sale agua fría? Creo que el calentador se ha estropeado.",
+      "nl": "Hé, komt er bij jou ook koud water uit? Ik denk dat de boiler kapot is.",
+      "opts": [
+       [
+        "Sí, a mí también. Voy a llamar al casero para que lo arregle.",
+        1
+       ],
+       [
+        "Sí. Voy a llamar al casero para que lo arregla.",
+        0,
+        "Na ‘para que’ volgt de subjuntivo: arregle."
+       ],
+       [
+        "No, a mí me sale agua de playa.",
+        0,
+        "Dat betekent niets."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b5",
+    "who": "Núria",
+    "role": "je huisgenote",
+    "scene": "Het is 23 april.",
+    "lines": [
+     {
+      "npc": "¡Feliz Sant Jordi! Te he dejado una rosa en la mesa.",
+      "nl": "Fijne Sant Jordi! Ik heb een roos voor je op tafel gelegd.",
+      "opts": [
+       [
+        "¡Qué detalle! Yo te he comprado un libro de Mercè Rodoreda.",
+        1
+       ],
+       [
+        "¡Qué detalle! Yo te he comprada un libro.",
+        0,
+        "Na he blijft het voltooid deelwoord gelijk: comprado."
+       ],
+       [
+        "Gracias, pero no me gustan las mesas.",
+        0,
+        "Het gaat om de roos, niet de tafel."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "b6",
+    "who": "Jordi",
+    "role": "van de strandtent",
+    "scene": "Jordi van de chiringuito stuurt een bericht.",
+    "lines": [
+     {
+      "npc": "Esta semana necesitamos a alguien que hable idiomas. ¿Te interesaría trabajar los sábados?",
+      "nl": "Deze week zoeken we iemand die talen spreekt. Zou je op zaterdag willen werken?",
+      "opts": [
+       [
+        "Me interesaría, siempre que pueda tener los domingos libres.",
+        1
+       ],
+       [
+        "Me interesaría, siempre que puedo tener los domingos libres.",
+        0,
+        "Siempre que (mits) + subjuntivo: pueda."
+       ],
+       [
+        "Me interesa que hablo idiomas.",
+        0,
+        "Dit klopt niet en past niet."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "Valencia": [
+   {
+    "id": "v1",
+    "who": "Doña Amparo",
+    "role": "je oudere buurvrouw",
+    "scene": "Je buurvrouw van boven staat beneden met boodschappen.",
+    "lines": [
+     {
+      "npc": "Joven, ¿me podría ayudar a subir la compra? El ascensor no funciona.",
+      "nl": "Zou u me kunnen helpen de boodschappen naar boven te brengen? De lift doet het niet.",
+      "opts": [
+       [
+        "Por supuesto, no se preocupe. Déjeme las bolsas.",
+        1
+       ],
+       [
+        "Por supuesto, no te preocupas.",
+        0,
+        "Een gebiedende wijs met usted: no se preocupe."
+       ],
+       [
+        "El ascensor me ayuda.",
+        0,
+        "De lift doet het juist niet."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "v2",
+    "who": "Toni",
+    "role": "een vriend",
+    "scene": "Toni stuurt je een berichtje tijdens de Fallas.",
+    "lines": [
+     {
+      "npc": "Si hubieras venido ayer a la plaza, habrías visto la mascletà.",
+      "nl": "Als je gisteren naar het plein was gekomen, had je de mascletà (knalvuurwerk) gezien.",
+      "opts": [
+       [
+        "¡Qué rabia! La próxima vez no me la pierdo.",
+        1
+       ],
+       [
+        "¡Qué rabia! La próxima vez no me lo pierdo.",
+        0,
+        "La mascletà is vrouwelijk: no me la pierdo."
+       ],
+       [
+        "Sí, la vi ayer.",
+        0,
+        "Je was er juist níet."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "v3",
+    "who": "Doña Amparo",
+    "role": "je oudere buurvrouw",
+    "scene": "Er staat iets voor je deur.",
+    "lines": [
+     {
+      "npc": "Le he dejado una paella en la puerta, que he hecho demasiada.",
+      "nl": "Ik heb een paella voor uw deur gezet; ik had te veel gemaakt.",
+      "opts": [
+       [
+        "¡Qué amable! No hacía falta que se molestara.",
+        1
+       ],
+       [
+        "¡Qué amable! No hacía falta que se molestaba.",
+        0,
+        "Na ‘no hacía falta que’ volgt de subjuntivo: se molestara."
+       ],
+       [
+        "Gracias, la puerta está buenísima.",
+        0,
+        "Het gaat om de paella, niet de deur."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "v4",
+    "who": "Toni",
+    "role": "een vriend",
+    "scene": "Toni heeft plannen voor het weekend.",
+    "lines": [
+     {
+      "npc": "Este domingo mi familia hace paella en la Albufera. ¿Te animas a venir?",
+      "nl": "Deze zondag maakt mijn familie paella bij de Albufera. Kom je ook?",
+      "opts": [
+       [
+        "Me encantaría. ¿Quieres que lleve algo de postre?",
+        1
+       ],
+       [
+        "Me encantaría. ¿Quieres que llevo postre?",
+        0,
+        "Na ‘quieres que’ volgt de subjuntivo: lleve."
+       ],
+       [
+        "No me animo a la Albufera.",
+        0,
+        "Dat klinkt raar en onaardig."
+       ]
+      ]
+     },
+     {
+      "npc": "Si traes horchata y fartons, mi abuela te adoptará.",
+      "nl": "Als je horchata en fartons meeneemt, adopteert mijn oma je.",
+      "opts": [
+       [
+        "Pues entonces llevaré las dos cosas.",
+        1
+       ],
+       [
+        "Pues entonces llevaría las dos cosas ayer.",
+        0,
+        "Ayer past niet bij zondag."
+       ],
+       [
+        "Pues entonces adoptaré a tu abuela.",
+        0,
+        "Andersom!"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "v5",
+    "who": "Doña Amparo",
+    "role": "je oudere buurvrouw",
+    "scene": "Doña Amparo heeft een vraag.",
+    "lines": [
+     {
+      "npc": "¿Le importaría regarme las plantas mientras estoy en el pueblo?",
+      "nl": "Zou u mijn planten water willen geven terwijl ik in het dorp ben?",
+      "opts": [
+       [
+        "En absoluto. Déjeme las llaves y no se preocupe por nada.",
+        1
+       ],
+       [
+        "En absoluto. Déjame las llaves y no te preocupas.",
+        0,
+        "Met usted: déjeme … no se preocupe."
+       ],
+       [
+        "Me importa mucho regar.",
+        0,
+        "Dat betekent: ik vind water geven heel belangrijk."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "v6",
+    "who": "Marta",
+    "role": "een vriendin",
+    "scene": "Marta is jarig.",
+    "lines": [
+     {
+      "npc": "Mañana celebro mi cumpleaños en una terraza de Ruzafa. ¡Ojalá puedas venir!",
+      "nl": "Morgen vier ik mijn verjaardag op een terras in Ruzafa. Hopelijk kun je komen!",
+      "opts": [
+       [
+        "¡No me lo perdería por nada del mundo!",
+        1
+       ],
+       [
+        "¡No me lo perdiera por nada del mundo!",
+        0,
+        "Hier hoort de conditional: no me lo perdería."
+       ],
+       [
+        "Ojalá puedo venir.",
+        0,
+        "Ojalá + subjuntivo: pueda."
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "Granada": [
+   {
+    "id": "g1",
+    "who": "Don Rafael",
+    "role": "je buurman",
+    "scene": "Don Rafael, die je in de tapasbar ontmoette, woont twee huizen verderop.",
+    "lines": [
+     {
+      "npc": "Me alegro de que por fin se haya instalado usted en el Albaicín.",
+      "nl": "Ik ben blij dat u zich eindelijk in het Albaicín hebt gevestigd.",
+      "opts": [
+       [
+        "Gracias; no me imaginaba que fuera tan bonito vivir aquí.",
+        1
+       ],
+       [
+        "Gracias; no me imaginaba que sea tan bonito vivir aquí.",
+        0,
+        "Na een verleden tijd schuift de subjuntivo mee: fuera."
+       ],
+       [
+        "Me alegro de que me haya instalado.",
+        0,
+        "Over jezelf: me alegro de haberme instalado."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "g2",
+    "who": "Lola",
+    "role": "een vriendin",
+    "scene": "Lola stuurt 's avonds een appje.",
+    "lines": [
+     {
+      "npc": "Ojalá no estuviera tan cansada, porque hoy hay flamenco en el Sacromonte.",
+      "nl": "Was ik maar niet zo moe, want vandaag is er flamenco in de Sacromonte.",
+      "opts": [
+       [
+        "Pues tómate un café y vamos, que algo así no se ve todos los días.",
+        1
+       ],
+       [
+        "Pues tómate un café y vamos, que algo así no se vea todos los días.",
+        0,
+        "Een gewone reden na que: indicativo (se ve)."
+       ],
+       [
+        "Ojalá estoy cansada.",
+        0,
+        "Ojalá + subjuntivo, en zij is moe, niet jij."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "g3",
+    "who": "Don Rafael",
+    "role": "je buurman",
+    "scene": "Het is januari en er ligt sneeuw op de Sierra Nevada.",
+    "lines": [
+     {
+      "npc": "Mañana subimos a la Sierra a esquiar. ¿Se apunta usted?",
+      "nl": "Morgen gaan we naar de Sierra om te skiën. Doet u mee?",
+      "opts": [
+       [
+        "Me apunto, siempre y cuando me presten unos esquís.",
+        1
+       ],
+       [
+        "Me apunto, siempre y cuando me prestan unos esquís.",
+        0,
+        "Siempre y cuando (op voorwaarde dat) + subjuntivo: presten."
+       ],
+       [
+        "Me apunté mañana.",
+        0,
+        "Verleden tijd en morgen botsen."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "g4",
+    "who": "Lola",
+    "role": "een vriendin",
+    "scene": "Lola stuurt een spraakberichtje uit.",
+    "lines": [
+     {
+      "npc": "Me han dicho que en la Alpujarra hay pueblos blancos preciosos. ¿Y si nos escapamos el finde?",
+      "nl": "Ik hoorde dat er in de Alpujarra prachtige witte dorpjes zijn. Zullen we er dit weekend tussenuit?",
+      "opts": [
+       [
+        "Me apunto, a no ser que llueva a cántaros.",
+        1
+       ],
+       [
+        "Me apunto, a no ser que llueve a cántaros.",
+        0,
+        "A no ser que (tenzij) + subjuntivo: llueva."
+       ],
+       [
+        "Me apunto ayer.",
+        0,
+        "Ayer past niet bij een plan voor het weekend."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "g5",
+    "who": "Don Rafael",
+    "role": "je buurman",
+    "scene": "Don Rafael heeft een oud verhaal.",
+    "lines": [
+     {
+      "npc": "Dicen que el último rey nazarí, al marcharse, lloró al ver la Alhambra por última vez.",
+      "nl": "Men zegt dat de laatste Nasridische koning huilde toen hij het Alhambra voor het laatst zag.",
+      "opts": [
+       [
+        "No me extraña; yo también lloraría si tuviera que dejar Granada.",
+        1
+       ],
+       [
+        "No me extraña; yo también lloraría si tendría que dejar Granada.",
+        0,
+        "Na si: subjuntivo imperfecto (tuviera), niet de conditional."
+       ],
+       [
+        "No me extraña que lloró.",
+        0,
+        "Na ‘no me extraña que’ volgt de subjuntivo: llorara."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "g6",
+    "who": "Lola",
+    "role": "een vriendin",
+    "scene": "Het is laat op de avond.",
+    "lines": [
+     {
+      "npc": "Ya es tarde y mañana madrugo. Por cierto, ¿has visto ya el atardecer desde San Nicolás?",
+      "nl": "Het is al laat en morgen moet ik vroeg op. Trouwens, heb je de zonsondergang vanaf San Nicolás al gezien?",
+      "opts": [
+       [
+        "Todavía no; en cuanto tenga una tarde libre, subo.",
+        1
+       ],
+       [
+        "Todavía no; en cuanto tengo una tarde libre, subo.",
+        0,
+        "En cuanto over de toekomst + subjuntivo: tenga."
+       ],
+       [
+        "Sí, lo veré ayer.",
+        0,
+        "Toekomst en ayer botsen."
+       ]
+      ]
+     }
+    ]
+   }
   ]
+ },
+ "fiestas": [
+  {
+   "m": 1,
+   "d": 1,
+   "es": "Año Nuevo",
+   "nl": "Nieuwjaar",
+   "say": [
+    "¡Feliz Año Nuevo!",
+    "Gelukkig nieuwjaar!"
+   ],
+   "note": "Na de twaalf druiven van middernacht vier je het nieuwe jaar."
+  },
+  {
+   "m": 1,
+   "d": 6,
+   "es": "Día de Reyes",
+   "nl": "Driekoningen",
+   "pic": "l-roscon",
+   "say": [
+    "¿Qué te han traído los Reyes?",
+    "Wat hebben de Drie Koningen je gebracht?"
+   ],
+   "note": "Spaanse kinderen krijgen hun cadeaus op 6 januari. Je eet roscón de Reyes, met een verrassing erin."
+  },
+  {
+   "m": 3,
+   "d": 15,
+   "to": 19,
+   "es": "Las Fallas",
+   "nl": "Fallas (Valencia)",
+   "say": [
+    "¡Esta noche es la cremà!",
+    "Vanavond is de cremà (de verbranding)!"
+   ],
+   "note": "Valencia bouwt enorme beelden van papier-maché en verbrandt ze op 19 maart."
+  },
+  {
+   "easter": -3,
+   "len": 4,
+   "es": "Semana Santa",
+   "nl": "Paasweek",
+   "say": [
+    "Vamos a ver las procesiones.",
+    "We gaan naar de processies kijken."
+   ],
+   "note": "Processies trekken door de straten, vooral in Sevilla en Málaga."
+  },
+  {
+   "easter": 16,
+   "len": 6,
+   "es": "La Feria de Abril",
+   "nl": "Aprilfeest (Sevilla)",
+   "pic": "feest",
+   "say": [
+    "¡Nos vemos en la caseta!",
+    "We zien elkaar in de feesttent!"
+   ],
+   "note": "Een week lang flamencojurken, paarden, sevillanas dansen en rebujito drinken."
+  },
+  {
+   "m": 4,
+   "d": 23,
+   "es": "Sant Jordi",
+   "nl": "Sint-Joris (Barcelona)",
+   "say": [
+    "Un libro y una rosa.",
+    "Een boek en een roos."
+   ],
+   "note": "In Barcelona geef je elkaar een boek en een roos. De hele stad staat vol kraampjes."
+  },
+  {
+   "m": 5,
+   "d": 15,
+   "es": "San Isidro",
+   "nl": "San Isidro (Madrid)",
+   "say": [
+    "¿Vamos a la pradera de San Isidro?",
+    "Gaan we naar de weide van San Isidro?"
+   ],
+   "note": "Madrid viert zijn beschermheilige met picknicks, chotis-dansen en rosquillas."
+  },
+  {
+   "m": 6,
+   "d": 23,
+   "es": "La Noche de San Juan",
+   "nl": "Sint-Jansnacht",
+   "pic": "l-hoguera",
+   "say": [
+    "¡Saltamos las hogueras en la playa!",
+    "We springen over de vuren op het strand!"
+   ],
+   "note": "De kortste nacht vier je met vuren op het strand en een duik in zee om middernacht."
+  },
+  {
+   "m": 7,
+   "d": 6,
+   "to": 14,
+   "es": "San Fermín",
+   "nl": "San Fermín (Pamplona)",
+   "say": [
+    "¡Viva San Fermín!",
+    "Leve San Fermín!"
+   ],
+   "note": "Pamplona viert een week feest in het wit met een rode sjaal."
+  },
+  {
+   "tomatina": true,
+   "es": "La Tomatina",
+   "nl": "Tomatengevecht (Buñol)",
+   "pic": "tomaat",
+   "say": [
+    "¡Cuidado, que viene un tomate!",
+    "Pas op, daar komt een tomaat!"
+   ],
+   "note": "Op de laatste woensdag van augustus gooit een heel dorp met tomaten."
+  },
+  {
+   "m": 10,
+   "d": 12,
+   "es": "Fiesta Nacional",
+   "nl": "Nationale feestdag",
+   "say": [
+    "Hoy es fiesta nacional.",
+    "Vandaag is het nationale feestdag."
+   ],
+   "note": "De nationale feestdag van Spanje, met een parade in Madrid."
+  },
+  {
+   "m": 11,
+   "d": 1,
+   "es": "Todos los Santos",
+   "nl": "Allerheiligen",
+   "say": [
+    "¿Has probado los huesos de santo?",
+    "Heb je de huesos de santo (marsepeinsnoepjes) al geproefd?"
+   ],
+   "note": "Families bezoeken de begraafplaats en eten zoete buñuelos en huesos de santo."
+  },
+  {
+   "m": 12,
+   "d": 6,
+   "to": 8,
+   "es": "El Puente de diciembre",
+   "nl": "De Constitutie en Onbevlekte Ontvangenis",
+   "say": [
+    "¡Este puente nos vamos a la sierra!",
+    "Dit lange weekend gaan we naar de bergen!"
+   ],
+   "note": "Twee feestdagen vlak na elkaar: veel Spanjaarden nemen er een ‘brug’ van."
+  },
+  {
+   "m": 12,
+   "d": 22,
+   "es": "La Lotería de Navidad",
+   "nl": "De kerstloterij",
+   "pic": "x-loterij",
+   "say": [
+    "¡Nos ha tocado el Gordo!",
+    "We hebben de hoofdprijs gewonnen!"
+   ],
+   "note": "Heel Spanje kijkt naar de trekking, gezongen door schoolkinderen. Bijna iedereen deelt een lot met familie of collega's."
+  },
+  {
+   "m": 12,
+   "d": 24,
+   "es": "Nochebuena",
+   "nl": "Kerstavond",
+   "say": [
+    "¡Feliz Nochebuena!",
+    "Fijne kerstavond!"
+   ],
+   "note": "Het belangrijkste kerstdiner is op de avond van de 24e, met de hele familie."
+  },
+  {
+   "m": 12,
+   "d": 25,
+   "es": "Navidad",
+   "nl": "Kerst",
+   "say": [
+    "¡Feliz Navidad!",
+    "Vrolijk kerstfeest!"
+   ],
+   "note": "Een rustige familiedag met turrón en polvorones."
+  },
+  {
+   "m": 12,
+   "d": 28,
+   "es": "Los Santos Inocentes",
+   "nl": "Spaanse 1 april",
+   "say": [
+    "¡Inocente, inocente!",
+    "Erin getrapt!"
+   ],
+   "note": "Op 28 december houd je elkaar voor de gek, net als bij ons op 1 april."
+  },
+  {
+   "m": 12,
+   "d": 31,
+   "es": "Nochevieja",
+   "nl": "Oudejaarsavond",
+   "pic": "druiven",
+   "say": [
+    "¡Las doce uvas! Una por cada campanada.",
+    "De twaalf druiven! Eén bij elke klokslag."
+   ],
+   "note": "Om middernacht eet je twaalf druiven, één bij elke klokslag van de Puerta del Sol."
+  }
+ ],
+ "recados": [
+  {
+   "dow": 0,
+   "es": "La churrería",
+   "nl": "Churros halen voor het ontbijt",
+   "pic": "chocolade",
+   "who": "Churrero",
+   "scene": "Zondagochtend. Half de wijk staat in de rij voor de churrería.",
+   "lines": [
+    {
+     "npc": "¡Buenos días! ¿Qué te pongo?",
+     "nl": "Goedemorgen! Wat mag het zijn?",
+     "opts": [
+      [
+       "Una docena de churros y dos chocolates, por favor.",
+       1
+      ],
+      [
+       "Un docena de churros, por favor.",
+       0,
+       "Docena is vrouwelijk: una docena."
+      ],
+      [
+       "Dos chocolates y una churrería.",
+       0,
+       "De churrería is de winkel zelf."
+      ]
+     ]
+    },
+    {
+     "npc": "¿Para tomar aquí o para llevar?",
+     "nl": "Voor hier of om mee te nemen?",
+     "opts": [
+      [
+       "Para llevar, gracias.",
+       1
+      ],
+      [
+       "Para tomando, gracias.",
+       0,
+       "Na para het hele werkwoord, of gewoon: para llevar."
+      ],
+      [
+       "Para mañana.",
+       0,
+       "Hij vraagt of je het hier opeet of meeneemt."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "dow": 1,
+   "es": "El mercado",
+   "nl": "Groente en fruit op de markt",
+   "pic": "fruit",
+   "who": "Frutera",
+   "scene": "Maandagochtend op de overdekte markt.",
+   "lines": [
+    {
+     "npc": "¡Hola, cariño! ¿Qué te pongo hoy?",
+     "nl": "Hoi schat! Wat mag het vandaag zijn?",
+     "opts": [
+      [
+       "Un kilo de tomates y medio de naranjas.",
+       1
+      ],
+      [
+       "Un kilo de tomates y media de naranjas.",
+       0,
+       "Medio kilo: medio, mannelijk zoals kilo."
+      ],
+      [
+       "Un kilo de mercado.",
+       0,
+       "De markt kun je niet kopen."
+      ]
+     ]
+    },
+    {
+     "npc": "¿Algo más?",
+     "nl": "Verder nog iets?",
+     "opts": [
+      [
+       "No, nada más. ¿Cuánto es?",
+       1
+      ],
+      [
+       "No, nada más. ¿Cuántos es?",
+       0,
+       "De prijs: ¿cuánto es?"
+      ],
+      [
+       "Sí, nada más.",
+       0,
+       "Sí en nada más spreken elkaar tegen."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "dow": 2,
+   "es": "La farmacia",
+   "nl": "Iets halen bij de apotheek",
+   "pic": "apotheek",
+   "who": "Farmacéutica",
+   "scene": "Je hebt keelpijn. De apotheek met het groene kruis is op de hoek.",
+   "lines": [
+    {
+     "npc": "Buenas tardes, ¿en qué puedo ayudarle?",
+     "nl": "Goedemiddag, waarmee kan ik u helpen?",
+     "opts": [
+      [
+       "Me duele la garganta. ¿Tiene algo para eso?",
+       1
+      ],
+      [
+       "Me duelen la garganta.",
+       0,
+       "Eén keel: me duele."
+      ],
+      [
+       "Tengo la garganta en la farmacia.",
+       0,
+       "Dat betekent niets."
+      ]
+     ]
+    },
+    {
+     "npc": "Tome estas pastillas tres veces al día.",
+     "nl": "Neem deze tabletten drie keer per dag.",
+     "opts": [
+      [
+       "Muy bien. Muchas gracias.",
+       1
+      ],
+      [
+       "Muy bien. Tres veces al año.",
+       0,
+       "Ze zei: per dag (al día)."
+      ],
+      [
+       "Muy bien. Tome usted también.",
+       0,
+       "Het advies is voor jou."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "dow": 3,
+   "es": "Correos",
+   "nl": "Een pakketje versturen",
+   "pic": "doos",
+   "who": "Empleado",
+   "scene": "Je staat met een pakketje in de rij bij het postkantoor (Correos).",
+   "lines": [
+    {
+     "npc": "Siguiente. ¿Qué desea?",
+     "nl": "Volgende. Wat wenst u?",
+     "opts": [
+      [
+       "Quiero enviar este paquete a los Países Bajos.",
+       1
+      ],
+      [
+       "Quiero enviar este paquete de los Países Bajos.",
+       0,
+       "Naar een land sturen: a los Países Bajos."
+      ],
+      [
+       "Quiero recibir Correos.",
+       0,
+       "Je wilt iets versturen."
+      ]
+     ]
+    },
+    {
+     "npc": "¿Normal o urgente?",
+     "nl": "Gewoon of spoed?",
+     "opts": [
+      [
+       "Normal, no tengo prisa.",
+       1
+      ],
+      [
+       "Normal, no tengo frío.",
+       0,
+       "Haast hebben: tener prisa."
+      ],
+      [
+       "Urgente, no tengo prisa.",
+       0,
+       "Spoed en geen haast botsen."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "dow": 4,
+   "es": "La peluquería",
+   "nl": "Naar de kapper",
+   "pic": "s-kapper",
+   "who": "Peluquero",
+   "scene": "Je hebt een afspraak bij de kapper in je straat.",
+   "lines": [
+    {
+     "npc": "Siéntate. ¿Cómo lo quieres?",
+     "nl": "Ga zitten. Hoe wil je het?",
+     "opts": [
+      [
+       "Solo un poco más corto, por favor.",
+       1
+      ],
+      [
+       "Solo un poco más corta, por favor.",
+       0,
+       "Het gaat om el pelo: más corto."
+      ],
+      [
+       "Lo quiero sentado.",
+       0,
+       "Hij vraagt hoe je je haar wilt."
+      ]
+     ]
+    },
+    {
+     "npc": "¿Así está bien?",
+     "nl": "Is het zo goed?",
+     "opts": [
+      [
+       "¡Perfecto, me encanta!",
+       1
+      ],
+      [
+       "¡Perfecto, me encantan!",
+       0,
+       "Het (kapsel) is één ding: me encanta."
+      ],
+      [
+       "Sí, está bien mal.",
+       0,
+       "Bien en mal tegelijk kan niet."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "dow": 5,
+   "es": "La panadería",
+   "nl": "Brood halen",
+   "pic": "brood",
+   "who": "Panadera",
+   "scene": "Vrijdagmiddag. Het ruikt naar vers brood.",
+   "lines": [
+    {
+     "npc": "¡Hola! ¿Qué va a ser?",
+     "nl": "Hallo! Wat wordt het?",
+     "opts": [
+      [
+       "Una barra de pan, por favor.",
+       1
+      ],
+      [
+       "Un barra de pan, por favor.",
+       0,
+       "Barra is vrouwelijk: una barra."
+      ],
+      [
+       "Una barra de vino.",
+       0,
+       "Brood is pan."
+      ]
+     ]
+    },
+    {
+     "npc": "Son noventa céntimos.",
+     "nl": "Dat is negentig cent.",
+     "opts": [
+      [
+       "Aquí tiene. ¡Hasta mañana!",
+       1
+      ],
+      [
+       "Aquí tiene. ¡Hasta ayer!",
+       0,
+       "Afscheid voor morgen: hasta mañana."
+      ],
+      [
+       "Son noventa años.",
+       0,
+       "Céntimos zijn centen, geen jaren."
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "dow": 6,
+   "es": "El vermú",
+   "nl": "Het zaterdagse vermoutuurtje",
+   "pic": "wijn",
+   "who": "Camarero",
+   "scene": "Zaterdag, één uur. Tijd voor een vermú op een terras, zoals half Spanje.",
+   "lines": [
+    {
+     "npc": "¿Qué os pongo?",
+     "nl": "Wat mag het zijn voor jullie?",
+     "opts": [
+      [
+       "Dos vermús con sifón y unas patatas, por favor.",
+       1
+      ],
+      [
+       "Dos vermú con sifón, por favor.",
+       0,
+       "Meervoud: dos vermús."
+      ],
+      [
+       "Dos patatas con vermús.",
+       0,
+       "Andersom: vermout mét chips erbij."
+      ]
+     ]
+    },
+    {
+     "npc": "¡Marchando!",
+     "nl": "Komt eraan!",
+     "opts": [
+      [
+       "¡Gracias!",
+       1
+      ],
+      [
+       "¡De nada!",
+       0,
+       "Hij helpt jou: gracias."
+      ],
+      [
+       "¡Marchando a casa!",
+       0,
+       "‘¡Marchando!’ betekent: komt eraan."
+      ]
+     ]
+    }
+   ]
+  }
+ ]
 }

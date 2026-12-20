@@ -10,6 +10,7 @@ import { CITY, CITY_LINE, skyline, cityGuide, maybeArrive, wordOfDay } from '../
 import { runSession } from './run.js';
 import { root, home } from '../app.js';
 import { sfx } from '../audio.js';
+import { lifeStrip } from './life.js';
 
 let viewLvl = null;
 
@@ -109,7 +110,7 @@ export function homeScreen() {
   };
   drawLevel();
 
-  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, band, hero, wordOfDay(cp.lvl, cur), lvlBar, head, grid,
+  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, band, hero, lifeStrip(), wordOfDay(cp.lvl, cur), lvlBar, head, grid,
     h('div', { class: 'mosaic-foot' },
       h('span', null, h('i', { style: { background: LEVELS[viewLvl]?.c || L.c } }), 'Klaar'),
       h('span', null, h('i', { style: { boxShadow: 'inset 0 0 0 2px var(--line2)' } }), 'Nog te doen'))));

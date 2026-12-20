@@ -63,6 +63,7 @@ export function meScreen() {
     h('div', { class: 'list' },
       row('moon', 'Weergave', null, seg([['auto', 'Auto'], ['light', 'Licht'], ['dark', 'Donker']], set.theme, v => { setSetting('theme', v); applyTheme(); })),
       row('target', 'Dagdoel', null, seg([[5, '5'], [10, '10'], [15, '15'], [20, '20']], S.profile?.goal || 10, v => setProfile({ goal: v }))),
+      row('me', 'Spaanse aanspreekvorm', null, seg([['m', 'Bienvenido'], ['f', 'Bienvenida']], S.profile?.g, v => setProfile({ g: v }))),
       row('snail', 'Spreektempo', null, seg([[0.8, 'Rustig'], [0.95, 'Normaal'], [1.08, 'Vlot']], set.rate, v => { setSetting('rate', v); speak('Así suena mi voz.'); })),
       hasNative() ? row('mic', 'Uitspraakcheck', null, seg([['native', 'Snel'], ['whisper', 'Op toestel']], engine(), v => setEngine(v))) : null,
       row('voice', 'Stem', null, vsel),

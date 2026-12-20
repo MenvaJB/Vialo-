@@ -30,9 +30,15 @@ export function onboarding(done) {
     const input = h('input', { class: 'typebox', placeholder: 'Je voornaam', maxlength: 20, autocomplete: 'given-name', enterkeyhint: 'next', style: { fontFamily: 'var(--f-ui)' } });
     input.addEventListener('keydown', e => { if (e.key === 'Enter') next(); });
     const next = () => { prof.name = input.value.trim(); sfx('tap'); level(); };
+    // Spanish greets men and women differently: bienvenido / bienvenida.
+    const gsel = h('div', { class: 'gsel' });
+    const drawG = () => gsel.replaceChildren(...[['m', 'Bienvenido', 'man'], ['f', 'Bienvenida', 'vrouw']].map(([k, es, nl]) =>
+      h('button', { class: 'opt' + (prof.g === k ? ' on' : ''), onclick: () => { sfx('tap'); prof.g = k; drawG(); } }, h('div', null, es, h('small', null, 'ik ben een ' + nl)))));
+    drawG();
     screen(h('div', { class: 'stagger', style: { flex: 1 } },
       h('div', { class: 'eyebrow' }, '1 / 3'), h('h1', null, '¿Cómo te llamas?'),
-      h('p', { class: 'lead' }, 'Hoe heet je?'), h('div', { class: 'namebox' }, input)),
+      h('p', { class: 'lead' }, 'Hoe heet je?'), h('div', { class: 'namebox' }, input),
+      h('div', { class: 'eyebrow', style: { marginTop: '22px' } }, 'In het Spaans ben je…'), gsel),
       h('div', { class: 'actions' }, h('button', { class: 'btn block', onclick: next }, 'Verder'), h('button', { class: 'btn quiet block', onclick: () => { prof.name = ''; level(); } }, 'Overslaan')));
     setTimeout(() => input.focus(), 400);
   }

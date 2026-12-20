@@ -114,6 +114,9 @@ export const GUIDE = {
   },
 };
 
+// ¡Bienvenido! or ¡Bienvenida!, depending on how you want to be addressed.
+const hi = (g) => get().profile?.g === 'f' ? g.hi.replace('Bienvenido', 'Bienvenida') : g.hi;
+
 // Full-screen city guide. `arrival` = you just reached this city by finishing the level before it.
 export function cityGuide(city, arrival = false) {
   const g = GUIDE[city]; if (!g) return;
@@ -124,7 +127,7 @@ export function cityGuide(city, arrival = false) {
       h('header', { class: 'band guide-band' },
         h('button', { class: 'guide-x', 'aria-label': 'Sluiten', onclick: close }, icon('close')),
         h('div', { class: 'guide-kicker' }, arrival ? 'Nieuwe stad' : 'Stadsgids'),
-        h('h1', { class: 'band-t' }, arrival ? g.hi : city),
+        h('h1', { class: 'band-t' }, arrival ? hi(g) : city),
         h('div', { class: 'band-es' }, CITY_LINE[city]),
         h('div', { class: 'guide-sky' }, skyline(city))),
       h('div', { class: 'pad guide-body stagger' },
@@ -135,7 +138,7 @@ export function cityGuide(city, arrival = false) {
           h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es))))),
     h('div', { class: 'dock' }, h('button', { class: 'btn block terra', onclick: close }, arrival ? '¡Vamos!' : 'Terug')));
   root.append(el);
-  if (arrival) { sfx('done'); setTimeout(() => speak(g.hi), 500); }
+  if (arrival) { sfx('done'); setTimeout(() => speak(hi(g)), 500); }
 }
 
 // Remember which cities you have been welcomed in; show the welcome once when you arrive somewhere new.

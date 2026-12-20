@@ -16,7 +16,7 @@ import { lifeScreen, loadLife, unread } from './screens/life.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
-export const VERSION = '2.29';   // keep in step with V in sw.js
+export const VERSION = '2.30';   // keep in step with V in sw.js
 const bootAt = Date.now();
 
 export function applyTheme() {
