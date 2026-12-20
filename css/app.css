@@ -825,3 +825,11 @@ button.band-city { display: block; width: 100%; text-align: left; }
 .stamp.been .stamp-in { border: 2px solid var(--band); background: var(--band) var(--azulejo); background-size: 32px; color: #8DA6EA; transform: rotate(-6deg); }
 .stamp.here .stamp-in { border-color: var(--terra); box-shadow: 0 0 0 3px color-mix(in srgb, var(--terra) 25%, transparent); }
 .stamp:nth-child(even).been .stamp-in { transform: rotate(5deg); }
+.trip { margin-top: 18px; display: flex; align-items: center; gap: 14px; padding: 16px; width: 100%; text-align: left; border-radius: 8px 24px 8px 24px; background: var(--terra); color: #FFFDF8; box-shadow: 0 4px 0 var(--terra-d), var(--shadow-1); cursor: pointer; }
+.trip[hidden] { display: none; }
+.trip .eyebrow { color: rgba(255,253,248,.8); }
+.trip b { display: block; font-family: var(--f-display); font-size: 20px; font-weight: 600; line-height: 1.15; margin: 2px 0 3px; }
+.trip small { display: block; font-size: 13.5px; opacity: .88; font-weight: 500; line-height: 1.35; }
+.trip > svg { width: 20px; height: 20px; flex: none; }
+.trip-ic { width: 46px; height: 46px; flex: none; border-radius: 15px; display: grid; place-items: center; background: rgba(255,255,255,.18); }
+.trip-ic svg { width: 24px; height: 24px; }

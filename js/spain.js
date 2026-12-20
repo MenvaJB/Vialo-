@@ -129,7 +129,8 @@ export function cityGuide(city, arrival = false) {
         h('div', { class: 'guide-sky' }, skyline(city))),
       h('div', { class: 'pad guide-body stagger' },
         h('p', { class: 'guide-text' }, g.text),
-        h('div', { class: 'section-t', style: { padding: '18px 0 0' } }, h('h2', null, 'Wat je hier hoort')),
+        tripCard(city),
+        h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Wat je hier hoort')),
         h('div', { class: 'ex-list' }, g.say.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
           h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es))))),
     h('div', { class: 'dock' }, h('button', { class: 'btn block terra', onclick: close }, arrival ? '¡Vamos!' : 'Terug')));
@@ -175,4 +176,33 @@ export function passport(curLvl) {
       onclick: () => { sfx('tap'); cityGuide(city); } },
       h('div', { class: 'stamp-in' }, skyline(city, '', 'xMidYMax slice')), h('span', null, city), h('small', null, l));
   }));
+}
+
+// Stadsavontuur: one conversation per city that really happens there, at that city's level.
+let TRIPS = null;
+export async function loadTrips() { if (!TRIPS) TRIPS = await (await fetch('data/trips.json')).json(); return TRIPS; }
+function tripCard(city) {
+  const card = h('div', { class: 'trip', hidden: true });
+  loadTrips().then(T => {
+    const t = T[city]; if (!t) return;
+    const done = (get().trips || []).includes(city);
+    card.replaceChildren(
+      h('div', { class: 'trip-ic' }, icon(done ? 'check' : 'chat')),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Stadsavontuur · ' + t.lvl), h('b', null, t.title), h('small', null, t.scene)),
+      icon('next'));
+    card.onclick = () => startTrip(city);
+    card.hidden = false;
+  }).catch(() => {});
+  return card;
+}
+export async function startTrip(city) {
+  const T = await loadTrips(); const t = T[city]; if (!t) return;
+  sfx('tap');
+  const [{ runSession }, { tab }] = await Promise.all([import('./screens/run.js'), import('./app.js')]);
+  document.querySelectorAll('.guide').forEach(g => g.remove());
+  runSession(document.getElementById('app'), {
+    kind: 'game', queue: [{ type: 'chat', d: t, lvl: t.lvl }],
+    onDone: () => { const S = get(); S.trips ||= []; if (!S.trips.includes(city)) S.trips.push(city); save(); },
+    onExit: () => tab('home'),
+  });
 }

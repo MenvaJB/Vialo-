@@ -52,6 +52,8 @@ for (const c of JSON.parse(fs.readFileSync(R + 'talk.json'))) { c.lines.forEach(
 // word gate: every lexicon entry and every surface form the gate shows
 const LEX = JSON.parse(fs.readFileSync(R + 'lex.json'));
 for (const k in LEX) { add(k); if (LEX[k][2]) add(LEX[k][2]); }
+// city adventures and Spanish life
+for (const f of ['trips.json', 'life.json']) if (fs.existsSync(R + f)) JSON.stringify(JSON.parse(fs.readFileSync(R + f)), (k, v) => { if (k === 'npc' || k === 'es' || k === 'hi') add(v); if (k === 'opts') v.forEach(o => o[1] && add(o[0])); return v; });
 const SAID = new URL('said.json', import.meta.url).pathname;
 if (fs.existsSync(SAID)) JSON.parse(fs.readFileSync(SAID)).forEach(add);
 const out = [...S].map(t => [audioKey(t), t]);
