@@ -66,6 +66,11 @@ if (fs.existsSync(R + 'barrio.json')) { const BR = JSON.parse(fs.readFileSync(R 
   for (const r of BR.recipes) { add(r.es); r.ing.forEach(x => add(x[0])); r.steps.forEach(x => add(x[0])); }
   ['Madrid', 'Sevilla', 'Barcelona', 'Valencia', 'Granada'].forEach(c => add('El tiempo en ' + c + '.')); add('¡Que aproveche!');
   for (const m of fs.readFileSync(ROOT + 'js/screens/barrio.js', 'utf8').matchAll(/es: '([^']+)', nl:/g)) add(m[1]); }
+// home, fiestas, postcards
+if (fs.existsSync(R + 'casa.json')) { const K = JSON.parse(fs.readFileSync(R + 'casa.json'));
+  K.shop.forEach(x => add(x.es)); K.react.forEach(x => add(x[0])); add(K.loteria.intro[0]); Object.values(K.loteria.prizes).forEach(p => add(p.es)); K.loteria.words.forEach(x => add(x[0]));
+  add(K.uvas.intro[0]); add(K.uvas.win[0]); add(K.uvas.lose[0]); add(K.reyes.intro[0]); add(K.reyes.haba[0]); add(K.reyes.rey[0]);
+  K.postal.lines.forEach(([es]) => ['Madrid', 'Sevilla', 'Barcelona', 'Valencia', 'Granada'].forEach(c => add(es.replace('{c}', c)))); }
 const SAID = new URL('said.json', import.meta.url).pathname;
 if (fs.existsSync(SAID)) JSON.parse(fs.readFileSync(SAID)).forEach(add);
 const out = [...S].map(t => [audioKey(t), t]);

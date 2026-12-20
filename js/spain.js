@@ -151,6 +151,8 @@ export function cityGuide(city, arrival = false) {
         arrival ? movedCard(city) : null,
         h('p', { class: 'guide-text' }, g.text),
         tripCard(city),
+        h('button', { class: 'trip postal-btn', onclick: () => import('./screens/casa.js').then(m => m.postal(city)) },
+          h('div', { class: 'trip-ic' }, icon('upload')), h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Correos'), h('b', null, 'Una postal desde ' + city), h('small', null, 'Maak een ansichtkaart en stuur hem naar vrienden')), icon('next')),
         h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Wat je hier hoort')),
         h('div', { class: 'ex-list' }, g.say.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
           h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es))),

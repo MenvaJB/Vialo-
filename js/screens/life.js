@@ -11,6 +11,7 @@ import { currentUnit } from './home.js';
 import { skyClass, skyFx, weather, WX, wxNow } from '../world.js';
 import { startAmbient, stopAmbient, ambientOn } from '../ambient.js';
 import { barrioMap, loadBarrio, radio, partido } from './barrio.js';
+import { salonCard, loteria, uvas, reyes, loadCasa } from './casa.js';
 import { cityGuide, startTrip } from '../spain.js';
 
 let L = null;
@@ -150,7 +151,8 @@ export function lifeScreen() {
       h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, x.days <= 0 ? '¡Hoy!' : x.days === 1 ? 'Mañana' : `Dentro de ${x.days} días`),
         h('b', null, x.f.es), h('small', null, x.f.nl),
         big ? h('p', null, x.f.note) : null,
-        big ? speakBtn(h('button', { class: 'fi-say' }, icon('speaker'), x.f.say[0], h('em', null, x.f.say[1])), x.f.say[0]) : null),
+        big ? speakBtn(h('button', { class: 'fi-say' }, icon('speaker'), x.f.say[0], h('em', null, x.f.say[1])), x.f.say[0]) : null,
+        fiestaGame(x)),
       !big ? speakBtn(h('button', { class: 'fi-spk', 'aria-label': 'Luister' }, icon('speaker')), x.f.say[0]) : null);
     const nextBig = !F.today && F.next[0] && F.next[0].days <= 7 ? F.next[0] : null;
 
@@ -174,6 +176,8 @@ export function lifeScreen() {
         rooms: () => scr.querySelector('.rooms')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
         trip: () => startTrip(city), guide: () => cityGuide(city),
         chat: (r) => openThread({ id: null, who: r.who, scene: r.scene, lines: r.lines, recado: r.dow === new Date().getDay() }, lvl) }),
+      h('div', { class: 'section-t' }, h('h2', null, 'Mi salón'), h('span', { class: 'eyebrow' }, 'jouw woonkamer')),
+      h('div', { class: 'pad' }, salonCard()),
       h('div', { class: 'section-t' }, h('h2', null, 'Mi piso'), h('span', { class: 'eyebrow' }, home.addr)),
       rooms,
       h('div', { class: 'section-t' }, h('h2', null, 'Fiestas'), h('span', { class: 'eyebrow' }, 'de Spaanse kalender')),
@@ -181,7 +185,7 @@ export function lifeScreen() {
         ...F.next.filter(x => x !== nextBig).slice(0, 3).map(x => fiestaCard(x, false)))));
   };
   const go = () => { draw(); if (get().settings.ambient !== false) startAmbient(cityNow().city); };
-  if (L && picOf('bed')) go(); else { scr.append(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, '…')); Promise.all([loadLife(), loadPics(), loadBarrio()]).then(go); }
+  if (L && picOf('bed')) go(); else { scr.append(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, '…')); Promise.all([loadLife(), loadPics(), loadBarrio(), loadCasa()]).then(go); }
   return scr;
 }
 function phaseEl(p) { return picById(p.pic); }
@@ -259,4 +263,14 @@ function jobCard(lvl, city) {
 function nextCita() {
   const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
   return (get().life?.citas || []).filter(c => c.day === dayKey() && hm(c.t) > hr).sort((a, b) => hm(a.t) - hm(b.t))[0] || null;
+}
+
+// Fiestas you can join in the app: the Christmas lottery, the twelve grapes, the Three Kings.
+function fiestaGame(x) {
+  const n = x.f.es, d = x.days;
+  const b = (label, fn) => h('button', { class: 'fi-game', onclick: (e) => { e.stopPropagation(); sfx('tap'); fn(); } }, icon('play2'), label);
+  if (n === 'La Lotería de Navidad' && d <= 21) return b(d > 0 ? 'Bekijk je décimo' : 'Rasca tu décimo', loteria);
+  if (n === 'Nochevieja' && d <= 14) return b(d > 0 ? 'Oefen de doce uvas' : 'Las doce uvas', uvas);
+  if (n === 'Día de Reyes' && d <= 1) return b('Abre tu regalo', reyes);
+  return null;
 }

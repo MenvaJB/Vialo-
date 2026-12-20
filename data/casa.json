@@ -1,0 +1,285 @@
+{
+ "shop": [
+  {
+   "id": "maceta",
+   "es": "la maceta",
+   "nl": "de bloempot",
+   "pic": "l-maceta",
+   "price": 40,
+   "at": [
+    72,
+    35,
+    12
+   ]
+  },
+  {
+   "id": "cafetera",
+   "es": "la cafetera",
+   "nl": "het koffiepotje",
+   "pic": "l-cafetera",
+   "price": 50,
+   "at": [
+    28,
+    12.5,
+    8
+   ]
+  },
+  {
+   "id": "abanico",
+   "es": "el abanico",
+   "nl": "de waaier",
+   "pic": "l-abanico",
+   "price": 60,
+   "at": [
+    21,
+    29,
+    10
+   ]
+  },
+  {
+   "id": "lampara",
+   "es": "la lámpara",
+   "nl": "de lamp",
+   "pic": "lamp",
+   "price": 60,
+   "at": [
+    53,
+    12.5,
+    8
+   ]
+  },
+  {
+   "id": "botijo",
+   "es": "el botijo",
+   "nl": "de waterkruik",
+   "pic": "l-botijo",
+   "price": 70,
+   "at": [
+    36,
+    12.5,
+    8
+   ]
+  },
+  {
+   "id": "azulejo",
+   "es": "el azulejo",
+   "nl": "de sierlijke tegel",
+   "pic": "l-azulejo",
+   "price": 80,
+   "at": [
+    42,
+    -1,
+    10
+   ]
+  },
+  {
+   "id": "radio",
+   "es": "la radio",
+   "nl": "de radio",
+   "pic": "radio",
+   "price": 80,
+   "at": [
+    44,
+    12,
+    8.6
+   ]
+  },
+  {
+   "id": "ventilador",
+   "es": "el ventilador",
+   "nl": "de ventilator",
+   "pic": "l-ventilador",
+   "price": 90,
+   "at": [
+    85,
+    48,
+    14
+   ]
+  },
+  {
+   "id": "alfombra",
+   "es": "la alfombra",
+   "nl": "het vloerkleed",
+   "pic": "l-alfombra",
+   "price": 100,
+   "at": [
+    31,
+    64,
+    34
+   ],
+   "floor": true
+  },
+  {
+   "id": "cuadro",
+   "es": "el cuadro",
+   "nl": "het schilderij",
+   "pic": "l-cuadro",
+   "price": 120,
+   "at": [
+    6,
+    3,
+    15
+   ]
+  },
+  {
+   "id": "guitarra",
+   "es": "la guitarra",
+   "nl": "de gitaar",
+   "pic": "l-guitarra",
+   "price": 150,
+   "at": [
+    1,
+    48,
+    18
+   ]
+  },
+  {
+   "id": "jamon",
+   "es": "el jamón",
+   "nl": "de ham",
+   "pic": "l-jamon",
+   "price": 200,
+   "at": [
+    64,
+    50,
+    17
+   ]
+  }
+ ],
+ "react": [
+  [
+   "¡Qué bonito te ha quedado el piso!",
+   "Wat is je huis mooi geworden!"
+  ],
+  [
+   "¡Me encanta! Tiene mucho estilo.",
+   "Ik vind het geweldig! Heel stijlvol."
+  ],
+  [
+   "¡Ya pareces de aquí de toda la vida!",
+   "Je lijkt wel van hier!"
+  ],
+  [
+   "¡Qué buen gusto tienes!",
+   "Wat heb jij een goede smaak!"
+  ]
+ ],
+ "loteria": {
+  "intro": [
+   "¡Ha llegado el décimo de Navidad!",
+   "Je kerstlot is binnen!"
+  ],
+  "how": "Rasca met je vinger over het lot. In Spanje deel je een lot vaak met familie, vrienden of collega's.",
+  "prizes": {
+   "reintegro": {
+    "es": "¡Te ha tocado el reintegro!",
+    "nl": "Je krijgt je inleg terug.",
+    "pts": 20
+   },
+   "pedrea": {
+    "es": "¡Te ha tocado la pedrea!",
+    "nl": "Een kleine prijs: de ‘steenregen’.",
+    "pts": 100
+   },
+   "gordo": {
+    "es": "¡Te ha tocado el Gordo!",
+    "nl": "De hoofdprijs!",
+    "pts": 400
+   },
+   "nada": {
+    "es": "Esta vez no ha habido suerte.",
+    "nl": "Dit keer geen geluk.",
+    "pts": 0
+   }
+  },
+  "words": [
+   [
+    "el décimo",
+    "het loterijlot (een tiende)"
+   ],
+   [
+    "el Gordo",
+    "de hoofdprijs"
+   ],
+   [
+    "la pedrea",
+    "de kleine prijzen"
+   ],
+   [
+    "el reintegro",
+    "je inleg terug"
+   ],
+   [
+    "compartir un décimo",
+    "een lot delen"
+   ]
+  ]
+ },
+ "uvas": {
+  "intro": [
+   "¡Quedan unos segundos para el Año Nuevo!",
+   "Nog een paar seconden tot het nieuwe jaar!"
+  ],
+  "how": "Bij elke klokslag van de Puerta del Sol eet je één druif. Tik op de druif bij elke slag. Lukt het je alle twaalf?",
+  "nums": [
+   "una",
+   "dos",
+   "tres",
+   "cuatro",
+   "cinco",
+   "seis",
+   "siete",
+   "ocho",
+   "nueve",
+   "diez",
+   "once",
+   "doce"
+  ],
+  "win": [
+   "¡Feliz Año Nuevo! Te has comido las doce uvas.",
+   "Gelukkig nieuwjaar! Je hebt alle twaalf druiven op."
+  ],
+  "lose": [
+   "¡Feliz Año Nuevo! Casi lo consigues.",
+   "Gelukkig nieuwjaar! Bijna gelukt."
+  ]
+ },
+ "reyes": {
+  "intro": [
+   "¡Los Reyes Magos te han dejado un regalo!",
+   "De Drie Koningen hebben een cadeau voor je achtergelaten!"
+  ],
+  "haba": [
+   "¡Te ha tocado el haba! El año que viene pagas tú el roscón.",
+   "Jij hebt de boon! Volgend jaar betaal jij de roscón."
+  ],
+  "rey": [
+   "¡Te ha tocado la figurita! Eres el rey de la fiesta.",
+   "Jij hebt het figuurtje! Jij bent de koning van het feest."
+  ]
+ },
+ "postal": {
+  "lines": [
+   [
+    "¡Saludos desde {c}!",
+    "Groeten uit {c}!"
+   ],
+   [
+    "¡Ojalá estuvieras aquí!",
+    "Was je maar hier!"
+   ],
+   [
+    "Aquí todo va genial.",
+    "Alles gaat hier geweldig."
+   ],
+   [
+    "Te echo mucho de menos.",
+    "Ik mis je heel erg."
+   ],
+   [
+    "¡Hoy he comido tapas por primera vez!",
+    "Vandaag heb ik voor het eerst tapas gegeten!"
+   ]
+  ]
+ }
+}

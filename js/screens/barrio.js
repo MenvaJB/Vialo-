@@ -75,6 +75,7 @@ function openPlace(p, city, lvl, ctx) {
   if (p.id === 'bar') acts.push(['games', 'El partido', 'De wedstrijd van de week, met de buurt', () => partido(city, ctx)]);
   if (p.id === 'mercado') acts.push(['book', 'El recetario', 'Koken als een Spanjaard', () => recetario()]);
   if (p.id === 'plaza') acts.push(['chat', 'Stadsavontuur', 'Een gesprek op het plein', () => ctx.trip()]);
+  if (p.id === 'correos') acts.push(['upload', 'Una postal', 'Stuur een ansichtkaart uit ' + city, () => import('./casa.js').then(m => m.postal(city))]);
   if (p.id === 'metro') acts.push(['next', 'Stadsgids', 'Alles over ' + city, () => ctx.guide()]);
   if (recado) acts.push(['chat', recado.es, recado.nl, () => ctx.chat(recado)]);
   if (p.id === 'bar') { const v = ctx.recados?.find(r => r.dow === 6); if (v) acts.push(['chat', v.es, v.nl, () => ctx.chat(v)]); }
