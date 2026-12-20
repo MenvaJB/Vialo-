@@ -7,6 +7,11 @@ let W = null;
 export async function loadPics() { if (!W) W = await (await fetch('data/wicons.json')).json(); }
 // id of the drawing for a word, or null
 export const pic = (es) => (W && es ? W.map[lexKey(es)] : null) || null;
+// Drawing by its own id (for things that are not a lexicon word, like the parts of the day).
+export function picOf(id, cls = '') {
+  if (!W || !W.svg[id]) return null;
+  return svg(`<svg class="wi ${cls}" viewBox="0 0 64 64" aria-hidden="true">${W.svg[id]}</svg>`);
+}
 export function picEl(es, cls = '') {
   const id = pic(es);
   if (!id) return null;

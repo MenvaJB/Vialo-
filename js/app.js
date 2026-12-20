@@ -12,10 +12,11 @@ import { gamesScreen } from './screens/games.js';
 import { reviewScreen } from './screens/review.js';
 import { meScreen } from './screens/me.js';
 import { coachScreen } from './screens/coach.js';
+import { lifeScreen, loadLife, unread } from './screens/life.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
-export const VERSION = '2.28';   // keep in step with V in sw.js
+export const VERSION = '2.29';   // keep in step with V in sw.js
 const bootAt = Date.now();
 
 export function applyTheme() {
@@ -29,6 +30,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyThe
 const TABS = [
   ['home', 'Leren', 'mosaic', homeScreen],
   ['coach', 'Coach', 'coach', coachScreen],
+  ['vida', 'Mi vida', 'home', lifeScreen],
   ['games', 'Spelen', 'games', gamesScreen],
   ['review', 'Herhalen', 'review', reviewScreen],
   ['me', 'Ik', 'me', meScreen],
@@ -44,7 +46,7 @@ export function tab(name = currentTab) {
   const n = dueCount();
   const bar = h('nav', { class: 'tabbar' }, TABS.map(([id, label, ic]) =>
     h('button', { class: 'tab' + (id === name ? ' on' : ''), 'aria-label': label, onclick: () => { if (id !== currentTab) { sfx('tap'); tab(id); } } },
-      icon(ic), label, id === 'review' && n ? h('span', { class: 'badge' }, n > 99 ? '99+' : n) : null)));
+      icon(ic), label, id === 'review' && n ? h('span', { class: 'badge' }, n > 99 ? '99+' : n) : id === 'vida' && unread() ? h('span', { class: 'badge dot' }, unread()) : null)));
   root.replaceChildren(scr, bar);
 }
 
@@ -69,6 +71,10 @@ async function boot() {
   await guard();
   loadLex().catch(() => {});   // word meanings for the word gate and tap-to-translate
   loadPics().catch(() => {});  // pictures and memory hooks
+  loadLife().then(() => {   // show the unread-messages badge once the messages are known
+    const t = document.querySelector('.tab[aria-label="Mi vida"]'), n = unread();
+    if (t && n && !t.querySelector('.badge')) t.append(h('span', { class: 'badge' }, n));
+  }).catch(() => {});  // Mi vida: the Spanish day, your flat, messages, fiestas
   refreshStreak();
   markLegacy();
   document.addEventListener('pointerdown', unlock, { once: true, capture: true });

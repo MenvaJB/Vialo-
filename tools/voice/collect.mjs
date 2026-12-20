@@ -54,6 +54,7 @@ const LEX = JSON.parse(fs.readFileSync(R + 'lex.json'));
 for (const k in LEX) { add(k); if (LEX[k][2]) add(LEX[k][2]); }
 // city adventures and Spanish life
 for (const f of ['trips.json', 'life.json']) if (fs.existsSync(R + f)) JSON.stringify(JSON.parse(fs.readFileSync(R + f)), (k, v) => { if (k === 'npc' || k === 'es' || k === 'hi') add(v); if (k === 'opts') v.forEach(o => o[1] && add(o[0])); return v; });
+if (fs.existsSync(R + 'life.json')) { const LF = JSON.parse(fs.readFileSync(R + 'life.json')); LF.rooms.forEach(r => r.items.forEach(i => add(i[0]))); LF.fiestas.forEach(f => add(f.say[0])); }
 const SAID = new URL('said.json', import.meta.url).pathname;
 if (fs.existsSync(SAID)) JSON.parse(fs.readFileSync(SAID)).forEach(add);
 const out = [...S].map(t => [audioKey(t), t]);

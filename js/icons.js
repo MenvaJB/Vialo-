@@ -7,6 +7,7 @@ const P = {
   play2: '<path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z" fill="currentColor" stroke="none"/>',
   games: '<path d="M6.5 8h11a4 4 0 0 1 4 4.2l-.3 4.3a2.6 2.6 0 0 1-4.6 1.4L15 16H9l-1.6 1.9a2.6 2.6 0 0 1-4.6-1.4l-.3-4.3a4 4 0 0 1 4-4.2z"/><path d="M8 10.5v3M6.5 12h3"/><circle cx="15.5" cy="11.2" r=".6" fill="currentColor"/><circle cx="17.3" cy="13" r=".6" fill="currentColor"/>',
   review: '<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M12 8v4.2l2.8 1.8"/>',
+  home: '<path d="M3.5 11.2 12 4l8.5 7.2"/><path d="M5.5 9.8V20h13V9.8"/><path d="M10 20v-5.5h4V20"/><path d="M15.5 6.4V4.5h2v3.6"/>',
   me: '<circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.8 4.2-5.7 7.5-5.7s6.3 1.9 7.5 5.7"/>',
   speaker: '<path d="M4 9.5v5a1 1 0 0 0 1 1h2.6l4.2 3.6a.8.8 0 0 0 1.3-.6V5.5a.8.8 0 0 0-1.3-.6L7.6 8.5H5a1 1 0 0 0-1 1z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2"/>',
   snail: '<path d="M3 17.5h13.5a4.5 4.5 0 0 0 4.5-4.5"/><circle cx="11.5" cy="11.5" r="5"/><path d="M11.5 11.5a2 2 0 1 0 2-2"/><path d="M19 13V7M21.5 12.5 23 8"/>',
