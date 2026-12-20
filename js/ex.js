@@ -155,7 +155,7 @@ export const RENDER = {
   fill(ex, api) {
     const [a, b] = ex.text.split('___');
     const gap = h('span', { class: 'gap' }, ' ');
-    api.stage.append(prompt('Vul aan', null), h('div', { class: 'cloze es' }, a, gap, b), h('div', { class: 'sub' }, ex.item.nl), ex.hint ? h('div', { class: 'cue' }, icon('bulb'), ex.hint) : null,
+    api.stage.append(prompt('Vul aan', null), h('div', { class: 'cloze es' }, a, gap, b), h('div', { class: 'sub' }, ex.item.nl), ex.hint ? h('div', { class: 'cue' }, icon('bulb'), ex.hint) : '',
       h('div', { class: 'opts grid2' }, ex.options.map(o => h('button', { class: 'opt es-opt', onclick: (e) => {
         if (api.locked) return;
         const ok = o === ex.answer;

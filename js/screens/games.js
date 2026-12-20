@@ -34,7 +34,7 @@ const GAMES = [
   { id: 'verbos', name: 'Vervoegen', sub: 'ser, ir, tener…', ic: 'verb', c: '#1F2A44', cd: '#0E1526', run: verbos },
   { id: 'trampas', name: 'Valse vrienden', sub: 'Trap er niet in', ic: 'trap', c: '#B8462A', cd: '#8A2F18', run: trampas },
   { id: 'frases', name: 'Zinnetjes', sub: 'Kant-en-klaar', ic: 'chat', c: '#1E9461', cd: '#13724A', run: frases },
-  { id: 'cognados', name: 'Ken je al', sub: '-ción = -tie', ic: 'sparkle', c: '#C9861A', cd: '#9A6410', wide: true, run: cognados },
+  { id: 'cognados', name: 'Ken je al', sub: '-ción = -tie', ic: 'sparkle', c: '#C9861A', cd: '#9A6410', run: cognados },
 ];
 
 export function gamesScreen() {
