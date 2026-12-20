@@ -57,8 +57,6 @@ export function meScreen() {
     passport(cp.lvl),
     h('div', { class: 'section-t' }, h('h2', null, 'Activiteit'), h('span', { class: 'eyebrow' }, mins + ' min')),
     h('div', { class: 'heat' }, cells),
-    h('div', { class: 'section-t' }, h('h2', null, 'Vaardigheden')),
-    h('div', { class: 'skills mes' }, skills),
     h('div', { class: 'section-t' }, h('h2', null, 'Instellingen')),
     h('div', { class: 'list' },
       row('moon', 'Weergave', null, seg([['auto', 'Auto'], ['light', 'Licht'], ['dark', 'Donker']], set.theme, v => { setSetting('theme', v); applyTheme(); })),

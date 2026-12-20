@@ -1,5 +1,5 @@
 // La España de Vialo: every level is a Spanish city with its own skyline, and every screen opens with tiles (azulejos).
-import { h, svg, dayKey, hash } from './util.js';
+import { h, svg, dayKey, hash, tr } from './util.js';
 import { icon } from './icons.js';
 import { speakBtn, speak, sfx } from './audio.js';
 import { get, save } from './store.js';
@@ -155,10 +155,10 @@ export function cityGuide(city, arrival = false) {
           h('div', { class: 'trip-ic' }, icon('upload')), h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Correos'), h('b', null, 'Una postal desde ' + city), h('small', null, 'Maak een ansichtkaart en stuur hem naar vrienden')), icon('next')),
         h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Wat je hier hoort')),
         h('div', { class: 'ex-list' }, g.say.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
-          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es))),
+          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl tr' }, nl))), es))),
         g.slang ? h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Así se habla aquí')) : null,
         g.slang ? h('div', { class: 'ex-list' }, g.slang.map(([es, nl, note]) => speakBtn(h('button', { class: 'ex slang' }, icon('speaker'),
-          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl), h('small', null, note))), es))) : null)),
+          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl tr' }, nl), h('small', null, note))), es))) : null)),
     h('div', { class: 'dock' }, h('button', { class: 'btn block terra', onclick: close }, arrival ? '¡Vamos!' : 'Terug')));
   root.append(el);
   if (arrival) { sfx('done'); setTimeout(() => speak(hi(g)), 500); }
@@ -185,7 +185,7 @@ export function wordOfDay(lvl, upto) {
     const [es, nl] = pool[hash(dayKey() + lvl) % pool.length];
     card.replaceChildren(
       h('div', { class: 'wod-pic' }, picEl(es)),
-      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Palabra del día'), h('div', { class: 'wod-es' }, esWord(es)), h('div', { class: 'wod-nl' }, nl)),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Palabra del día'), h('div', { class: 'wod-es' }, esWord(es)), tr(nl, 'div', 'wod-nl')),
       speakBtn(h('button', { class: 'wod-spk', 'aria-label': 'Luister' }, icon('speaker')), es));
     card.onclick = () => card.querySelector('.wod-spk').click();
     card.hidden = false;

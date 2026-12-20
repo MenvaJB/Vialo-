@@ -51,7 +51,8 @@ export function coachScreen() {
     talkSlot.replaceChildren(next
       ? task('talk', 'chat', 'Vrij praten: ' + next.title, `${next.who} · antwoord in je eigen woorden`, () => startTalk(next.id, back), 'var(--plum)')
       : task('talk', 'chat', 'Vrij praten', 'Komt vrij na unit 4: Over jezelf', () => {}, 'var(--plum)', true));
-    talkListEl.replaceChildren(...T.map(c => {
+    const firstLocked = T.findIndex(c => !talkOpen(c, cur));
+    talkListEl.replaceChildren(...T.filter((c, i) => talkOpen(c, cur) || i === firstLocked).map(c => {
       const open = talkOpen(c, cur), best = S.talk?.[c.id]?.best;
       const unit = C().plan.find(p => p.id === c.after);
       return h('button', { class: 'li' + (open ? '' : ' locked'), disabled: !open, onclick: () => { sfx('tap'); startTalk(c.id, back); } },

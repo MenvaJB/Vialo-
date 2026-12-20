@@ -99,7 +99,7 @@ export function homeScreen() {
     }));
     const units = plan.map((p, i) => [p, i]).filter(([p]) => p.lvl === viewLvl);
     const full = units.filter(([p]) => lessonsDone(p.id).length >= p.n).length;
-    head.replaceChildren(h('div', null, h('div', { class: 'display' }, CITY[viewLvl]), h('div', { class: 'sub' }, `${viewLvl} · ${LEVELS[viewLvl].name} · ${CITY_LINE[CITY[viewLvl]]}`)), h('div', { class: 'eyebrow' }, `${full}/${units.length}`));
+    head.replaceChildren(h('div', null, h('div', { class: 'display' }, CITY[viewLvl]), h('div', { class: 'sub' }, `${viewLvl} · ${LEVELS[viewLvl].name}`)), h('div', { class: 'eyebrow' }, `${full}/${units.length}`));
     grid.replaceChildren(...units.map(([p, i]) => {
       const s = unitState(i, cur);
       const t = tileEl(i, null, s.current ? 'current' : '');
@@ -111,10 +111,7 @@ export function homeScreen() {
   };
   drawLevel();
 
-  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, band, hero, lifeStrip(), wordOfDay(cp.lvl, cur), lvlBar, head, grid,
-    h('div', { class: 'mosaic-foot' },
-      h('span', null, h('i', { style: { background: LEVELS[viewLvl]?.c || L.c } }), 'Klaar'),
-      h('span', null, h('i', { style: { boxShadow: 'inset 0 0 0 2px var(--line2)' } }), 'Nog te doen'))));
+  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, band, hero, wordOfDay(cp.lvl, cur), lvlBar, head, grid));
 }
 
 const STEP_ICON = { dlg: 'chat', speak: 'mic', story: 'book' };

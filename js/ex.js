@@ -47,7 +47,7 @@ export const RENDER = {
     api.stage.append(h('div', { class: 'stagger', style: { padding: '8px 0 20px' } },
       h('div', { class: 'tipcard' }, h('div', { class: 'ico' }, icon(ex.quiet ? 'sparkle' : 'bulb')), h('h3', null, t.title), body, t.body && !ex.quiet ? more : null),
       h('div', { class: 'ex-list' }, (t.ex || []).map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
-        h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es)))));
+        h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl tr' }, nl))), es)))));
     api.button('Begrepen', () => api.next());
   },
 
@@ -365,7 +365,7 @@ export const RENDER = {
   chat(ex, api) {
     const d = ex.d;
     d.lines.forEach(l => prefetchSpeech(l.npc));
-    const showNl = ['A1', 'A2'].includes(ex.lvl);
+    const showNl = false;   // translations only when you tap
     const chat = h('div', { class: 'chat' }, h('div', { class: 'scene' }, d.scene));
     const replies = h('div', { class: 'replies' });
     const who = d.who || 'Spanjaard';

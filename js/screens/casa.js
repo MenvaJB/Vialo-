@@ -1,11 +1,12 @@
 // Your Spanish home and Spanish celebrations: decorate your salón with the points you earn, scratch your Christmas
 // lottery ticket, eat the twelve grapes, open your gift from the Three Kings and send a postcard from your city.
-import { h, hash, dayKey, sleep } from '../util.js';
+import { h, hash, dayKey, sleep, tr } from '../util.js';
 import { icon } from '../icons.js';
 import { get, save } from '../store.js';
 import { speak, speakBtn, sfx } from '../audio.js';
 import { picOf, esWord } from '../pics.js';
 import { skyline } from '../spain.js';
+import { skyPhase } from '../world.js';
 
 let K = null;
 export async function loadCasa() { if (!K) K = await (await fetch('data/casa.json')).json(); return K; }
@@ -26,25 +27,58 @@ function page(kicker, title, sub, body, foot, cls = '') {
 }
 
 /* ───── Mi salón ───── */
-const ROOM = `<svg viewBox="0 0 360 250" preserveAspectRatio="none" class="salon-art" aria-hidden="true">
-  <rect width="360" height="168" class="sw"/><rect y="150" width="360" height="18" class="sz"/>
-  <path d="M0 150h360" class="sl"/>${Array.from({ length: 18 }, (_, i) => `<rect x="${i * 20 + 3}" y="153" width="14" height="12" rx="2" class="szt"/>`).join('')}
-  <rect y="168" width="360" height="82" class="sf"/>${Array.from({ length: 9 }, (_, i) => `<path d="M${i * 45} 168 L${i * 45 - 30} 250" class="sfl"/>`).join('')}
-  <path d="M0 200h360M0 228h360" class="sfl"/>
-  <rect x="246" y="18" width="94" height="126" rx="4" class="win"/><rect x="252" y="24" width="82" height="114" class="sky"/>
-  <path d="M252 24h82v38H252z" class="pers"/>${Array.from({ length: 6 }, (_, i) => `<path d="M252 ${30 + i * 6}h82" class="persl"/>`).join('')}
-  <path d="M293 62v76M252 100h82" class="winl"/><path d="M240 144h106" class="sill"/>
-  <rect x="96" y="60" width="126" height="6" rx="2" class="shelf"/>
+// The salón, drawn with care: plaster walls, an azulejo dado, barro floor tiles, curtains, a balcony window onto
+// your city (sunlight by day, stars by night), a side table and the sofa. Bought things are placed on top.
+function roomSVG(night, city) {
+  const tiles = Array.from({ length: 18 }, (_, i) => { const x = i * 20;
+    return `<rect x="${x + 1}" y="151" width="18" height="16" rx="1.5" class="az"/><path d="M${x + 10} 153l2.4 4.6 4.6 1.4-4.6 1.4-2.4 4.6-2.4-4.6-4.6-1.4 4.6-1.4z" class="azs"/><circle cx="${x + 10}" cy="159" r="1.6" class="azc"/>`; }).join('');
+  const floor = [];
+  for (let r = 0; r < 4; r++) for (let c = -2; c < 12; c++) { const y0 = 168 + r * 20.5, y1 = y0 + 20.5, k0 = 1 + r * .18, k1 = 1 + (r + 1) * .18;
+    const x = (cx, k) => 180 + (cx * 36 - 180) * k; floor.push(`<path d="M${x(c, k0)} ${y0}L${x(c + 1, k0)} ${y0}L${x(c + 1, k1)} ${y1}L${x(c, k1)} ${y1}z" class="${(r + c) % 2 ? 'ft1' : 'ft2'}"/>`); }
+  const stars = night ? Array.from({ length: 9 }, (_, i) => `<circle cx="${256 + (i * 37) % 76}" cy="${30 + (i * 23) % 60}" r="1.1" class="wst"/>`).join('') : '';
+  return `<svg viewBox="0 0 360 250" preserveAspectRatio="none" class="salon-art${night ? ' night' : ''}" aria-hidden="true">
+  <defs><pattern id="plaster" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".7" class="pl"/><circle cx="7" cy="7" r=".5" class="pl"/></pattern>
+    <linearGradient id="wsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="wsk1"/><stop offset="1" class="wsk2"/></linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE8A8" stop-opacity=".55"/><stop offset="1" stop-color="#FFE8A8" stop-opacity="0"/></linearGradient>
+    <radialGradient id="lampglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD98A" stop-opacity="0"/></radialGradient></defs>
+  <rect width="360" height="168" class="sw"/><rect width="360" height="168" fill="url(#plaster)"/>
+  <rect width="360" height="7" class="cornice"/><path d="M0 7h360" class="corl"/><rect width="360" height="34" y="7" class="ceilshade"/>
+  <rect y="148" width="360" height="3" class="dadotop"/>${tiles}<rect y="166" width="360" height="3" class="skirt"/>
+  ${floor.join('')}
+  <g class="window"><rect x="246" y="18" width="94" height="126" rx="3" class="win"/><rect x="252" y="24" width="82" height="114" fill="url(#wsky)"/>${stars}
+    ${night ? '<circle cx="316" cy="44" r="8" class="wmoon"/>' : '<circle cx="314" cy="46" r="9" class="wsun"/>'}
+    <g class="wcity">${(city || '').length ? '<path d="M252 120h10v-14h8v8h6v-20h6l3-8 3 8h6v18h8v-10h10v12h8v-6h10v26h-82z"/>' : ''}</g>
+    <path d="M252 116h82M258 116v22M270 116v22M282 116v22M294 116v22M306 116v22M318 116v22M330 116v22" class="wrail"/>
+    <path d="M252 24h82v30H252z" class="pers"/>${Array.from({ length: 5 }, (_, i) => `<path d="M252 ${29 + i * 6}h82" class="persl"/>`).join('')}
+    <path d="M293 54v84M252 98h82" class="winl"/><path d="M240 144h106" class="sill"/>
+    <path d="M238 14h110" class="rod"/><path d="M240 14c6 30 2 70 8 128h-14c4-50 2-90 6-128z" class="curt"/><path d="M346 14c-6 30-2 70-8 128h14c-4-50-2-90-6-128z" class="curt"/>
+    <path d="M241 40c2 30 1 60 3 100M345 40c-2 30-1 60-3 100" class="curtl"/></g>
+  ${night ? '' : '<path d="M252 144 L334 144 L300 250 L190 250z" fill="url(#ray)"/>'}
+  <rect x="96" y="60" width="126" height="6" rx="2" class="shelf"/><path d="M104 66v8M214 66v8" class="shelfb"/>
+  <g class="side"><rect x="72" y="138" width="22" height="4" rx="1.5" class="tbl"/><path d="M75 142v26M91 142v26" class="tbll"/>
+    <path d="M77 130h8v8h-8z" class="mug"/><path d="M85 132a3 3 0 0 1 0 5" class="mugh"/><rect x="86" y="134" width="7" height="4" class="bk"/></g>
   <path d="M112 120h96a10 10 0 0 1 10 10v26h-116v-26a10 10 0 0 1 10-10z" class="sofa"/><rect x="96" y="134" width="132" height="30" rx="10" class="sofa2"/>
+  <rect x="90" y="128" width="16" height="34" rx="7" class="sofa"/><rect x="218" y="128" width="16" height="34" rx="7" class="sofa"/>
   <rect x="108" y="140" width="50" height="16" rx="6" class="cush"/><rect x="166" y="140" width="50" height="16" rx="6" class="cush"/>
+  <path d="M188 134c6 8 2 24 10 28h18c-4-8-2-20-8-28z" class="throw"/><path d="M104 164v5M220 164v5" class="tbll"/>
+  ${night ? '<circle cx="160" cy="60" r="70" fill="url(#lampglow)"/><rect width="360" height="250" class="nightshade"/>' : ''}
 </svg>`;
+}
+// Things stand on something: the shelf, the sill or the floor (with a soft shadow), or hang on the wall.
+// The scene is 360×250, so an item w% wide is 1.44·w% tall; drawings fill ~88% of their box.
+function placed(it) {
+  const [x, y, w, mode] = it.at, hgt = w * 1.44, top = mode === 'hang' || mode === 'floor' ? y : y - hgt * 0.9;
+  const pic = h('div', { class: 'salon-it ' + mode, style: { left: x + '%', top: top + '%', width: w + '%' } }, picOf(it.pic) || '');
+  if (mode === 'stand' || mode === 'lean') return [h('i', { class: 'salon-sh', style: { left: (x + w * .12) + '%', top: (y - 1.6) + '%', width: (w * .76) + '%' } }), pic];
+  return pic;
+}
 export function salonCard() {
   const el = h('div', { class: 'salon-card' });
   const draw = () => {
     const own = owned();
     el.replaceChildren(
-      h('div', { class: 'salon' }, h('div', { class: 'salon-in', html: ROOM }),
-        K.shop.filter(it => own.includes(it.id)).sort((a, b) => (b.floor ? 1 : 0) - (a.floor ? 1 : 0)).map(it => h('div', { class: 'salon-it' + (it.floor ? ' floor' : ''), style: { left: it.at[0] + '%', top: it.at[1] + '%', width: it.at[2] + '%' } }, picOf(it.pic) || ''))),
+      h('div', { class: 'salon' }, h('div', { class: 'salon-in', html: roomSVG(['night', 'dusk'].includes(skyPhase()), 'x') }),
+        K.shop.filter(it => own.includes(it.id)).sort((a, b) => (a.at[3] === 'floor' ? -1 : 0) - (b.at[3] === 'floor' ? -1 : 0) || a.at[1] - b.at[1]).map(placed)),
       h('div', { class: 'salon-bar' }, h('div', { class: 'grow' }, h('b', null, own.length ? `${own.length} van ${K.shop.length} spullen` : 'Je salón is nog leeg'), h('small', null, 'Je verdient punten met elke les')),
         h('span', { class: 'pts' }, icon('star'), points()), h('button', { class: 'btn small terra', onclick: () => shop(draw) }, 'Decorar')));
   };
@@ -63,7 +97,7 @@ function shop(redraw) {
     list.replaceChildren(...K.shop.map(it => {
       const have = owned().includes(it.id), can = points() >= it.price;
       return h('div', { class: 'shop-it' + (have ? ' have' : '') }, h('div', { class: 'ri-pic' }, picOf(it.pic) || ''),
-        h('div', { class: 'grow' }, speakBtn(h('button', { class: 'shop-es' }, esWord(it.es), icon('speaker')), it.es), h('small', null, it.nl)),
+        h('div', { class: 'grow' }, speakBtn(h('button', { class: 'shop-es' }, esWord(it.es), icon('speaker')), it.es), tr(it.nl)),
         have ? h('span', { class: 'shop-have' }, icon('check'), 'Gekocht') : h('button', { class: 'shop-buy' + (can ? '' : ' off'), disabled: !can, onclick: () => buy(it) }, icon('star'), it.price));
     }));
   };
@@ -88,7 +122,7 @@ export async function loteria() {
   const done = !!L.loteria[y] || !drawn;
   const ticket = h('div', { class: 'decimo' },
     h('div', { class: 'dc-top' }, h('span', null, 'Lotería Nacional'), h('span', null, 'Sorteo de Navidad ' + y)),
-    h('div', { class: 'dc-num' }, num), drawn ? h('div', { class: 'dc-res' }, h('b', null, P.es), h('small', null, P.nl + (P.pts ? ` · +${P.pts} punten` : ''))) : h('div', { class: 'dc-res wait' }, h('b', null, 'El sorteo es el 22 de diciembre.'), h('small', null, 'Op 22 december kras je je lot open.')),
+    h('div', { class: 'dc-num' }, num), drawn ? h('div', { class: 'dc-res' }, h('b', null, P.es), tr(P.nl + (P.pts ? ` · +${P.pts} punten` : ''))) : h('div', { class: 'dc-res wait' }, h('b', null, 'El sorteo es el 22 de diciembre.'), h('small', null, 'Op 22 december kras je je lot open.')),
     h('div', { class: 'dc-foot' }, h('span', null, '20 €'), h('span', null, 'el décimo')));
   const canvas = h('canvas', { class: 'scratch' });
   const wrap = h('div', { class: 'dc-wrap' }, ticket, done ? null : canvas);
@@ -99,7 +133,7 @@ export async function loteria() {
   page('Fiestas · 22 de diciembre', 'La Lotería', 'Rasca tu décimo de Navidad', [
     h('p', { class: 'guide-text' }, T.how), wrap,
     h('div', { class: 'section-t', style: { padding: '22px 0 8px' } }, h('h2', null, 'Loterijwoorden')),
-    h('div', { class: 'ex-list' }, T.words.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'), h('div', null, h('div', { class: 'es' }, esWord(es)), h('div', { class: 'nl' }, nl))), es)))], null, 'lot-page');
+    h('div', { class: 'ex-list' }, T.words.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'), h('div', null, h('div', { class: 'es' }, esWord(es)), h('div', { class: 'nl tr' }, nl))), es)))], null, 'lot-page');
   speak(T.intro[0]);
   if (done) return;
   requestAnimationFrame(() => {
@@ -151,7 +185,7 @@ export async function uvas() {
     }
     slot = -1; btn.disabled = true;
     const win = eaten === 12, [es, nl] = win ? U.win : U.lose;
-    big.replaceChildren(h('b', null, es), h('small', null, nl + ` (${eaten}/12)`));
+    big.replaceChildren(h('b', null, es), h('small', null, h('span', { class: 'tr' }, nl), ` (${eaten}/12)`));
     sfx('done'); speak(es); fx(); running = false; startB.replaceChildren(icon('replay'), 'Nog een keer');
     const L = life(); L.uvas ||= {}; L.uvas[new Date().getFullYear()] = Math.max(L.uvas[new Date().getFullYear()] || 0, eaten); save();
     setTimeout(() => ac?.close(), 3000);
@@ -172,8 +206,8 @@ export async function reyes() {
   const box = h('button', { class: 'gift' + (L.reyes[y] ? ' open' : '') }, h('div', { class: 'gift-box' }, picOf('l-regalo') || ''), h('span', null, L.reyes[y] ? '' : 'Tik om open te maken'));
   const out = h('div', { class: 'gift-out' });
   const show = () => out.replaceChildren(
-    gift ? h('div', { class: 'gift-item' }, h('div', { class: 'ri-pic' }, picOf(gift.pic) || ''), h('div', null, h('div', { class: 'eyebrow' }, 'Para tu piso'), h('b', null, esWord(gift.es)), h('small', null, gift.nl))) : null,
-    h('div', { class: 'gift-item roscon' }, h('div', { class: 'ri-pic' }, picOf('l-roscon') || ''), h('div', null, h('div', { class: 'eyebrow' }, 'El roscón de Reyes'), h('b', null, (haba ? R.haba : R.rey)[0]), h('small', null, (haba ? R.haba : R.rey)[1]))));
+    gift ? h('div', { class: 'gift-item' }, h('div', { class: 'ri-pic' }, picOf(gift.pic) || ''), h('div', null, h('div', { class: 'eyebrow' }, 'Para tu piso'), h('b', null, esWord(gift.es)), tr(gift.nl))) : null,
+    h('div', { class: 'gift-item roscon' }, h('div', { class: 'ri-pic' }, picOf('l-roscon') || ''), h('div', null, h('div', { class: 'eyebrow' }, 'El roscón de Reyes'), h('b', null, (haba ? R.haba : R.rey)[0]), tr((haba ? R.haba : R.rey)[1]))));
   box.onclick = async () => {
     if (L.reyes[y]) return;
     L.reyes[y] = { item: gift?.id, haba }; if (gift) L.owned = [...owned(), gift.id]; save();
@@ -228,4 +262,45 @@ export async function postal(city) {
   page('Correos', 'Una postal', 'Stuur een kaartje uit ' + city, [canvas, h('div', { class: 'eyebrow', style: { margin: '16px 0 8px' } }, 'Kies je zin'), chips,
     h('p', { class: 'guide-text', style: { marginTop: '12px', fontSize: '14.5px' } }, 'Deel de kaart via WhatsApp, mail of sla hem op.')],
     () => h('button', { class: 'btn block terra', onclick: share }, icon('upload'), 'Versturen'), 'postal-page');
+}
+
+/* ───── Mi piso: the floor plan of your flat; tap a room ───── */
+// Rooms: [es, x, y, w, h, floor pattern]. Coordinates on a 360×300 plan.
+const PLAN = [['el salón', 0, 0, 200, 158, 'wood'], ['la cocina', 200, 0, 160, 104, 'check'], ['el baño', 200, 104, 92, 82, 'blue'],
+  ['la entrada', 292, 104, 68, 82, 'barro'], ['el dormitorio', 0, 158, 168, 142, 'wood2'], ['el balcón', 168, 236, 192, 64, 'balc']];
+const FURN = {
+  'el salón': `<rect x="22" y="22" width="110" height="30" rx="8" class="fu sofa"/><rect x="22" y="22" width="110" height="9" rx="4" class="fu sofa2"/>
+    <rect x="40" y="68" width="76" height="46" rx="6" class="fu rug"/><rect x="58" y="80" width="40" height="22" rx="4" class="fu wood"/>
+    <rect x="150" y="20" width="30" height="64" rx="4" class="fu wood"/><circle cx="165" cy="120" r="12" class="fu plant"/><path d="M140 140h40" class="fu tv"/>`,
+  'la cocina': `<rect x="206" y="6" width="148" height="20" class="fu counter"/><circle cx="234" cy="16" r="5" class="fu stove"/><circle cx="250" cy="16" r="5" class="fu stove"/>
+    <rect x="280" y="8" width="26" height="16" rx="3" class="fu sink"/><rect x="322" y="6" width="32" height="30" rx="3" class="fu fridge"/>
+    <circle cx="262" cy="66" r="18" class="fu wood"/><circle cx="240" cy="66" r="6" class="fu chair"/><circle cx="284" cy="66" r="6" class="fu chair"/>`,
+  'el baño': `<rect x="206" y="110" width="40" height="70" rx="14" class="fu tub"/><ellipse cx="274" cy="166" rx="9" ry="11" class="fu sink"/><rect x="264" y="112" width="22" height="14" rx="5" class="fu sink"/>`,
+  'la entrada': `<circle cx="340" cy="124" r="7" class="fu wood"/><path d="M300 176h50" class="fu mat"/>`,
+  'el dormitorio': `<rect x="20" y="180" width="80" height="96" rx="6" class="fu bed"/><rect x="26" y="184" width="68" height="18" rx="5" class="fu pillow"/>
+    <rect x="20" y="226" width="80" height="50" rx="4" class="fu blanket"/><rect x="118" y="168" width="40" height="22" rx="3" class="fu wood"/><rect x="116" y="246" width="36" height="34" rx="3" class="fu wood"/>`,
+  'el balcón': `<circle cx="200" cy="268" r="11" class="fu plant"/><circle cx="330" cy="268" r="11" class="fu plant"/><rect x="236" y="256" width="34" height="24" rx="12" class="fu wood"/>
+    <circle cx="290" cy="268" r="9" class="fu chair"/>`,
+};
+export function floorPlan(onRoom) {
+  const pats = `<defs>
+    <pattern id="pw" width="12" height="40" patternUnits="userSpaceOnUse"><rect width="12" height="40" fill="#E2C19A"/><path d="M0 0v40M12 0v40" stroke="#C9A57A" stroke-width="1"/><path d="M0 18h12" stroke="#C9A57A" stroke-width=".8"/></pattern>
+    <pattern id="pw2" width="40" height="12" patternUnits="userSpaceOnUse"><rect width="40" height="12" fill="#DDB98F"/><path d="M0 0h40M0 12h40" stroke="#C49D70" stroke-width="1"/><path d="M22 0v12" stroke="#C49D70" stroke-width=".8"/></pattern>
+    <pattern id="pc" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#F6EEDD"/><rect width="8" height="8" fill="#3A5BB0" opacity=".85"/><rect x="8" y="8" width="8" height="8" fill="#3A5BB0" opacity=".85"/></pattern>
+    <pattern id="pb" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#BFD6F2"/><path d="M0 0h10v10" fill="none" stroke="#fff" stroke-width="1.2"/></pattern>
+    <pattern id="pt" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#C8714B"/><path d="M0 0h18v18" fill="none" stroke="#A85B3A" stroke-width="1.2"/></pattern>
+    <pattern id="pk" width="14" height="14" patternUnits="userSpaceOnUse"><rect width="14" height="14" fill="#E9DCC5"/><path d="M7 2l1.6 3.4 3.4 1.6-3.4 1.6L7 12l-1.6-3.4L2 7l3.4-1.6z" fill="#C8553D" opacity=".5"/></pattern></defs>`;
+  const fill = { wood: 'url(#pw)', wood2: 'url(#pw2)', check: 'url(#pc)', blue: 'url(#pb)', barro: 'url(#pt)', balc: 'url(#pk)' };
+  const rooms = PLAN.map(([es, x, y, w, hh, f]) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="${fill[f]}"/>`).join('');
+  const walls = `<g class="walls"><rect x="3" y="3" width="354" height="${236 - 3}" fill="none"/><path d="M168 236v61h189v-61"/>
+    <path d="M200 3v46M200 74v84M200 104h20M246 104h46M292 104v20M292 150v36M200 186h40M266 186h94M0 158h70M100 158h100M168 158v40M168 222v14M292 104h68"/></g>
+    <g class="doors"><path d="M200 49a25 25 0 0 1 0 25"/><path d="M220 104a26 26 0 0 0 26 0"/><path d="M292 124a26 26 0 0 1 0 26"/><path d="M70 158a30 30 0 0 0 30 0"/><path d="M168 198a24 24 0 0 1 0 24"/><path d="M240 186a26 26 0 0 0 26 0"/></g>
+    <path d="M171 297h183" class="rail"/>${Array.from({ length: 23 }, (_, i) => `<path d="M${172 + i * 8} 289v8" class="railb"/>`).join('')}
+    <path d="M357 140v26" class="door-out"/>`;
+  const furn = Object.values(FURN).join('');
+  const el = h('div', { class: 'plan' }, h('div', { class: 'plan-in', html: `<svg viewBox="0 0 360 300" class="plan-art" aria-hidden="true">${pats}${rooms}${furn}${walls}</svg>` }),
+    PLAN.map(([es, x, y, w, hh]) => h('button', { class: 'plan-room', style: { left: x / 3.6 + '%', top: y / 3 + '%', width: w / 3.6 + '%', height: hh / 3 + '%' }, 'aria-label': es, onclick: () => onRoom(es) },
+      h('span', { class: 'plan-l' }, esWord(es)))),
+    h('div', { class: 'plan-compass' }, 'N'));
+  return el;
 }

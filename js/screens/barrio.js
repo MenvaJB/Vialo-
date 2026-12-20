@@ -1,6 +1,6 @@
 // Mi barrio: a drawn map of your neighbourhood with places to go — the bakery, the market, the bar with the match
 // of the week, the kiosk with the local paper, the radio at home and a recipe book.
-import { h, hash, dayKey, sleep } from '../util.js';
+import { h, hash, dayKey, sleep, tr } from '../util.js';
 import { icon } from '../icons.js';
 import { get, save } from '../store.js';
 import { speak, speakBtn, stopSpeech, sfx } from '../audio.js';
@@ -28,45 +28,23 @@ function page(kicker, title, sub, body, foot, cls = '') {
 }
 
 /* ───── the map ───── */
-const PLACES = [
-  { id: 'casa', es: 'Tu casa', nl: 'je huis', pic: 'huis', x: 16, y: 26 },
-  { id: 'panaderia', es: 'La panadería', nl: 'de bakker', pic: 'brood', x: 47, y: 13, dow: 5 },
-  { id: 'quiosco', es: 'El quiosco', nl: 'de kiosk', pic: 'krant', x: 80, y: 20 },
-  { id: 'bar', es: 'El bar', nl: 'de bar', pic: 'bier', x: 74, y: 49 },
-  { id: 'plaza', es: 'La plaza', nl: 'het plein', pic: 'plein', x: 45, y: 50 },
-  { id: 'mercado', es: 'El mercado', nl: 'de markt', pic: 'fruit', x: 16, y: 63, dow: 1 },
-  { id: 'farmacia', es: 'La farmacia', nl: 'de apotheek', pic: 'apotheek', x: 43, y: 83, dow: 2 },
-  { id: 'churreria', es: 'La churrería', nl: 'de churrería', pic: 'chocolade', x: 84, y: 79, dow: 0 },
-  { id: 'correos', es: 'Correos', nl: 'het postkantoor', pic: 'doos', x: 15, y: 90, dow: 3 },
-  { id: 'peluqueria', es: 'La peluquería', nl: 'de kapper', pic: 's-kapper', x: 63, y: 70, dow: 4 },
-  { id: 'metro', es: 'El metro', nl: 'de metro', pic: 'metro', x: 92, y: 96 },
+export const PLACES = [
+  { id: 'casa', es: 'Tu casa', nl: 'je huis', pic: 'huis', x: 56, y: 118, k: '#1F3C88' },
+  { id: 'panaderia', es: 'La panadería', nl: 'de bakker', pic: 'brood', x: 172, y: 116, dow: 5, k: '#C9861A' },
+  { id: 'peluqueria', es: 'La peluquería', nl: 'de kapper', pic: 's-kapper', x: 318, y: 116, dow: 4, k: '#7D3F78' },
+  { id: 'quiosco', es: 'El quiosco', nl: 'de kiosk', pic: 'krant', x: 226, y: 190, k: '#2E8C72' },
+  { id: 'mercado', es: 'El mercado', nl: 'de markt', pic: 'fruit', x: 56, y: 236, dow: 1, k: '#C8553D' },
+  { id: 'plaza', es: 'La plaza', nl: 'het plein', pic: 'plein', x: 191, y: 252, k: '#1F3C88' },
+  { id: 'bar', es: 'El bar', nl: 'de bar', pic: 'bier', x: 300, y: 206, k: '#B0472C' },
+  { id: 'churreria', es: 'La churrería', nl: 'de churrería', pic: 'chocolade', x: 318, y: 296, dow: 0, k: '#C9861A' },
+  { id: 'correos', es: 'Correos', nl: 'het postkantoor', pic: 'doos', x: 56, y: 392, dow: 3, k: '#E3961A' },
+  { id: 'farmacia', es: 'La farmacia', nl: 'de apotheek', pic: 'apotheek', x: 186, y: 384, dow: 2, k: '#1E9461' },
+  { id: 'metro', es: 'El metro', nl: 'de metro', pic: 'metro', x: 300, y: 392, k: '#D9352B' },
 ];
 const STREETS = { Madrid: ['Calle de las Huertas', 'Calle del Prado', 'Plaza de Santa Ana'], Sevilla: ['Calle Betis', 'Calle Pureza', 'Plaza del Altozano'],
   Barcelona: ['Calle Verdi', 'Calle Torrijos', 'Plaza del Sol'], Valencia: ['Calle de Cádiz', 'Calle Sueca', 'Plaza del Barón de Cortes'], Granada: ['Calle Pagés', 'Cuesta del Chapiz', 'Plaza Larga'] };
 
-function mapArt(city) {
-  const water = city === 'Barcelona' ? '<path d="M0 262 Q90 250 180 262 T360 258 V300 H0z" fill="#8FB0F2" opacity=".55"/><path d="M20 276 q10-5 20 0 M90 284 q10-5 20 0 M200 280 q10-5 20 0 M290 286 q10-5 20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>'
-    : city === 'Sevilla' ? '<path d="M-10 270 C80 250 160 300 370 262 V300 H-10z" fill="#8FB0F2" opacity=".5"/>'
-    : city === 'Valencia' ? '<path d="M-10 236 C100 222 230 262 370 240 V262 C230 284 100 246 -10 258z" fill="#79C08E" opacity=".45"/>'
-    : city === 'Granada' ? '<path d="M180 0 L230 26 L270 8 L320 30 L370 14 V0z" fill="#CFC6B8" opacity=".6"/>' : '';
-  const blocks = [[6, 6, 84, 60], [112, 6, 100, 40], [232, 6, 122, 56], [6, 96, 84, 80], [214, 84, 140, 50], [112, 172, 86, 70], [6, 200, 84, 52], [214, 156, 140, 66]]
-    .map(([x, y, w, hh]) => `<rect x="${x}" y="${y}" width="${w}" height="${hh}" rx="10" class="mb"/>`).join('');
-  const trees = [[140, 130], [196, 128], [168, 112], [252, 240], [40, 180], [330, 70]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#79C08E" stroke="#2A2420" stroke-width="1.6"/>`).join('');
-  return `<svg viewBox="0 0 360 300" preserveAspectRatio="none" class="map-art" aria-hidden="true">
-    <rect width="360" height="300" class="mg"/>${water}${blocks}
-    <circle cx="168" cy="150" r="40" class="mp"/><circle cx="168" cy="150" r="12" fill="#8FB0F2" stroke="#2A2420" stroke-width="1.6"/>${trees}
-</svg>`;
-}
-
-export function barrioMap(city, lvl, ctx) {
-  const done = get().life?.recado === dayKey() ? new Date().getDay() : -1;
-  return h('div', { class: 'map' }, h('div', { class: 'map-in', html: mapArt(city) }),
-    h('div', { class: 'street-sign' }, (STREETS[city] || STREETS.Madrid)[0]),
-    PLACES.map(p => h('button', { class: 'pin' + (p.dow === new Date().getDay() && done !== p.dow ? ' today' : ''), style: { left: p.x + '%', top: p.y + '%' }, 'aria-label': p.es,
-      onclick: () => openPlace(p, city, lvl, ctx) }, h('span', { class: 'pin-pic' }, picOf(p.pic) || ''), h('span', { class: 'pin-l' }, p.es))));
-}
-
-function openPlace(p, city, lvl, ctx) {
+export function openPlace(p, city, lvl, ctx) {
   sfx('tap');
   const recado = ctx.recados?.find(r => r.dow === p.dow);
   const acts = [];
@@ -84,7 +62,7 @@ function openPlace(p, city, lvl, ctx) {
   const back = h('div', { class: 'sheet-backdrop', onclick: close });
   const sheet = h('div', { class: 'sheet place-sheet' }, h('div', { class: 'grab' }),
     h('div', { class: 'room-head' }, h('div', { class: 'room-pic' }, picOf(p.pic) || ''),
-      h('div', null, speakBtn(h('button', { class: 'place-t' }, esWord(p.es), icon('speaker')), p.es), h('small', null, p.nl))),
+      h('div', null, speakBtn(h('button', { class: 'place-t' }, esWord(p.es), icon('speaker')), p.es), tr(p.nl))),
     h('div', { class: 'place-acts' }, acts.map(([ic, t, s, fn]) => h('button', { class: 'li', onclick: () => { close(); fn(); } },
       h('span', { class: 'lic' }, icon(ic)), h('div', { class: 'grow' }, t, h('small', null, s)), icon('next')))));
   root.append(back, sheet);
@@ -104,7 +82,7 @@ export async function radio(city, lvl) {
   const b = band(lvl), R = B.radio[b], ed = B.news[b][week() % B.news[b].length];
   const W = WX[wxNow(city)];
   const lines = [[R.hi, ''], ...ed.items.flatMap(it => [[it.h + '.', ''], ...it.p]), ['El tiempo en ' + city + '.', ''], [W.es, W.nl], [R.bye, '']];
-  let playing = false, idx = 0, showT = true, showNl = b === 'A';
+  let playing = false, idx = 0, showT = true, showNl = false;
   const list = h('div', { class: 'radio-lines' });
   const draw = () => list.replaceChildren(...lines.map(([es, nl], i) => h('p', { class: 'rl' + (i === idx && playing ? ' on' : '') + (i < idx ? ' done' : '') },
     showT ? es : '· · ·', showT && showNl && nl ? h('small', null, nl) : null)));
@@ -172,7 +150,7 @@ export async function partido(city, ctx) {
   const feed = h('div', { class: 'feed' });
   const body = h('div', null, score, h('div', { class: 'quiniela' }), feed,
     h('div', { class: 'section-t', style: { padding: '18px 0 8px' } }, h('h2', null, 'Voetbalwoorden')),
-    h('div', { class: 'ex-list' }, F.words.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'), h('div', null, h('div', { class: 'es' }, esWord(es)), h('div', { class: 'nl' }, nl))), es))));
+    h('div', { class: 'ex-list' }, F.words.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'), h('div', null, h('div', { class: 'es' }, esWord(es)), h('div', { class: 'nl tr' }, nl))), es))));
   const q = body.querySelector('.quiniela');
   const drawQ = () => q.replaceChildren(h('div', { class: 'eyebrow' }, 'La quiniela · wie wint er?'),
     h('div', { class: 'q-opts' }, [['1', M.home[0]], ['X', 'gelijk'], ['2', M.away[0]]].map(([k, l]) => h('button', { class: 'q-o' + (guess === k ? ' on' : ''), disabled: !!playingNow,
@@ -187,13 +165,13 @@ export async function partido(city, ctx) {
       if (k === 'goal') side === 'home' ? hs++ : as++;
       drawScore(min);
       const row = h('div', { class: 'ev ev-' + k + (side ? ' ' + side : '') }, h('span', { class: 'min' }, min + "'"),
-        h('div', { class: 'grow' }, h('b', null, E.es), team ? h('span', { class: 'ev-team' }, ' · ' + team) : null, h('small', null, E.nl)));
+        h('div', { class: 'grow' }, h('b', null, E.es), team ? h('span', { class: 'ev-team' }, ' · ' + team) : null, tr(E.nl)));
       feed.prepend(row); sfx(k === 'goal' ? 'done' : 'tap');
       await speak(E.es);
       const kind = k === 'goal' ? (side === 'home' ? 'goal' : 'against') : k === 'yellow' || k === 'offside' ? 'ref' : k === 'post' || k === 'save' ? 'near' : null;
       if (kind && (k === 'goal' || hash(min + k) % 2)) {
         const [es, nl] = F.crowd[kind][hash(wk + min) % F.crowd[kind].length];
-        feed.prepend(h('div', { class: 'ev crowd' }, h('span', { class: 'msg-av' }, friend[0]), h('div', { class: 'grow' }, h('b', null, '«' + es + '»'), h('small', null, friend + ': ' + nl))));
+        feed.prepend(h('div', { class: 'ev crowd' }, h('span', { class: 'msg-av' }, friend[0]), h('div', { class: 'grow' }, h('b', null, '«' + es + '»'), tr(friend + ': ' + nl))));
         await speak(es, { alt: true });
       }
       await sleep(700);
@@ -223,9 +201,9 @@ function receta(r) {
     dots.replaceChildren(...r.steps.map((_, k) => h('i', { class: k === i ? 'on' : k < i ? 'd' : '' })));
     if (i < 0) stage.replaceChildren(h('p', { class: 'cook-tip' }, '«' + r.tip + '» — ' + r.who),
       h('div', { class: 'section-t', style: { padding: '14px 0 8px' } }, h('h2', null, 'Ingredientes')),
-      h('div', { class: 'room-items' }, r.ing.map(([es, nl]) => speakBtn(h('button', { class: 'ritem' }, h('div', { class: 'ri-pic' }, ingPic(es) || h('div', { class: 'ri-none' }, es[0].toUpperCase())), h('div', { class: 'ri-es' }, es), h('div', { class: 'ri-nl' }, nl)), es))));
+      h('div', { class: 'room-items' }, r.ing.map(([es, nl]) => speakBtn(h('button', { class: 'ritem' }, h('div', { class: 'ri-pic' }, ingPic(es) || h('div', { class: 'ri-none' }, es[0].toUpperCase())), h('div', { class: 'ri-es' }, es), tr(nl, 'div', 'ri-nl')), es))));
     else if (i < r.steps.length) { const [es, nl] = r.steps[i]; stage.replaceChildren(h('div', { class: 'step-card' }, h('div', { class: 'eyebrow' }, `Paso ${i + 1} de ${r.steps.length}`),
-      speakBtn(h('button', { class: 'step-es' }, es, icon('speaker')), es), h('p', null, nl))); speak(es); }
+      speakBtn(h('button', { class: 'step-es' }, es, icon('speaker')), es), tr(nl, 'p'))); speak(es); }
     else { stage.replaceChildren(h('div', { class: 'step-card done' }, h('div', { class: 'eyebrow' }, '¡Listo!'), h('div', { class: 'step-es' }, '¡Que aproveche!'), h('p', null, 'Eet smakelijk! Zo maak je ' + r.nl.toLowerCase() + '.'))); speak('¡Que aproveche!'); sfx('done'); }
     nextB.replaceChildren(i < 0 ? 'Begin met koken' : i < r.steps.length - 1 ? 'Volgende stap' : i === r.steps.length - 1 ? 'Klaar!' : 'Terug naar het receptenboek');
   };
@@ -233,3 +211,5 @@ function receta(r) {
   const p = page('Receta de ' + r.who, r.es, r.nl, [h('div', { class: 'rc-hero' }, picOf(r.pic) || ''), dots, stage], (close) => { nextB.onclick = () => { sfx('tap'); if (i >= r.steps.length) close(); else { i++; draw(); } }; return nextB; }, 'recipe-page');
   draw();
 }
+
+export const STREETS_OF = (city) => STREETS[city] || STREETS.Madrid;

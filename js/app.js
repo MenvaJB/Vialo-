@@ -17,7 +17,7 @@ import { stopAmbient } from './ambient.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
-export const VERSION = '2.34';   // keep in step with V in sw.js
+export const VERSION = '2.35';   // keep in step with V in sw.js
 const bootAt = Date.now();
 
 export function applyTheme() {
@@ -29,14 +29,14 @@ export function applyTheme() {
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 
 const TABS = [
+  ['vida', 'Mi vida', 'home', lifeScreen],
   ['home', 'Leren', 'mosaic', homeScreen],
   ['coach', 'Coach', 'coach', coachScreen],
-  ['vida', 'Mi vida', 'home', lifeScreen],
   ['games', 'Spelen', 'games', gamesScreen],
   ['review', 'Herhalen', 'review', reviewScreen],
   ['me', 'Ik', 'me', meScreen],
 ];
-let currentTab = 'home';
+let currentTab = 'vida';
 
 // Render a tab screen with the floating tab bar.
 export function tab(name = currentTab) {
@@ -47,7 +47,7 @@ export function tab(name = currentTab) {
   scr.classList.add('with-tabs');
   const n = dueCount();
   const bar = h('nav', { class: 'tabbar' }, TABS.map(([id, label, ic]) =>
-    h('button', { class: 'tab' + (id === name ? ' on' : ''), 'aria-label': label, onclick: () => { if (id !== currentTab) { sfx('tap'); tab(id); } } },
+    h('button', { class: 'tab' + (id === name ? ' on' : '') + (id === 'vida' ? ' vida-tab' : ''), 'aria-label': label, onclick: () => { if (id !== currentTab) { sfx('tap'); tab(id); } } },
       icon(ic), label, id === 'review' && n ? h('span', { class: 'badge' }, n > 99 ? '99+' : n) : id === 'vida' && unread() ? h('span', { class: 'badge dot' }, unread()) : null)));
   root.replaceChildren(scr, bar);
 }
@@ -80,8 +80,8 @@ async function boot() {
   refreshStreak();
   markLegacy();
   document.addEventListener('pointerdown', unlock, { once: true, capture: true });
-  if (!get().profile) onboarding(() => tab('home'));
-  else tab('home');
+  if (!get().profile) onboarding(() => tab('vida'));
+  else tab('vida');
   setTimeout(() => document.getElementById('splash')?.classList.add('gone'), 60);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     // A new version that arrives right at startup is used at once: reload before the learner starts.

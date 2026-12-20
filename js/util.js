@@ -60,3 +60,14 @@ export function haptic(kind = 'light') {
     if (l) { l.click(); if (kind === 'heavy') setTimeout(() => l.click(), 90); }
   } catch {}
 }
+
+// A Dutch translation that stays hidden until you tap the Spanish it belongs to.
+export const tr = (text, tag = 'small', cls = '') => h(tag, { class: 'tr ' + cls }, text);
+document.addEventListener('click', (e) => {
+  let n = e.target;
+  for (let i = 0; i < 5 && n && n !== document.body; i++, n = n.parentElement) {
+    if (n.classList?.contains('tr')) { n.classList.add('on'); return; }
+    const t = n.querySelector?.(':scope > .tr, :scope > * > .tr');
+    if (t) { n.querySelectorAll('.tr').forEach(x => x.classList.add('on')); return; }
+  }
+}, true);

@@ -24,7 +24,7 @@
   },
   {
    "from": 10.5,
-   "to": 13.5,
+   "to": 13,
    "es": "La media mañana",
    "pic": "koffie",
    "say": {
@@ -34,7 +34,18 @@
    "note": "Rond elf uur nemen veel Spanjaarden een tweede ontbijtje of koffie: el almuerzo of el café de media mañana."
   },
   {
-   "from": 13.5,
+   "from": 13,
+   "to": 14,
+   "es": "El aperitivo",
+   "pic": "bier",
+   "say": {
+    "es": "¿Una caña y una tapa antes de comer?",
+    "nl": "Een biertje en een hapje voor het eten?"
+   },
+   "note": "Tussen één en twee uur nemen veel Spanjaarden een aperitief op een terras: een caña, een vermú en een kleine tapa."
+  },
+  {
+   "from": 14,
    "to": 16,
    "es": "La comida",
    "pic": "eten",
