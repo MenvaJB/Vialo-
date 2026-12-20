@@ -6,6 +6,7 @@ import { setProfile } from '../store.js';
 import { tileSVG, LEVELS } from '../tiles.js';
 import { speak, sfx, unlock } from '../audio.js';
 import { root } from '../app.js';
+import { CITY, skyline } from '../spain.js';
 
 export function onboarding(done) {
   const prof = { goal: 10, level: 'A1', startedAt: Date.now() };
@@ -17,7 +18,7 @@ export function onboarding(done) {
       const t = h('div', { class: 'tile' + (i % 5 === 0 ? '' : ' done'), style: { animationDelay: i * 0.06 + 's' } }, tileSVG(i, lv[i % 4], i % 5 === 0 ? 0.45 : 1));
       return t;
     }));
-    screen(h('div', { class: 'art' }, art),
+    screen(h('div', { class: 'art band onb-band' }, art, h('div', { class: 'onb-sky' }, skyline('Madrid'))),
       h('div', { class: 'stagger' },
         h('div', { class: 'eyebrow', style: { color: 'var(--terra)' } }, 'Vialo'),
         h('h1', null, 'Spaans, ', h('em', null, 'tegel'), ' voor tegel.'),
@@ -87,7 +88,7 @@ export function onboarding(done) {
     const L = LEVELS[prof.level];
     sfx('done');
     screen(h('div', { class: 'art' }, h('div', { class: 'tile done', style: { width: '150px', boxShadow: 'var(--shadow-2)', animation: 'tileDrop .8s var(--spring) both' } }, tileSVG(3, prof.level, 1))),
-      h('div', { class: 'stagger center' }, h('div', { class: 'eyebrow' }, 'Je start op'), h('h1', { style: { color: L.c } }, prof.level + ' · ' + L.name),
+      h('div', { class: 'stagger center' }, h('div', { class: 'eyebrow' }, 'Je start in ' + CITY[prof.level]), h('h1', { style: { color: L.c } }, prof.level + ' · ' + L.name),
         h('p', { class: 'lead' }, 'Te makkelijk of te moeilijk? Je kunt elke tegel openen.'),
         h('div', { class: 'actions' }, h('button', { class: 'btn block', onclick: goal }, 'Verder'))));
   }

@@ -6,6 +6,7 @@ import { buildLesson, buildDialog, buildSpeak, buildStory } from '../session.js'
 import { gateFor } from '../vocab.js';
 import { get, today, lessonsDone, markLesson, openUnit } from '../store.js';
 import { tileSVG, patternSVG, LEVELS } from '../tiles.js';
+import { CITY, CITY_LINE, skyline, pageHead } from '../spain.js';
 import { runSession } from './run.js';
 import { root, home } from '../app.js';
 import { sfx } from '../audio.js';
@@ -69,10 +70,14 @@ export function homeScreen() {
   // The next step inside the current unit.
   const nextIdx = (() => { for (let i = 0; i < cp.n; i++) if (!done.includes(i)) return i; return 0; })();
   const dots = h('div', { class: 'dots' }, Array.from({ length: cp.n }, (_, i) => h('i', { class: done.includes(i) ? 'd' : i === nextIdx ? 'n' : '' })));
-  const pat = patternSVG(cur); pat.classList.add('pattern');
-  const hero = h('div', { class: 'hero', style: { '--lvl': L.c, '--lvlInk': L.ink } },
-    pat,
-    h('div', { class: 'eyebrow' }, `${cp.lvl} · Unit ${cur - plan.findIndex(p => p.lvl === cp.lvl) + 1}`),
+
+  const city = CITY[cp.lvl];
+  const emblem = tileEl(cur, 1); emblem.style.setProperty('--c', L.c);
+  const band = h('div', { class: 'band band-home' }, top,
+    h('div', { class: 'band-city' }, skyline(city)));
+  const hero = h('div', { class: 'hero az', style: { '--lvl': L.c, '--lvlInk': L.ink } },
+    h('div', { class: 'emblem' }, emblem),
+    h('div', { class: 'eyebrow' }, `${cp.lvl} · ${city} · Unit ${cur - plan.findIndex(p => p.lvl === cp.lvl) + 1}`),
     h('h2', null, cp.title),
     h('p', null, cp.goal),
     dots,
@@ -90,7 +95,7 @@ export function homeScreen() {
     }));
     const units = plan.map((p, i) => [p, i]).filter(([p]) => p.lvl === viewLvl);
     const full = units.filter(([p]) => lessonsDone(p.id).length >= p.n).length;
-    head.replaceChildren(h('div', { class: 'display' }, LEVELS[viewLvl].name), h('div', { class: 'eyebrow' }, `${full}/${units.length}`));
+    head.replaceChildren(h('div', null, h('div', { class: 'display' }, CITY[viewLvl]), h('div', { class: 'sub' }, `${viewLvl} · ${LEVELS[viewLvl].name} · ${CITY_LINE[CITY[viewLvl]]}`)), h('div', { class: 'eyebrow' }, `${full}/${units.length}`));
     grid.replaceChildren(...units.map(([p, i]) => {
       const s = unitState(i, cur);
       const t = tileEl(i, null, s.current ? 'current' : '');
@@ -102,7 +107,7 @@ export function homeScreen() {
   };
   drawLevel();
 
-  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, top, hero, lvlBar, head, grid,
+  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, band, hero, lvlBar, head, grid,
     h('div', { class: 'mosaic-foot' },
       h('span', null, h('i', { style: { background: LEVELS[viewLvl]?.c || L.c } }), 'Klaar'),
       h('span', null, h('i', { style: { boxShadow: 'inset 0 0 0 2px var(--line2)' } }), 'Nog te doen'))));

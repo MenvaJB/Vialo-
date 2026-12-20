@@ -725,3 +725,64 @@ svg { display: block; }
 .li > .seg { flex: 1 0 100%; display: flex; margin-left: 50px; max-width: calc(100% - 50px); }
 .li > .seg button { flex: 1; padding: 8px 6px; }
 .skills.mes { margin: 0 20px; padding: 18px 16px; border-radius: 22px; }
+
+
+/* ═════ La España de Vialo: azulejo theme ═════ */
+:root {
+  --bg: #F7F3EA; --bg2: #EEE7D8; --card: #FFFDF8; --card2: #FAF5EA;
+  --ink: #14213D; --ink2: #4E5872; --ink3: #8A8F9E; --line: #E7DFCF; --line2: #D9CDB6;
+  --cobalt: #1F3C88; --cobalt-d: #142A63; --cobalt-l: #E2E8F6; --cobalt-ink: #1A3170;
+  --terra: #C8553D; --terra-d: #9C3B27; --terra-l: #F8E1D9;
+  --band: #1F3C88; --band-d: #17306E; --sky: #5677CF;
+  --azulejo: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-opacity%3D%22.13%22%20stroke-width%3D%222%22%3E%3Cpath%20d%3D%22M32%206l9%2017%2017%209-17%209-9%2017-9-17-17-9%2017-9z%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%227%22%2F%3E%3Cpath%20d%3D%22M0%2014a14%2014%200%200%200%2014-14M50%200a14%2014%200%200%200%2014%2014M64%2050a14%2014%200%200%200-14%2014M14%2064A14%2014%200%200%200%200%2050%22%2F%3E%3Cpath%20d%3D%22M32%200v6M32%2058v6M0%2032h6M58%2032h6%22%20stroke-opacity%3D%22.12%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E");
+  --shadow-1: 0 1px 2px rgba(20,33,61,.06), 0 4px 14px -6px rgba(20,33,61,.14);
+  --shadow-2: 0 2px 4px rgba(20,33,61,.06), 0 16px 36px -14px rgba(20,33,61,.32);
+}
+:root[data-theme="dark"] {
+  --bg: #0D1326; --bg2: #161E38; --card: #19223F; --card2: #1E2849;
+  --ink: #F3EFE6; --ink2: #B9BFD1; --ink3: #7B84A0; --line: #263154; --line2: #33406A;
+  --cobalt: #7E9BFF; --cobalt-d: #5A79E8; --cobalt-l: #23305C; --cobalt-ink: #B3C3FF;
+  --terra: #EE7458; --terra-d: #C24F35; --terra-l: #3B2430;
+  --band: #14275E; --band-d: #0F1E4A; --sky: #34509F;
+  --on: #0D1326;
+}
+.band { position: relative; background: var(--band) var(--azulejo); background-size: 64px 64px; color: #FFFDF8; }
+.band::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: repeating-linear-gradient(90deg, var(--saffron) 0 16px, var(--terra) 16px 32px); opacity: .9; }
+.band-s { padding: calc(var(--safe-t) + 22px) 20px 26px; margin-bottom: 6px; }
+.band-row { display: flex; align-items: flex-end; gap: 12px; }
+.band-t { font-family: var(--f-display); font-size: 34px; font-weight: 600; letter-spacing: -.02em; line-height: 1.02; }
+.band-es { font-family: var(--f-display); font-style: italic; font-size: 17px; opacity: .78; margin-top: 2px; }
+.band .eyebrow { color: rgba(255,253,248,.72); }
+/* home */
+.band-home { padding-bottom: 70px; }
+.band-home::after { display: none; }
+.band-home .topbar { color: #FFFDF8; }
+.band-home .greet small { color: rgba(255,253,248,.72); }
+.band-home .avatar { background: #FFFDF8; color: var(--band); box-shadow: none; }
+.band-home .chip { background: rgba(255,255,255,.14); color: #FFFDF8; box-shadow: none; }
+.band-home .chip.cold { color: rgba(255,253,248,.7); }
+.band-city { position: relative; height: 84px; margin-top: 6px; color: var(--sky); }
+.band-city::before { content: ''; position: absolute; left: 0; right: 0; bottom: -70px; height: 120px; background: linear-gradient(180deg, transparent, var(--band) 45%); }
+.skyline { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 100%; }
+.skyline .sk-b { fill: currentColor; opacity: .55; } .skyline .sk-f { fill: currentColor; }
+.band-city .cityname { position: absolute; left: 20px; top: 4px; font-family: var(--f-display); font-style: italic; font-size: 15px; color: rgba(255,253,248,.8); }
+.hero.az { margin: -62px 20px 0; padding: 20px 20px 20px; background: var(--card); color: var(--ink); border-radius: 8px 30px 8px 30px; box-shadow: var(--shadow-2); border: 1px solid var(--line); isolation: auto; }
+.hero.az::before { display: none; }
+.hero.az .eyebrow { color: var(--terra); }
+.hero.az h2 { color: var(--ink); max-width: 72%; }
+.hero.az p { color: var(--ink2); opacity: 1; max-width: 72%; }
+.hero.az .emblem { position: absolute; right: 18px; top: 18px; width: 58px; transform: rotate(4deg); }
+.hero.az .emblem .tile { width: 58px; }
+.hero.az .dots i { background: var(--bg2); } .hero.az .dots i.d { background: var(--lvl); } .hero.az .dots i.n { box-shadow: inset 0 0 0 2px var(--lvl); }
+.hero.az .go .btn { --c: var(--terra); --cd: var(--terra-d); --t: #FFFDF8; color: #FFFDF8; box-shadow: none; }
+.lvl-head .sub { font-size: 13px; font-weight: 700; color: var(--ink3); letter-spacing: .04em; margin-top: 2px; }
+.band-home .ring .lbl { color: #FFFDF8; }
+.band-home .ring circle:first-child { stroke: rgba(255,255,255,.18); }
+.band-home .ring circle:last-child { stroke: var(--saffron); }
+.me-band .avatar { width: 60px; height: 60px; border-radius: 8px 20px 8px 20px; font-size: 28px; background: #FFFDF8; color: var(--band); box-shadow: none; }
+.band .eyebrow { white-space: nowrap; }
+.hero.az .dots i { background: var(--line2); }
+.onb-band { margin: calc(-1 * (var(--safe-t) + 20px)) -24px 26px; padding-top: calc(var(--safe-t) + 20px); border-radius: 0 0 36px 36px; overflow: hidden; }
+.onb-band::after { display: none; }
+.onb-band .mini-mosaic { position: relative; z-index: 1; margin-bottom: 70px; }
+.onb-sky { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; color: var(--sky); }

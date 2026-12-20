@@ -12,6 +12,7 @@ import { root, tab } from '../app.js';
 import { currentUnit } from './home.js';
 import { startPron } from './pron.js';
 import { confetti } from '../fx.js';
+import { pageHead } from '../spain.js';
 
 // Spanish ↔ Dutch false friends: [es, real meaning, the trap].
 const TRAPS = [
@@ -46,7 +47,7 @@ export function gamesScreen() {
       h('b', null, g.name), h('small', null, g.sub));
   }));
   return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' },
-    h('div', { class: 'section-t', style: { paddingTop: 'calc(var(--safe-t) + 22px)' } }, h('h2', { class: 'display h1' }, 'Spelen')),
+    pageHead('Spelen', 'Juegos'), h('div', { style: { height: '14px' } }),
     grid));
 }
 const back = () => tab('games');

@@ -7,6 +7,7 @@ import { runSession } from './run.js';
 import { root, tab } from '../app.js';
 import { speakBtn, sfx } from '../audio.js';
 import { esWord } from '../pics.js';
+import { pageHead } from '../spain.js';
 
 export function reviewScreen() {
   const n = dueCount(), all = total(), b = buckets();
@@ -20,7 +21,7 @@ export function reviewScreen() {
   const start = (items) => runSession(root, { kind: 'review', queue: buildReview(items), onExit: () => tab('review') });
   const hard = hardest(12);
   const body = h('div', { class: 'stagger' },
-    h('div', { class: 'section-t', style: { paddingTop: 'calc(var(--safe-t) + 22px)' } }, h('h2', { class: 'display h1' }, 'Herhalen')),
+    pageHead('Herhalen', 'Repasar'),
     ringEl,
     h('div', { class: 'pad' }, n
       ? h('button', { class: 'btn block terra', onclick: () => { sfx('tap'); start(due(15)); } }, icon('play2'), `Herhaal ${Math.min(15, n)}`)

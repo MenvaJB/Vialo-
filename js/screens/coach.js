@@ -13,6 +13,7 @@ import { currentUnit } from './home.js';
 import { root, tab } from '../app.js';
 import { sfx } from '../audio.js';
 import { LEVELS } from '../tiles.js';
+import { pageHead } from '../spain.js';
 
 const back = () => tab('coach');
 const pct = (x) => x == null ? '–' : Math.round(x * 100) + '%';
@@ -76,9 +77,9 @@ export function coachScreen() {
     h('b', { class: 'es' }, p.t), h('small', null, p.title))));
 
   const body = h('div', { class: 'stagger' },
-    h('div', { class: 'section-t', style: { paddingTop: 'calc(var(--safe-t) + 22px)' } }, h('h2', { class: 'display h1' }, 'Coach'),
-      h('span', { class: 'eyebrow' }, `${Object.values(S.cards).filter(c => c.t === 'w').length} woorden · ${S.streak.count} ${S.streak.count === 1 ? 'dag' : 'dagen'} op rij`)),
-    h('div', { class: 'pad' }, h('div', { class: 'eyebrow', style: { margin: '4px 0 10px' } }, 'Vandaag'), plan),
+    pageHead('Coach', 'Tu entrenador'),
+    h('div', { class: 'section-t' }, h('h2', null, 'Vandaag')),
+    h('div', { class: 'pad' }, plan),
     h('div', { class: 'section-t' }, h('h2', null, 'Advies')),
     h('div', { class: 'pad' }, h('div', { class: 'advice' }, advice().map(a => h('div', { class: 'adv' }, h('span', { class: 'ai' }, icon(a.ic)), h('p', null, a.t))))),
     h('div', { class: 'section-t' }, h('h2', null, 'Je vaardigheden'), h('span', { class: 'eyebrow' }, 'laatste 30')),

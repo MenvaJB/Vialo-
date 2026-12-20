@@ -15,14 +15,14 @@ import { coachScreen } from './screens/coach.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
-export const VERSION = '2.25';   // keep in step with V in sw.js
+export const VERSION = '2.26';   // keep in step with V in sw.js
 const bootAt = Date.now();
 
 export function applyTheme() {
   const t = get().settings.theme;
   const dark = t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', dark ? '#121019' : '#F6F0E4'));
+  document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', dark ? '#0D1326' : '#F7F3EA'));
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', applyTheme);
 

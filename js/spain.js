@@ -1,0 +1,71 @@
+// La España de Vialo: every level is a Spanish city with its own skyline, and every screen opens with tiles (azulejos).
+import { h, svg } from './util.js';
+
+// Skylines on a 400×90 strip, drawn as one colour (currentColor). Back layer (b) is drawn fainter.
+const S = {
+  // Madrid: Puerta de Alcalá, the Metrópolis dome, the four towers.
+  Madrid: {
+    b: `<path d="M0 90V74h18v-6h16v6h20V64h14v26zM232 90V70h22v-8h18v28zM270 90V76h24v14z"/>`,
+    f: `<path fill-rule="evenodd" d="M48 90V56h4v-6h86v6h4v34zM60 90V74a8 8 0 0 1 16 0v16zM86 90V70a9 9 0 0 1 18 0v20zM114 90V74a8 8 0 0 1 16 0v16z"/>
+        <path d="M84 50l11-10 11 10z"/>
+        <path d="M168 90V46h40v44zM170 46a18 14 0 0 1 36 0zM186 32h4v-8h-4zM183 24h10l-5-6z"/>
+        <path d="M296 90V8h14v82zM318 90V16h13v74zM338 90V2h16v6h-3v4h3v78zM342 8h8v-6h-8zM360 90V22h12v68z"/>
+        <path d="M212 90V66h20v24zM378 90V72h22v18zM0 90v-6h48v6z"/>`
+  },
+  // Sevilla: the Giralda, the cathedral, Torre del Oro, palm trees.
+  Sevilla: {
+    b: `<path d="M0 90V72h30v-6h20v24zM300 90V68h26v-6h18v28zM350 90V74h50v16z"/>`,
+    f: `<path d="M72 90V24h26v66zM75 24V12h20v12zM79 12V5h12v7zM83 5l2-5 2 5z"/>
+        <path d="M98 90V52h92v38zM104 52l4-10 4 10zM124 52l4-12 4 12zM144 52l4-10 4 10zM164 52l4-12 4 12zM180 52l4-9 4 9zM128 52a14 10 0 0 1 28 0z"/>
+        <path d="M244 90V44h34v46zM250 44V30h22v14zM254 30l7-12 7 12zM244 44l-3-4h40l-3 4z"/>
+        <path d="M212 90h4V58h-4zM214 58c-9-3-16 1-20 6 7-3 13-3 20-6zM214 58c9-3 16 1 20 6-7-3-13-3-20-6zM214 58c-5-7-12-8-18-6 7 1 12 3 18 6zM214 58c5-7 12-8 18-6-7 1-12 3-18 6z"/>
+        <path d="M330 90h4V60h-4zM332 60c-9-3-16 1-20 6 7-3 13-3 20-6zM332 60c9-3 16 1 20 6-7-3-13-3-20-6zM332 60c-5-7-12-8-18-6 7 1 12 3 18 6zM332 60c5-7 12-8 18-6-7 1-12 3-18 6z"/>
+        <path d="M0 90v-8h72v8zM190 90v-6h54v6zM278 90v-10h40v10z"/>`
+  },
+  // Barcelona: Sagrada Família, Torre Glòries, the sea.
+  Barcelona: {
+    b: `<path d="M0 90V70h24v-8h22v28zM196 90V66h30v24zM230 90V74h20v16z"/>`,
+    f: `<path d="M56 90V48h120v42z"/>
+        <path d="M66 48V20c0-6 4-12 5-16 1 4 5 10 5 16v28zM84 48V10c0-6 4-12 5-16 1 4 5 10 5 16v38zM102 48V2c0-5 3-10 4-14 1 4 4 9 4 14v46zM118 48V6c0-6 4-12 5-16 1 4 5 10 5 16v42zM136 48V14c0-6 4-12 5-16 1 4 5 10 5 16v34zM154 48V26c0-5 3-10 4-13 1 3 4 8 4 13v22z"/>
+        <path d="M270 90V34c0-14 8-24 16-24s16 10 16 24v56z"/>
+        <path d="M0 90v-6h56v6zM176 90v-8h20v8z"/>
+        <path d="M312 86c10-6 18-6 28 0s18 6 28 0 18-6 32 0v4h-88z" opacity=".7"/>`
+  },
+  // Valencia: L'Hemisfèric, the Palau de les Arts, an orange tree.
+  Valencia: {
+    b: `<path d="M0 90V72h26v-6h18v24zM362 90V70h38v20z"/>`,
+    f: `<path fill-rule="evenodd" d="M40 90c18-26 46-32 74-32s56 6 74 32zM88 82c8-10 18-14 26-14s18 4 26 14z"/>
+        <path d="M200 90c4-30 26-62 76-74-30 20-42 46-40 74zM236 90c10-24 34-40 70-42-22 12-34 26-36 42z"/>
+        <path d="M322 90h5V66h-5z"/><circle cx="324.5" cy="56" r="17"/>
+        <path d="M0 90v-6h40v6zM306 90v-6h56v6z"/>`
+  },
+  // Granada: the Alhambra on its hill, Sierra Nevada behind.
+  Granada: {
+    b: `<path d="M0 90V58l40-30 30 18 40-34 46 32 34-22 50 36 36-20 44 28 40-26 40 32v28z"/>`,
+    f: `<path d="M20 90c40-26 120-34 200-30s130 14 160 30z"/>
+        <path d="M70 66V44h26v22zM70 44v-5h4v3h4v-3h4v3h4v-3h4v3h2v-3h4v5zM96 64V54h70v10zM166 62V36h20v26zM166 36v-4h4v2h4v-2h4v2h4v-2h4v4zM186 62V50h60v12zM246 62V40h18v22zM246 40v-4h4v2h4v-2h4v2h2v-2h4v4z"/>
+        <path d="M110 54l4-6 4 6zM130 54l4-6 4 6zM202 50l4-6 4 6zM222 50l4-6 4 6z"/>
+        <path d="M300 90h3V70h-3zM301.5 70c-6-14-2-26 0-34 2 8 6 20 0 34zM320 90h3V74h-3zM321.5 74c-5-11-2-21 0-28 2 7 5 17 0 28z"/>`
+  },
+};
+
+// City per level. The Dutch level name stays the main label; the city is the world you are in.
+export const CITY = { A1: 'Madrid', A2: 'Sevilla', B1: 'Barcelona', B2: 'Valencia', C1: 'Granada' };
+export const CITY_LINE = {
+  Madrid: 'Waar het allemaal begint', Sevilla: 'Zon, tapas en flamenco', Barcelona: 'Aan zee, tussen Gaudí',
+  Valencia: 'Sinaasappels en paella', Granada: 'Onder het Alhambra',
+};
+
+export function skyline(city, cls = '') {
+  const s = S[city] || S.Madrid;
+  return svg(`<svg class="skyline ${cls}" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+    <g class="sk-b">${s.b}</g><g class="sk-f">${s.f}</g></svg>`);
+}
+
+// Blue tiled header for the tab screens: Dutch title, Spanish subtitle, optional extra on the right.
+export function pageHead(title, es, right) {
+  return h('header', { class: 'band band-s' },
+    h('div', { class: 'band-row' },
+      h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, title), h('div', { class: 'band-es' }, es)),
+      right || null));
+}

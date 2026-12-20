@@ -10,6 +10,7 @@ import { root, tab, applyTheme, VERSION } from '../app.js';
 import { runSession } from './run.js';
 import { currentUnit } from './home.js';
 import { LEVELS } from '../tiles.js';
+import { CITY } from '../spain.js';
 
 const seg = (opts, val, on) => {
   const el = h('div', { class: 'seg' });
@@ -45,8 +46,8 @@ export function meScreen() {
     h('option', { value: '' }, 'Lucía (Vialo)'), voices.map(v => h('option', { value: v.name, selected: v.name === set.stem }, v.name.replace(/\s*\(.*\)/, ''))));
 
   const body = h('div', { class: 'stagger' },
-    h('div', { class: 'me-head' }, h('div', { class: 'avatar' }, name[0].toUpperCase()),
-      h('div', null, h('h1', null, name), h('div', { class: 'eyebrow', style: { color: LEVELS[cp.lvl].c } }, `${cp.lvl} · ${LEVELS[cp.lvl].name}`))),
+    h('header', { class: 'band band-s me-band' }, h('div', { class: 'band-row', style: { alignItems: 'center' } }, h('div', { class: 'avatar' }, name[0].toUpperCase()),
+      h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, name), h('div', { class: 'band-es' }, `${cp.lvl} · ${LEVELS[cp.lvl].name} · en ${CITY[cp.lvl]}`)))),
     h('div', { class: 'kpis' },
       kpi('flame', 'var(--terra)', 'var(--terra-l)', st.count, 'dagen op rij'),
       kpi('book', 'var(--cobalt)', 'var(--cobalt-l)', total(), 'in je geheugen'),
