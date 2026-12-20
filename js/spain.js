@@ -90,6 +90,7 @@ export function pageHead(title, es, right) {
 // City guides: a short postcard and local phrases you would actually hear there.
 export const GUIDE = {
   Madrid: {
+    slang: [['¡Mola mazo!', 'Het is supertof!', 'Jongerentaal uit Madrid.'], ['ir de cañas', 'biertjes gaan drinken', 'Na het werk ga je ‘de cañas’.'], ['el foro', 'Madrid zelf', 'Zo noemen Spanjaarden de hoofdstad soms.'], ['¡Qué chulo!', 'Wat gaaf!', 'Chulo is ook een stoere Madrileen.'], ['un chulapo', 'een traditionele Madrileen', 'Met pet en vest op het feest van San Isidro.']],
     hi: '¡Bienvenido a Madrid!',
     text: 'De hoofdstad van Spanje. Madrileños eten laat, wandelen door het Retiro-park en drinken overal een caña.',
     say: [['una caña, por favor', 'een klein biertje, alstublieft'], ['un bocadillo de calamares', 'een broodje met gefrituurde inktvis'],
@@ -97,6 +98,7 @@ export const GUIDE = {
       ['¿Dónde está la Puerta del Sol?', 'Waar is de Puerta del Sol?'], ['¡Mola mucho!', 'Het is supertof!']],
   },
   Sevilla: {
+    slang: [['¡Qué arte!', 'Wat een klasse!', 'Een groot compliment in Andalusië.'], ['¡Illo!', 'Hé, jij!', 'Van ‘chiquillo’; je hoort het overal in Sevilla.'], ['¡Miarma!', 'Lieverd!', 'Van ‘mi alma’ (mijn ziel).'], ['estar canino', 'uitgehongerd zijn', 'Na een lange dag ben je ‘canino’.'], ['una bulla', 'een grote drukte', 'Vooral tijdens de Semana Santa.']],
     hi: '¡Bienvenido a Sevilla!',
     text: 'Hét zuiden: zon, flamenco en sinaasappelbomen in de straten. In de lente is de hele stad één groot feest.',
     say: [['vamos a tapear', 'we gaan tapas eten'], ['unas tapas, por favor', 'een paar tapas, alstublieft'],
@@ -104,6 +106,7 @@ export const GUIDE = {
       ['la Feria de Abril', 'het aprilfeest'], ['¡Olé!', 'Olé! (bravo!)']],
   },
   Barcelona: {
+    slang: [['Bon dia', 'Goedemorgen', 'Catalaans: dat hoor je hier overal.'], ['Si us plau', 'Alsjeblieft', 'Catalaans voor por favor.'], ['Moltes gràcies', 'Hartelijk bedankt', 'Catalaans voor muchas gracias.'], ['¡Ostras!', 'Jeetje!', 'Een nette manier om je te verbazen.'], ['hacer un vermut', 'een aperitief nemen', 'Op zondag rond het middaguur.']],
     hi: '¡Bienvenido a Barcelona!',
     text: 'Een stad aan zee, vol gebouwen van Gaudí. Naast Spaans spreken veel mensen er ook Catalaans.',
     say: [['vamos a la playa', 'we gaan naar het strand'], ['un paseo por las Ramblas', 'een wandeling over de Ramblas'],
@@ -111,6 +114,7 @@ export const GUIDE = {
       ['¿Hablas catalán?', 'Spreek je Catalaans?'], ['el mar Mediterráneo', 'de Middellandse Zee']],
   },
   Valencia: {
+    slang: [['¡Che!', 'Hé!', 'Het bekendste woordje van Valencia.'], ['el esmorzaret', 'het tweede ontbijt', 'Een broodje rond elf uur, heilig in Valencia.'], ['Bon profit', 'Eet smakelijk', 'Valenciaans voor buen provecho.'], ['la mascletà', 'het knalvuurwerk', 'Elke middag om twee uur tijdens de Fallas.'], ['¡Che, qué bueno!', 'Hé, wat lekker!', 'In het Valenciaans schrijf je: ¡Xe, que bo!']],
     hi: '¡Bienvenido a Valencia!',
     text: 'De stad van de paella en de sinaasappels. In maart draait alles om Las Fallas, met vuurwerk en enorme beelden.',
     say: [['una paella valenciana', 'een Valenciaanse paella'], ['un zumo de naranja', 'een glas sinaasappelsap'],
@@ -118,6 +122,7 @@ export const GUIDE = {
       ['los fuegos artificiales', 'het vuurwerk'], ['en bici por el Turia', 'met de fiets door het Turia-park']],
   },
   Granada: {
+    slang: [['la malafollá', 'het nurkse humeur van Granada', 'Granadinos zijn er stiekem trots op.'], ['¿Me pones una tapita?', 'Mag ik een tapaatje?', 'Bij elk drankje gratis.'], ['estar a gusto', 'het naar je zin hebben', 'Op een terras met uitzicht op het Alhambra.'], ['ir de tapeo', 'tapas gaan eten', 'Van bar naar bar, met bij elk drankje een tapa.'], ['¡Hasta luego, Lucas!', 'Tot later!', 'Een grappige, rijmende manier van gedag zeggen.']],
     hi: '¡Bienvenido a Granada!',
     text: 'Onder de besneeuwde Sierra Nevada ligt het Alhambra, een Moors paleis. Bij een drankje krijg je hier vaak gratis tapas.',
     say: [['la tapa es gratis', 'de tapa is gratis'], ['la Alhambra', 'het Alhambra'],
@@ -138,16 +143,20 @@ export function cityGuide(city, arrival = false) {
     h('div', { class: 'scroll' },
       h('header', { class: 'band guide-band ' + skyClass(city) }, skyFx(city),
         h('button', { class: 'guide-x', 'aria-label': 'Sluiten', onclick: close }, icon('close')),
-        h('div', { class: 'guide-kicker' }, arrival ? 'Nieuwe stad' : 'Stadsgids'),
+        h('div', { class: 'guide-kicker' }, arrival ? 'Verhuisd · nieuwe stad' : 'Stadsgids'),
         h('h1', { class: 'band-t' }, arrival ? hi(g) : city),
         h('div', { class: 'band-es' }, CITY_LINE[city]),
         h('div', { class: 'guide-sky' }, skyline(city))),
       h('div', { class: 'pad guide-body stagger' },
+        arrival ? movedCard(city) : null,
         h('p', { class: 'guide-text' }, g.text),
         tripCard(city),
         h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Wat je hier hoort')),
         h('div', { class: 'ex-list' }, g.say.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
-          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es))))),
+          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es))),
+        g.slang ? h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Así se habla aquí')) : null,
+        g.slang ? h('div', { class: 'ex-list' }, g.slang.map(([es, nl, note]) => speakBtn(h('button', { class: 'ex slang' }, icon('speaker'),
+          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl), h('small', null, note))), es))) : null)),
     h('div', { class: 'dock' }, h('button', { class: 'btn block terra', onclick: close }, arrival ? '¡Vamos!' : 'Terug')));
   root.append(el);
   if (arrival) { sfx('done'); setTimeout(() => speak(hi(g)), 500); }
@@ -220,4 +229,16 @@ export async function startTrip(city) {
     onDone: () => { const S = get(); S.trips ||= []; if (!S.trips.includes(city)) S.trips.push(city); save(); },
     onExit: () => tab('home'),
   });
+}
+
+// When you move: the boxes arrive at your new address.
+function movedCard(city) {
+  const el = h('div', { class: 'moved', hidden: true });
+  import('./screens/life.js').then(m => m.loadLife()).then(L => {
+    const a = L.home?.[city]; if (!a) return;
+    el.replaceChildren(h('div', { class: 'boxes' }, h('i'), h('i'), h('i')),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Je nieuwe adres'), h('b', null, a.addr), h('small', null, a.barrio + ' · de verhuisdozen staan al binnen')));
+    el.hidden = false;
+  }).catch(() => {});
+  return el;
 }

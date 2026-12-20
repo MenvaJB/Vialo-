@@ -381,6 +381,18 @@ export const RENDER = {
       await sleep(650);
       typing.remove();
       const nl = h('small', { class: showNl ? '' : 'reveal-blur', onclick: (e) => e.currentTarget.classList.add('shown') }, L.nl);
+      if (d.voice) {
+        // a voice message: you hear it first; the words show only when you ask for them
+        const secs = Math.max(2, Math.round(L.npc.split(' ').length / 2.3));
+        const txt = h('div', { class: 'vn-text', hidden: true }, tappable(L.npc), nl);
+        const bars = h('div', { class: 'vn-bars' }, Array.from({ length: 22 }, (_, k) => h('i', { style: { height: 25 + ((k * 37 + L.npc.length * 7) % 70) + '%' } })));
+        const play = h('button', { class: 'vn-play', 'aria-label': 'Afspelen', onclick: async () => { play.classList.add('on'); bars.classList.add('on'); await speak(L.npc, { alt: true }); play.classList.remove('on'); bars.classList.remove('on'); } }, icon('play2'));
+        chat.append(h('div', { class: 'bub npc voice' }, h('div', { class: 'vn' }, play, bars, h('span', { class: 'vn-d' }, '0:' + String(secs).padStart(2, '0'))),
+          h('button', { class: 'vn-show', onclick: (e) => { txt.hidden = false; e.currentTarget.remove(); scroll(); } }, 'Toon tekst'), txt));
+        scroll(); play.click();
+        replies.replaceChildren(...shuffle(L.opts).map(o => h('button', { class: 'opt', onclick: (e) => reply(e.currentTarget, o) }, o[0])));
+        return;
+      }
       chat.append(h('div', { class: 'bub npc' }, spk(L.npc), h('div', null, tappable(L.npc), nl)));
       chat.lastChild.querySelector('button').className = '';
       scroll();

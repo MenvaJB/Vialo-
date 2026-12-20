@@ -10,7 +10,7 @@ import { CITY } from '../spain.js';
 import { currentUnit } from './home.js';
 import { skyClass, skyFx, weather, WX, wxNow } from '../world.js';
 import { startAmbient, stopAmbient, ambientOn } from '../ambient.js';
-import { barrioMap, loadBarrio } from './barrio.js';
+import { barrioMap, loadBarrio, radio, partido } from './barrio.js';
 import { cityGuide, startTrip } from '../spain.js';
 
 let L = null;
@@ -59,9 +59,14 @@ export function threads() {
   const S = get(), { city } = cityNow();
   S.life ||= {}; S.life.since ||= {};
   if (!S.life.since[city]) { S.life.since[city] = dayKey(); save(); }
-  const open = 2 + Math.max(0, daysBetween(S.life.since[city], dayKey()));
-  const read = S.life.read || [];
-  return (L.msgs[city] || []).slice(0, open).map(m => ({ ...m, read: read.includes(m.id) }));
+  const read = S.life.read || [], at = S.life.readAt || {}, today = dayKey();
+  // one new conversation a day; follow-ups come the day after the conversation they refer to
+  const base = (L.msgs[city] || []).filter(m => !m.after);
+  const open = 2 + Math.max(0, daysBetween(S.life.since[city], today));
+  const list = base.slice(0, open);
+  for (const m of L.msgs[city] || []) if (m.after && at[m.after] && daysBetween(at[m.after], today) >= 1) list.push(m);
+  if (L.farewell?.[city]) list.unshift(L.farewell[city]);
+  return list.map(m => ({ ...m, read: read.includes(m.id) }));
 }
 export const unread = () => threads().filter(t => !t.read).length;
 
@@ -81,8 +86,17 @@ const FRIEND = { Madrid: 'Pablo', Sevilla: 'Manolo', Barcelona: 'Marc', Valencia
 function openThread(t, lvl) {
   sfx('tap'); stopAmbient();
   import('./run.js').then(({ runSession }) => import('../app.js').then(({ tab }) => runSession(document.getElementById('app'), {
-    kind: 'game', queue: [{ type: 'chat', d: { who: t.who, scene: t.scene, lines: t.lines }, lvl }],
-    onDone: () => { const S = get(); S.life ||= {}; if (t.recado) S.life.recado = dayKey(); else { S.life.read ||= []; if (!S.life.read.includes(t.id)) S.life.read.push(t.id); } save(); },
+    kind: 'game', queue: [{ type: 'chat', d: { who: t.who, scene: t.scene, lines: t.lines, voice: t.voice }, lvl }],
+    onDone: () => {
+      const S = get(); S.life ||= {};
+      if (t.recado) S.life.recado = dayKey();
+      else if (t.job) S.life.job = dayKey();
+      else if (t.id) {
+        S.life.read ||= []; S.life.readAt ||= {};
+        if (!S.life.read.includes(t.id)) { S.life.read.push(t.id); S.life.readAt[t.id] = dayKey(); if (t.cita) addCita(t); }
+      }
+      save();
+    },
     onExit: () => tab('vida'),
   })));
 }
@@ -152,7 +166,7 @@ export function lifeScreen() {
     scr.replaceChildren(h('div', { class: 'scroll' },
       h('header', { class: 'band band-s band-life ' + skyClass(city) }, skyFx(city), h('div', { class: 'band-row' },
         h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, 'Mi vida'), h('div', { class: 'band-es' }, 'en ' + city + ' · ' + home.barrio), snd), clock)),
-      h('div', { class: 'pad' }, nowCard, wxCard, recadoCard(lvl)),
+      h('div', { class: 'pad' }, nowCard, wxCard, agendaCard(lvl, city), jobCard(lvl, city), recadoCard(lvl)),
       h('div', { class: 'section-t' }, h('h2', null, 'Mensajes'), h('span', { class: 'eyebrow' }, T.filter(t => !t.read).length ? T.filter(t => !t.read).length + ' nieuw' : 'alles gelezen')),
       msgs,
       h('div', { class: 'section-t' }, h('h2', null, 'Mi barrio'), h('span', { class: 'eyebrow' }, 'tik op een plek')),
@@ -182,10 +196,67 @@ export function lifeStrip() {
     const r = recado(), rd = recadoDone();
     el.replaceChildren(h('div', { class: 'ls-pic' }, picOf(phase.pic) || ''),
       h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Ahora · ' + now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' · ' + weather(cityNow().city, now).now + '°'), h('b', null, phase.es),
-        h('small', null, un.length ? `${un[0].who} te ha escrito${un.length > 1 ? ` (+${un.length - 1})` : ''}` : r && !rd ? 'Recado de hoy: ' + r.es.toLowerCase() : 'Mi vida en ' + cityNow().city)),
+        h('small', null, un.length ? `${un[0].who} te ha escrito${un.length > 1 ? ` (+${un.length - 1})` : ''}` : nextCita() ? 'Hoy a las ' + nextCita().t + ': ' + nextCita().es : r && !rd ? 'Recado de hoy: ' + r.es.toLowerCase() : 'Mi vida en ' + cityNow().city)),
       un.length ? h('span', { class: 'ls-badge' }, un.length) : icon('next'));
     el.hidden = false;
   };
   Promise.all([loadLife(), loadPics()]).then(fill).catch(() => {});
   return el;
+}
+
+/* ───── Mi agenda: appointments from your chats, the weekly match, the radio, your errand and your shift ───── */
+const DOW = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+function addCita(t) {
+  const S = get(), d = new Date();
+  let add = typeof t.cita.dd === 'number' ? t.cita.dd : ((DOW[t.cita.dd] - d.getDay() + 7) % 7 || 7);
+  const when = new Date(d.getFullYear(), d.getMonth(), d.getDate() + add);
+  S.life.citas ||= []; S.life.citas.push({ day: dayKey(when), t: t.cita.t, es: t.cita.es, nl: t.cita.nl, who: t.who });
+  S.life.citas = S.life.citas.filter(c => c.day >= dayKey()).slice(-20);
+}
+const hm = (t) => { const [a, b] = t.split(':').map(Number); return a + b / 60; };
+export function agenda(lvl, city, d = new Date()) {
+  const S = get(), today = dayKey(d), items = [];
+  for (const c of S.life?.citas || []) if (c.day === today) items.push({ t: c.t, es: c.es, nl: c.nl, kind: 'cita' });
+  items.push({ t: '09:00', es: 'Las noticias en Radio Vialo', nl: 'Het nieuws op de radio', kind: 'radio' });
+  const r = recado(); if (r) items.push({ t: '11:00', es: 'Recado: ' + r.es.toLowerCase(), nl: r.nl, kind: 'recado', done: recadoDone() });
+  if (job(lvl, city)) items.push({ t: '18:00', es: 'Turno: ' + job(lvl, city).es.toLowerCase(), nl: 'Je dienst', kind: 'job', done: get().life?.job === today });
+  if (d.getDay() === 6) items.push({ t: '21:00', es: 'El partido en el bar', nl: 'Voetbal kijken', kind: 'partido' });
+  items.sort((a, b) => hm(a.t) - hm(b.t));
+  const later = (S.life?.citas || []).filter(c => c.day > today).sort((a, b) => a.day.localeCompare(b.day) || hm(a.t) - hm(b.t)).slice(0, 3);
+  return { items, later };
+}
+function agendaCard(lvl, city) {
+  const now = new Date(), { items, later } = agenda(lvl, city, now), hr = now.getHours() + now.getMinutes() / 60;
+  const act = { radio: () => radio(city, lvl), partido: () => partido(city, { friend: FRIEND[city] }),
+    recado: () => { const r = recado(); openThread({ id: null, who: r.who, scene: r.scene, lines: r.lines, recado: true }, lvl); },
+    job: () => { const j = job(lvl, city); openThread({ id: null, who: j.who, scene: j.scene, lines: j.lines, job: true }, lvl); } };
+  const row = (it, past) => h(act[it.kind] ? 'button' : 'div', { class: 'ag-row' + (past || it.done ? ' past' : '') + ' k-' + it.kind, onclick: act[it.kind] ? () => { sfx('tap'); act[it.kind](); } : null },
+    h('span', { class: 'ag-t' }, it.t), h('div', { class: 'grow' }, h('b', null, it.es), h('small', null, it.nl)), it.done ? icon('check') : act[it.kind] ? icon('next') : null);
+  return h('div', { class: 'agenda' },
+    h('div', { class: 'ag-head' }, h('div', { class: 'eyebrow' }, 'Mi agenda'), h('b', null, now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))),
+    items.map(it => row(it, hm(it.t) + 1 < hr && it.kind !== 'recado' && it.kind !== 'job')),
+    later.length ? h('div', { class: 'ag-later' }, h('div', { class: 'eyebrow' }, 'Próximamente'), later.map(c => h('div', { class: 'ag-row soon' },
+      h('span', { class: 'ag-t' }, new Date(c.day + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') + ' ' + c.t), h('div', { class: 'grow' }, h('b', null, c.es), h('small', null, c.nl))))) : null);
+}
+
+/* ───── Mi trabajo: from A2 on you have a job in your city, one shift a day ───── */
+const JOB_F = [['Camarero', 'Camarera'], ['Guía turístico', 'Guía turística'], ['Profesor', 'Profesora']];
+export function job(lvl, city) {
+  const j = L?.jobs?.[city]; if (!j || lvl === 'A1') return null;
+  const f = get().profile?.g === 'f';
+  return f ? { ...j, es: JOB_F.reduce((s, [m, w]) => s.replace(m, w), j.es) } : j;
+}
+function jobCard(lvl, city) {
+  const j = job(lvl, city); if (!j) return null;
+  const done = get().life?.job === dayKey();
+  return h('button', { class: 'recado job' + (done ? ' done' : ''), onclick: () => openThread({ id: null, who: j.who, scene: j.scene, lines: j.lines, job: true }, lvl) },
+    h('div', { class: 'rec-pic' }, picOf(city === 'Granada' ? 'boek' : city === 'Valencia' ? 'kaart' : city === 'Barcelona' ? 'strand' : 'bier') || ''),
+    h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, done ? '¡Turno terminado! · mi trabajo' : 'Mi trabajo · turno de hoy'), h('b', null, j.es), h('small', null, j.nl)),
+    icon(done ? 'check' : 'next'));
+}
+
+// The next appointment still to come today.
+function nextCita() {
+  const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
+  return (get().life?.citas || []).filter(c => c.day === dayKey() && hm(c.t) > hr).sort((a, b) => hm(a.t) - hm(b.t))[0] || null;
 }

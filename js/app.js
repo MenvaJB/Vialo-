@@ -17,7 +17,7 @@ import { stopAmbient } from './ambient.js';
 import { onboarding } from './screens/onboarding.js';
 
 export const root = document.getElementById('app');
-export const VERSION = '2.32';   // keep in step with V in sw.js
+export const VERSION = '2.33';   // keep in step with V in sw.js
 const bootAt = Date.now();
 
 export function applyTheme() {
