@@ -44,6 +44,8 @@ for (const v of Object.values(V)) for (const t of ['pres', 'pret', 'imp', 'fut',
 const games = fs.readFileSync(ROOT + 'js/screens/games.js', 'utf8');
 const traps = games.slice(games.indexOf('const TRAPS = ['), games.indexOf('];', games.indexOf('const TRAPS = [')) + 2);
 for (const m of traps.matchAll(/\['([^']+)', '/g)) add(m[1]);
+const spain = fs.readFileSync(ROOT + 'js/spain.js', 'utf8');
+for (const m of spain.slice(spain.indexOf('export const GUIDE'), spain.indexOf('export function cityGuide')).matchAll(/\['([^']+)', '|hi: '([^']+)'/g)) add(m[1] || m[2] || m[3]);
 ['¡Hola! Bienvenido a Vialo.', 'Hola, ¿qué tal? Soy tu voz en español.', 'Así suena mi voz.'].forEach(add);
 // free conversations
 for (const c of JSON.parse(fs.readFileSync(R + 'talk.json'))) { c.lines.forEach(l => { add(l.npc); add(l.model); add(l.ok); (l.react || []).forEach(r => add(r[1])); }); add(c.end); }

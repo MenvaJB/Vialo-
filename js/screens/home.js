@@ -6,7 +6,7 @@ import { buildLesson, buildDialog, buildSpeak, buildStory } from '../session.js'
 import { gateFor } from '../vocab.js';
 import { get, today, lessonsDone, markLesson, openUnit } from '../store.js';
 import { tileSVG, patternSVG, LEVELS } from '../tiles.js';
-import { CITY, CITY_LINE, skyline, pageHead } from '../spain.js';
+import { CITY, CITY_LINE, skyline, cityGuide, maybeArrive, wordOfDay } from '../spain.js';
 import { runSession } from './run.js';
 import { root, home } from '../app.js';
 import { sfx } from '../audio.js';
@@ -74,7 +74,9 @@ export function homeScreen() {
   const city = CITY[cp.lvl];
   const emblem = tileEl(cur, 1); emblem.style.setProperty('--c', L.c);
   const band = h('div', { class: 'band band-home' }, top,
-    h('div', { class: 'band-city' }, skyline(city)));
+    h('button', { class: 'band-city', 'aria-label': 'Stadsgids ' + city, onclick: () => { sfx('tap'); cityGuide(city); } },
+      h('span', { class: 'city-pill' }, icon('book'), city), skyline(city)));
+  maybeArrive(city);
   const hero = h('div', { class: 'hero az', style: { '--lvl': L.c, '--lvlInk': L.ink } },
     h('div', { class: 'emblem' }, emblem),
     h('div', { class: 'eyebrow' }, `${cp.lvl} · ${city} · Unit ${cur - plan.findIndex(p => p.lvl === cp.lvl) + 1}`),
@@ -107,7 +109,7 @@ export function homeScreen() {
   };
   drawLevel();
 
-  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, band, hero, lvlBar, head, grid,
+  return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, band, hero, wordOfDay(cp.lvl, cur), lvlBar, head, grid,
     h('div', { class: 'mosaic-foot' },
       h('span', null, h('i', { style: { background: LEVELS[viewLvl]?.c || L.c } }), 'Klaar'),
       h('span', null, h('i', { style: { boxShadow: 'inset 0 0 0 2px var(--line2)' } }), 'Nog te doen'))));

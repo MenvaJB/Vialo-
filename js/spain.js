@@ -1,5 +1,10 @@
 // La España de Vialo: every level is a Spanish city with its own skyline, and every screen opens with tiles (azulejos).
-import { h, svg } from './util.js';
+import { h, svg, dayKey, hash } from './util.js';
+import { icon } from './icons.js';
+import { speakBtn, speak, sfx } from './audio.js';
+import { get, save } from './store.js';
+import { C, getUnit } from './content.js';
+import { pic, picEl, esWord, gender } from './pics.js';
 
 // Skylines on a 400×90 strip, drawn as one colour (currentColor). Back layer (b) is drawn fainter.
 const S = {
@@ -56,9 +61,9 @@ export const CITY_LINE = {
   Valencia: 'Sinaasappels en paella', Granada: 'Onder het Alhambra',
 };
 
-export function skyline(city, cls = '') {
+export function skyline(city, cls = '', fit = 'none') {
   const s = S[city] || S.Madrid;
-  return svg(`<svg class="skyline ${cls}" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
+  return svg(`<svg class="skyline ${cls}" viewBox="0 0 400 90" preserveAspectRatio="${fit}" aria-hidden="true">
     <g class="sk-b">${s.b}</g><g class="sk-f">${s.f}</g></svg>`);
 }
 
@@ -68,4 +73,106 @@ export function pageHead(title, es, right) {
     h('div', { class: 'band-row' },
       h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, title), h('div', { class: 'band-es' }, es)),
       right || null));
+}
+
+// City guides: a short postcard and local phrases you would actually hear there.
+export const GUIDE = {
+  Madrid: {
+    hi: '¡Bienvenido a Madrid!',
+    text: 'De hoofdstad van Spanje. Madrileños eten laat, wandelen door het Retiro-park en drinken overal een caña.',
+    say: [['una caña, por favor', 'een klein biertje, alstublieft'], ['un bocadillo de calamares', 'een broodje met gefrituurde inktvis'],
+      ['el chocolate con churros', 'warme chocolade met churros'], ['vamos al Retiro', 'we gaan naar het Retiro-park'],
+      ['¿Dónde está la Puerta del Sol?', 'Waar is de Puerta del Sol?'], ['¡Mola mucho!', 'Het is supertof!']],
+  },
+  Sevilla: {
+    hi: '¡Bienvenido a Sevilla!',
+    text: 'Hét zuiden: zon, flamenco en sinaasappelbomen in de straten. In de lente is de hele stad één groot feest.',
+    say: [['vamos a tapear', 'we gaan tapas eten'], ['unas tapas, por favor', 'een paar tapas, alstublieft'],
+      ['hace mucho calor', 'het is erg warm'], ['el flamenco', 'de flamenco'],
+      ['la Feria de Abril', 'het aprilfeest'], ['¡Olé!', 'Olé! (bravo!)']],
+  },
+  Barcelona: {
+    hi: '¡Bienvenido a Barcelona!',
+    text: 'Een stad aan zee, vol gebouwen van Gaudí. Naast Spaans spreken veel mensen er ook Catalaans.',
+    say: [['vamos a la playa', 'we gaan naar het strand'], ['un paseo por las Ramblas', 'een wandeling over de Ramblas'],
+      ['el pan con tomate', 'brood met tomaat'], ['la Sagrada Familia', 'de Sagrada Família'],
+      ['¿Hablas catalán?', 'Spreek je Catalaans?'], ['el mar Mediterráneo', 'de Middellandse Zee']],
+  },
+  Valencia: {
+    hi: '¡Bienvenido a Valencia!',
+    text: 'De stad van de paella en de sinaasappels. In maart draait alles om Las Fallas, met vuurwerk en enorme beelden.',
+    say: [['una paella valenciana', 'een Valenciaanse paella'], ['un zumo de naranja', 'een glas sinaasappelsap'],
+      ['una horchata, por favor', 'een horchata (zoet drankje), alstublieft'], ['las Fallas', 'het Fallas-feest'],
+      ['los fuegos artificiales', 'het vuurwerk'], ['en bici por el Turia', 'met de fiets door het Turia-park']],
+  },
+  Granada: {
+    hi: '¡Bienvenido a Granada!',
+    text: 'Onder de besneeuwde Sierra Nevada ligt het Alhambra, een Moors paleis. Bij een drankje krijg je hier vaak gratis tapas.',
+    say: [['la tapa es gratis', 'de tapa is gratis'], ['la Alhambra', 'het Alhambra'],
+      ['el barrio del Albaicín', 'de wijk Albaicín'], ['las vistas son preciosas', 'het uitzicht is prachtig'],
+      ['esquiar por la mañana', '\'s ochtends skiën'], ['la Sierra Nevada', 'de Sierra Nevada']],
+  },
+};
+
+// Full-screen city guide. `arrival` = you just reached this city by finishing the level before it.
+export function cityGuide(city, arrival = false) {
+  const g = GUIDE[city]; if (!g) return;
+  const root = document.getElementById('app');
+  const close = () => { sfx('tap'); el.classList.add('out'); setTimeout(() => el.remove(), 250); };
+  const el = h('div', { class: 'screen guide' + (arrival ? ' arrival' : '') },
+    h('div', { class: 'scroll' },
+      h('header', { class: 'band guide-band' },
+        h('button', { class: 'guide-x', 'aria-label': 'Sluiten', onclick: close }, icon('close')),
+        h('div', { class: 'guide-kicker' }, arrival ? 'Nieuwe stad' : 'Stadsgids'),
+        h('h1', { class: 'band-t' }, arrival ? g.hi : city),
+        h('div', { class: 'band-es' }, CITY_LINE[city]),
+        h('div', { class: 'guide-sky' }, skyline(city))),
+      h('div', { class: 'pad guide-body stagger' },
+        h('p', { class: 'guide-text' }, g.text),
+        h('div', { class: 'section-t', style: { padding: '18px 0 0' } }, h('h2', null, 'Wat je hier hoort')),
+        h('div', { class: 'ex-list' }, g.say.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
+          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl' }, nl))), es))))),
+    h('div', { class: 'dock' }, h('button', { class: 'btn block terra', onclick: close }, arrival ? '¡Vamos!' : 'Terug')));
+  root.append(el);
+  if (arrival) { sfx('done'); setTimeout(() => speak(g.hi), 500); }
+}
+
+// Remember which cities you have been welcomed in; show the welcome once when you arrive somewhere new.
+export function maybeArrive(city) {
+  const S = get(); S.cities ||= [];
+  if (S.cities.includes(city)) return;
+  const first = !S.cities.length;
+  S.cities.push(city); save();
+  if (!first && city !== 'Madrid') setTimeout(() => cityGuide(city, true), 600);
+}
+
+// Palabra del día: one word with a drawing from the units you have reached, the same all day.
+export function wordOfDay(lvl, upto) {
+  const card = h('div', { class: 'wod', hidden: true });
+  (async () => {
+    const plan = C().plan; const ids = plan.map((p, i) => [p, i]).filter(([p, i]) => p.lvl === lvl && i <= upto + 2).map(([p]) => p.id);
+    const words = [];
+    for (const id of ids) { try { const u = await getUnit(id); for (const l of u.lessons || []) for (const w of l.words || []) if (pic(w[0])) words.push(w); } catch {} }
+    if (!words.length) return;
+    const nouns = words.filter(w => gender(w[0])); const pool = nouns.length >= 3 ? nouns : words;
+    const [es, nl] = pool[hash(dayKey() + lvl) % pool.length];
+    card.replaceChildren(
+      h('div', { class: 'wod-pic' }, picEl(es)),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Palabra del día'), h('div', { class: 'wod-es' }, esWord(es)), h('div', { class: 'wod-nl' }, nl)),
+      speakBtn(h('button', { class: 'wod-spk', 'aria-label': 'Luister' }, icon('speaker')), es));
+    card.onclick = () => card.querySelector('.wod-spk').click();
+    card.hidden = false;
+  })();
+  return card;
+}
+
+// Passport on the Ik screen: a stamp for every city you have reached; tap one to open its guide.
+export function passport(curLvl) {
+  const lv = Object.keys(CITY), at = lv.indexOf(curLvl);
+  return h('div', { class: 'passport' }, lv.map((l, i) => {
+    const city = CITY[l], been = i <= at;
+    return h('button', { class: 'stamp' + (been ? ' been' : '') + (i === at ? ' here' : ''), disabled: !been, 'aria-label': city,
+      onclick: () => { sfx('tap'); cityGuide(city); } },
+      h('div', { class: 'stamp-in' }, skyline(city, '', 'xMidYMax slice')), h('span', null, city), h('small', null, l));
+  }));
 }

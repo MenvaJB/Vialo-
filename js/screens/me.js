@@ -10,7 +10,7 @@ import { root, tab, applyTheme, VERSION } from '../app.js';
 import { runSession } from './run.js';
 import { currentUnit } from './home.js';
 import { LEVELS } from '../tiles.js';
-import { CITY } from '../spain.js';
+import { CITY, passport } from '../spain.js';
 
 const seg = (opts, val, on) => {
   const el = h('div', { class: 'seg' });
@@ -53,6 +53,8 @@ export function meScreen() {
       kpi('book', 'var(--cobalt)', 'var(--cobalt-l)', total(), 'in je geheugen'),
       kpi('bolt', 'var(--saffron-d)', 'var(--saffron-l)', S.xp, 'XP totaal'),
       kpi('snow', 'var(--cobalt)', 'var(--cobalt-l)', st.freezes, 'rustdagen')),
+    h('div', { class: 'section-t' }, h('h2', null, 'Jouw reis door Spanje')),
+    passport(cp.lvl),
     h('div', { class: 'section-t' }, h('h2', null, 'Activiteit'), h('span', { class: 'eyebrow' }, mins + ' min')),
     h('div', { class: 'heat' }, cells),
     h('div', { class: 'section-t' }, h('h2', null, 'Vaardigheden')),

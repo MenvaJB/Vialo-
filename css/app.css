@@ -786,3 +786,42 @@ svg { display: block; }
 .onb-band::after { display: none; }
 .onb-band .mini-mosaic { position: relative; z-index: 1; margin-bottom: 70px; }
 .onb-sky { position: absolute; left: 0; right: 0; bottom: 0; height: 90px; color: var(--sky); }
+/* city pill, guide, palabra del día */
+button.band-city { display: block; width: 100%; text-align: left; }
+.city-pill { position: absolute; left: 20px; top: -2px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px 0 10px; border-radius: 99px;
+  background: rgba(255,255,255,.16); color: #FFFDF8; font-family: var(--f-display); font-style: italic; font-size: 15px; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+.city-pill svg { width: 15px; height: 15px; }
+.guide { z-index: 40; background: var(--bg); animation: guideIn .35s var(--ease); }
+.guide.out { animation: guideOut .25s var(--ease) forwards; }
+@keyframes guideIn { from { transform: translateY(30px); opacity: 0; } }
+@keyframes guideOut { to { transform: translateY(30px); opacity: 0; } }
+.guide-band { padding: calc(var(--safe-t) + 18px) 20px 0; }
+.guide-band::after { height: 8px; }
+.guide-x { position: absolute; right: 14px; top: calc(var(--safe-t) + 12px); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); color: #FFFDF8; }
+.guide-x svg { width: 20px; height: 20px; }
+.guide-kicker { font-size: 12px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--saffron); margin-bottom: 6px; }
+.guide-sky { position: relative; height: 120px; margin: 14px -20px 0; color: var(--sky); }
+.arrival .guide-band .band-t { animation: popIn .6s var(--spring) both .1s; }
+@keyframes popIn { from { transform: scale(.7); opacity: 0; } }
+.guide-body { padding-top: 18px; padding-bottom: 120px; }
+.guide-text { font-size: 17px; line-height: 1.5; color: var(--ink2); font-weight: 500; }
+.guide .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 20px calc(var(--safe-b) + 18px); background: linear-gradient(180deg, transparent, var(--bg) 30%); }
+.wod { margin: 14px 20px 0; padding: 12px 14px; display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 8px 22px 8px 22px; box-shadow: var(--shadow-1); border: 1px solid var(--line); cursor: pointer; }
+.wod[hidden] { display: none; }
+.wod-pic { width: 58px; height: 58px; flex: none; padding: 8px; border-radius: 16px; background: var(--saffron-l); }
+.wod .eyebrow { color: var(--terra); }
+.wod-es { font-family: var(--f-display); font-size: 22px; font-weight: 600; line-height: 1.1; margin-top: 2px; }
+.wod-nl { font-size: 14px; color: var(--ink2); font-weight: 600; }
+.wod-spk { width: 44px; height: 44px; flex: none; border-radius: 14px; display: grid; place-items: center; background: var(--cobalt); color: #FFFDF8; }
+.wod-spk svg { width: 22px; height: 22px; }
+.passport { margin: 0 20px; padding: 16px 10px 14px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--card); border-radius: 22px; box-shadow: var(--shadow-1);
+  background-image: repeating-linear-gradient(90deg, transparent 0 9px, var(--line) 9px 10px); background-size: 100% 1px; background-repeat: no-repeat; background-position: 0 44px; }
+.stamp { display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--ink3); }
+.stamp-in { position: relative; width: 56px; height: 56px; border-radius: 50%; border: 2px dashed var(--line2); background: var(--card); overflow: hidden; color: var(--line2); }
+.stamp-in .skyline { height: 70%; top: auto; bottom: 4px; }
+.stamp span { font-size: 12px; font-weight: 800; }
+.stamp small { font-size: 10.5px; font-weight: 700; opacity: .8; margin-top: -3px; }
+.stamp.been { color: var(--ink); }
+.stamp.been .stamp-in { border: 2px solid var(--band); background: var(--band) var(--azulejo); background-size: 32px; color: #8DA6EA; transform: rotate(-6deg); }
+.stamp.here .stamp-in { border-color: var(--terra); box-shadow: 0 0 0 3px color-mix(in srgb, var(--terra) 25%, transparent); }
+.stamp:nth-child(even).been .stamp-in { transform: rotate(5deg); }
