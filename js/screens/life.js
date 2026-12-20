@@ -10,6 +10,8 @@ import { CITY } from '../spain.js';
 import { currentUnit } from './home.js';
 import { skyClass, skyFx, weather, WX, wxNow } from '../world.js';
 import { startAmbient, stopAmbient, ambientOn } from '../ambient.js';
+import { barrioMap, loadBarrio } from './barrio.js';
+import { cityGuide, startTrip } from '../spain.js';
 
 let L = null;
 export async function loadLife() { if (!L) L = await (await fetch('data/life.json')).json(); return L; }
@@ -75,6 +77,7 @@ function recadoCard(lvl) {
     icon(done ? 'check' : 'next'));
 }
 
+const FRIEND = { Madrid: 'Pablo', Sevilla: 'Manolo', Barcelona: 'Marc', Valencia: 'Toni', Granada: 'Don Rafael' };
 function openThread(t, lvl) {
   sfx('tap'); stopAmbient();
   import('./run.js').then(({ runSession }) => import('../app.js').then(({ tab }) => runSession(document.getElementById('app'), {
@@ -152,6 +155,11 @@ export function lifeScreen() {
       h('div', { class: 'pad' }, nowCard, wxCard, recadoCard(lvl)),
       h('div', { class: 'section-t' }, h('h2', null, 'Mensajes'), h('span', { class: 'eyebrow' }, T.filter(t => !t.read).length ? T.filter(t => !t.read).length + ' nieuw' : 'alles gelezen')),
       msgs,
+      h('div', { class: 'section-t' }, h('h2', null, 'Mi barrio'), h('span', { class: 'eyebrow' }, 'tik op een plek')),
+      barrioMap(city, lvl, { recados: L.recados, barrio: home.barrio, friend: FRIEND[city],
+        rooms: () => scr.querySelector('.rooms')?.scrollIntoView({ behavior: 'smooth', block: 'center' }),
+        trip: () => startTrip(city), guide: () => cityGuide(city),
+        chat: (r) => openThread({ id: null, who: r.who, scene: r.scene, lines: r.lines, recado: r.dow === new Date().getDay() }, lvl) }),
       h('div', { class: 'section-t' }, h('h2', null, 'Mi piso'), h('span', { class: 'eyebrow' }, home.addr)),
       rooms,
       h('div', { class: 'section-t' }, h('h2', null, 'Fiestas'), h('span', { class: 'eyebrow' }, 'de Spaanse kalender')),
@@ -159,7 +167,7 @@ export function lifeScreen() {
         ...F.next.filter(x => x !== nextBig).slice(0, 3).map(x => fiestaCard(x, false)))));
   };
   const go = () => { draw(); if (get().settings.ambient !== false) startAmbient(cityNow().city); };
-  if (L && picOf('bed')) go(); else { scr.append(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, '…')); Promise.all([loadLife(), loadPics()]).then(go); }
+  if (L && picOf('bed')) go(); else { scr.append(h('div', { class: 'empty', style: { paddingTop: '40vh' } }, '…')); Promise.all([loadLife(), loadPics(), loadBarrio()]).then(go); }
   return scr;
 }
 function phaseEl(p) { return picById(p.pic); }

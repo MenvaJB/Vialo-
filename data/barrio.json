@@ -1,0 +1,109 @@
+{
+  "news": {
+    "A": [
+      { "title": "Nueva churrería en el barrio", "items": [
+        { "h": "Una churrería nueva", "p": [["Hay una churrería nueva en la plaza.", "Er is een nieuwe churrería op het plein."], ["Abre todos los días a las siete de la mañana.", "Hij is elke dag om zeven uur 's ochtends open."]] },
+        { "h": "El tiempo", "p": [["Esta semana hace sol y buen tiempo.", "Deze week schijnt de zon en is het mooi weer."], ["El domingo va a llover un poco.", "Zondag gaat het een beetje regenen."]] },
+        { "h": "Fiesta en el parque", "p": [["El sábado hay música en el parque.", "Zaterdag is er muziek in het park."], ["La entrada es gratis.", "De toegang is gratis."]] } ] },
+      { "title": "El mercado cumple cien años", "items": [
+        { "h": "Cien años de mercado", "p": [["El mercado del barrio tiene cien años.", "De markt van de wijk is honderd jaar oud."], ["Hoy la fruta es más barata.", "Vandaag is het fruit goedkoper."]] },
+        { "h": "Un perro famoso", "p": [["Un perro pequeño vive en la biblioteca.", "Een klein hondje woont in de bibliotheek."], ["Se llama Lápiz y todos los niños lo quieren.", "Hij heet Potlood en alle kinderen zijn dol op hem."]] },
+        { "h": "Metro nuevo", "p": [["Hay una parada de metro nueva.", "Er is een nieuwe metrohalte."], ["Está muy cerca de tu casa.", "Hij is heel dicht bij je huis."]] } ] },
+      { "title": "Los niños vuelven al cole", "items": [
+        { "h": "Vuelta al colegio", "p": [["Mañana los niños vuelven al colegio.", "Morgen gaan de kinderen weer naar school."], ["Por la mañana hay mucho tráfico.", "'s Ochtends is er veel verkeer."]] },
+        { "h": "Un restaurante nuevo", "p": [["Hay un restaurante italiano en la calle Mayor.", "Er is een Italiaans restaurant in de Calle Mayor."], ["La pizza cuesta ocho euros.", "De pizza kost acht euro."]] },
+        { "h": "Deporte", "p": [["El equipo de la ciudad gana tres a uno.", "Het team van de stad wint met drie-één."], ["Los aficionados están muy contentos.", "De supporters zijn heel blij."]] } ] },
+      { "title": "Un concierto en la plaza", "items": [
+        { "h": "Música en la plaza", "p": [["El viernes hay un concierto de flamenco.", "Vrijdag is er een flamencoconcert."], ["Empieza a las diez de la noche.", "Het begint om tien uur 's avonds."]] },
+        { "h": "Las rebajas", "p": [["Las tiendas tienen rebajas esta semana.", "De winkels hebben deze week uitverkoop."], ["Los zapatos son muy baratos.", "De schoenen zijn heel goedkoop."]] },
+        { "h": "Un gato en el tejado", "p": [["Un gato está en el tejado de la farmacia.", "Er zit een kat op het dak van de apotheek."], ["Los bomberos lo bajan. ¡Todos aplauden!", "De brandweer haalt hem naar beneden. Iedereen klapt!"]] } ] }
+    ],
+    "B": [
+      { "title": "El barrio estrena carril bici", "items": [
+        { "h": "Más bicis, menos coches", "p": [["El ayuntamiento ha inaugurado un carril bici que cruza todo el barrio.", "De gemeente heeft een fietspad geopend dat door de hele wijk loopt."], ["Los vecinos dicen que ahora se respira mejor.", "De buurtbewoners zeggen dat je nu beter kunt ademen."]] },
+        { "h": "Récord de turistas", "p": [["Este verano han venido más turistas que nunca.", "Deze zomer zijn er meer toeristen gekomen dan ooit."], ["Algunos vecinos se quejan de los pisos turísticos.", "Sommige buurtbewoners klagen over de toeristenappartementen."]] },
+        { "h": "Teatro gratis", "p": [["Durante el mes de julio habrá teatro gratis en los parques.", "In juli is er gratis theater in de parken."], ["Conviene llegar pronto, porque se llena enseguida.", "Kom op tijd, want het zit snel vol."]] } ] },
+      { "title": "Vuelve la ola de calor", "items": [
+        { "h": "Cuarenta grados", "p": [["Los expertos prevén una semana con temperaturas de hasta cuarenta grados.", "Experts verwachten een week met temperaturen tot veertig graden."], ["Recomiendan beber mucha agua y no salir en las horas centrales del día.", "Ze raden aan veel water te drinken en midden op de dag niet naar buiten te gaan."]] },
+        { "h": "Las piscinas abren antes", "p": [["Por el calor, las piscinas municipales abrirán una hora antes.", "Door de hitte gaan de gemeentelijke zwembaden een uur eerder open."], ["La entrada cuesta tres euros.", "De toegang kost drie euro."]] },
+        { "h": "Helados solidarios", "p": [["Una heladería del barrio dona un euro por cada helado vendido.", "Een ijssalon in de wijk doneert een euro per verkocht ijsje."], ["El dinero será para el comedor social.", "Het geld gaat naar de gaarkeuken."]] } ] },
+      { "title": "El bar de toda la vida cierra", "items": [
+        { "h": "Adiós a un clásico", "p": [["Después de cincuenta años, cierra el bar más antiguo de la calle.", "Na vijftig jaar sluit de oudste bar van de straat."], ["El dueño se jubila y sus hijos no quieren seguir.", "De eigenaar gaat met pensioen en zijn kinderen willen niet doorgaan."]] },
+        { "h": "Mercadillo de segunda mano", "p": [["El domingo se celebra un mercadillo de ropa y libros usados.", "Zondag is er een markt met tweedehands kleding en boeken."], ["Se puede pagar con tarjeta en casi todos los puestos.", "Bij bijna alle kraampjes kun je pinnen."]] },
+        { "h": "El equipo sube", "p": [["El equipo femenino de fútbol ha subido a primera división.", "Het vrouwenvoetbalteam is naar de hoogste divisie gepromoveerd."], ["La celebración duró hasta las cuatro de la mañana.", "Het feest duurde tot vier uur 's nachts."]] } ] },
+      { "title": "Llega el otoño al barrio", "items": [
+        { "h": "Castañas asadas", "p": [["Ya han vuelto los puestos de castañas asadas a las esquinas.", "De kraampjes met gepofte kastanjes staan weer op de hoeken."], ["Una docena cuesta dos euros y medio.", "Een dozijn kost twee en een halve euro."]] },
+        { "h": "Huelga de metro", "p": [["El lunes habrá huelga de metro de siete a diez de la mañana.", "Maandag staakt de metro van zeven tot tien uur 's ochtends."], ["Se aconseja usar el autobús o la bici.", "Neem liever de bus of de fiets."]] },
+        { "h": "Cine de verano, último día", "p": [["El cine de verano cierra la temporada con una película clásica.", "De zomerbioscoop sluit het seizoen af met een klassieke film."], ["Habrá palomitas gratis para todos.", "Er is gratis popcorn voor iedereen."]] } ] }
+    ],
+    "C": [
+      { "title": "Debate sobre el precio del alquiler", "items": [
+        { "h": "Alquileres por las nubes", "p": [["El precio medio del alquiler en el barrio se ha disparado un quince por ciento en un año.", "De gemiddelde huurprijs in de wijk is in een jaar met vijftien procent gestegen."], ["Las asociaciones vecinales reclaman que se limiten los pisos turísticos.", "Buurtverenigingen eisen dat toeristenappartementen aan banden worden gelegd."]] },
+        { "h": "Un huerto en la azotea", "p": [["Un grupo de vecinos ha convertido la azotea de su edificio en un huerto urbano.", "Een groep bewoners heeft het dak van hun gebouw veranderd in een stadsmoestuin."], ["Aseguran que no han vuelto a comprar tomates desde entonces.", "Ze beweren dat ze sindsdien geen tomaten meer hebben gekocht."]] },
+        { "h": "Opinión: la siesta", "p": [["Aunque se diga lo contrario, la mayoría de los españoles no duerme la siesta a diario.", "Ook al wordt vaak het tegendeel beweerd, de meeste Spanjaarden doen niet elke dag een siësta."], ["Eso sí, quien puede permitírsela no piensa renunciar a ella.", "Maar wie het zich kan veroorloven, denkt er niet aan het op te geven."]] } ] },
+      { "title": "La librería que se resiste a cerrar", "items": [
+        { "h": "Resistencia de papel", "p": [["Pese a la competencia de las grandes plataformas, la librería del barrio cumple cuarenta años.", "Ondanks de concurrentie van grote platforms bestaat de boekhandel van de wijk veertig jaar."], ["Su dueña atribuye el éxito a que conoce a cada cliente por su nombre.", "De eigenares schrijft het succes toe aan het feit dat ze elke klant bij naam kent."]] },
+        { "h": "Sequía en el sur", "p": [["Los embalses se encuentran al treinta por ciento de su capacidad.", "De stuwmeren zijn voor dertig procent gevuld."], ["Las autoridades no descartan restricciones si no llueve en las próximas semanas.", "De autoriteiten sluiten beperkingen niet uit als het de komende weken niet regent."]] },
+        { "h": "El acento que conquista", "p": [["Una serie andaluza ha puesto de moda expresiones que hasta hace poco se consideraban locales.", "Een Andalusische serie heeft uitdrukkingen populair gemaakt die tot voor kort als lokaal golden."], ["Hoy no es raro oír «¡qué arte!» en cualquier rincón del país.", "Tegenwoordig hoor je overal in het land wel eens «¡qué arte!»."]] } ] },
+      { "title": "El barrio, en la gran pantalla", "items": [
+        { "h": "Rodaje en nuestras calles", "p": [["Un conocido director ha elegido nuestro barrio para rodar su próxima película.", "Een bekende regisseur heeft onze wijk gekozen om zijn volgende film op te nemen."], ["Los vecinos que quieran participar como figurantes pueden apuntarse hasta el viernes.", "Buurtbewoners die als figurant willen meedoen, kunnen zich tot vrijdag aanmelden."]] },
+        { "h": "Teletrabajo y bares", "p": [["Desde que se extendió el teletrabajo, los bares del barrio están llenos a media mañana.", "Sinds het thuiswerken is toegenomen, zitten de cafés halverwege de ochtend vol."], ["Algunos ya ofrecen enchufes en cada mesa.", "Sommige hebben al stopcontacten bij elke tafel."]] },
+        { "h": "Una vecina centenaria", "p": [["Doña Remedios ha celebrado sus cien años rodeada de cuatro generaciones.", "Doña Remedios vierde haar honderdste verjaardag met vier generaties om zich heen."], ["Su secreto, según ella, es caminar a diario y no perderse ni una verbena.", "Haar geheim is volgens haar elke dag wandelen en geen enkel buurtfeest missen."]] } ] },
+      { "title": "Polémica por el horario de las terrazas", "items": [
+        { "h": "¿Cerrar a medianoche?", "p": [["La propuesta de adelantar el cierre de las terrazas ha dividido al vecindario.", "Het voorstel om de terrassen eerder te laten sluiten, verdeelt de buurt."], ["Mientras unos reclaman poder descansar, otros temen que el barrio pierda su vida.", "Terwijl sommigen willen kunnen slapen, vrezen anderen dat de wijk haar levendigheid verliest."]] },
+        { "h": "Récord de donantes", "p": [["El centro de salud ha batido su récord de donaciones de sangre.", "Het gezondheidscentrum heeft zijn record bloeddonaties gebroken."], ["España sigue siendo líder mundial en donación de órganos.", "Spanje is nog altijd wereldwijd koploper in orgaandonatie."]] },
+        { "h": "Gastronomía", "p": [["Un bar de tapas del barrio ha sido incluido en una prestigiosa guía gastronómica.", "Een tapasbar in de wijk is opgenomen in een gerenommeerde culinaire gids."], ["Desde entonces, conseguir mesa sin reserva es misión imposible.", "Sindsdien is een tafel zonder reservering onmogelijk."]] } ] }
+    ]
+  },
+  "radio": {
+    "A": { "hi": "Buenos días. Estás escuchando Radio Vialo. Estas son las noticias.", "bye": "Esto es todo por hoy. ¡Hasta mañana!" },
+    "B": { "hi": "Muy buenas. Les habla Radio Vialo, y estas son las noticias del barrio.", "bye": "Y hasta aquí las noticias. Seguimos con música. ¡Que tengan un buen día!" },
+    "C": { "hi": "Muy buenas a todos y a todas. Comenzamos el boletín informativo de Radio Vialo.", "bye": "Y con esto damos por concluido el boletín. Gracias por su compañía." }
+  },
+  "football": {
+    "teams": {
+      "Madrid": [["Real Madrid", "#FFFFFF", "#1F3C88"], ["Atlético", "#D9352B", "#FFFFFF"]],
+      "Sevilla": [["Betis", "#1E9461", "#FFFFFF"], ["Sevilla FC", "#FFFFFF", "#D9352B"]],
+      "Barcelona": [["Barça", "#A50044", "#004D98"], ["Espanyol", "#1E5BC6", "#FFFFFF"]],
+      "Valencia": [["Valencia CF", "#FFFFFF", "#F28C28"], ["Levante", "#0A3A82", "#B11C3C"]],
+      "Granada": [["Granada CF", "#C8102E", "#FFFFFF"], ["Málaga", "#4A90D9", "#FFFFFF"]]
+    },
+    "events": {
+      "goal": { "es": "¡Gol, gol, gol!", "nl": "Doelpunt!" },
+      "save": { "es": "¡Qué paradón del portero!", "nl": "Wat een redding van de keeper!" },
+      "post": { "es": "¡Al palo! Casi es gol.", "nl": "Op de paal! Bijna een doelpunt." },
+      "yellow": { "es": "Tarjeta amarilla.", "nl": "Gele kaart." },
+      "offside": { "es": "Fuera de juego.", "nl": "Buitenspel." },
+      "penalty": { "es": "¡Penalti! El árbitro señala el punto de penalti.", "nl": "Penalty! De scheidsrechter wijst naar de stip." },
+      "corner": { "es": "Saque de esquina.", "nl": "Hoekschop." },
+      "half": { "es": "Descanso. Los jugadores se van al vestuario.", "nl": "Rust. De spelers gaan naar de kleedkamer." },
+      "second": { "es": "Empieza la segunda parte.", "nl": "De tweede helft begint." },
+      "end": { "es": "¡Final del partido!", "nl": "Einde van de wedstrijd!" },
+      "start": { "es": "Rueda el balón. ¡Empieza el partido!", "nl": "De bal rolt. De wedstrijd begint!" }
+    },
+    "crowd": {
+      "goal": [["¡Vamos, vamos!", "Kom op, kom op!"], ["¡Toma ya!", "Ja, natuurlijk!"], ["¡Qué golazo!", "Wat een prachtgoal!"]],
+      "against": [["¡No puede ser!", "Dat kan niet waar zijn!"], ["¡Qué pena!", "Wat jammer!"], ["¡Despierta, defensa!", "Wakker worden, verdediging!"]],
+      "ref": [["¡Árbitro, eso es falta!", "Scheids, dat is een overtreding!"], ["¡Pero qué pita el árbitro!", "Wat fluit die scheidsrechter nou?"]],
+      "near": [["¡Uy, casi!", "Oei, bijna!"], ["¡Por poco!", "Op een haar na!"]]
+    },
+    "words": [["el partido", "de wedstrijd"], ["el gol", "het doelpunt"], ["el portero", "de keeper"], ["el árbitro", "de scheidsrechter"], ["el empate", "het gelijkspel"], ["ganar", "winnen"], ["perder", "verliezen"], ["la afición", "de supporters"]]
+  },
+  "recipes": [
+    { "id": "tortilla", "es": "La tortilla de patatas", "nl": "Spaanse aardappeltortilla", "pic": "tortilla", "who": "Lucía", "tip": "Met of zonder ui? Daar maken Spanjaarden echt ruzie over.",
+      "ing": [["cuatro huevos", "vier eieren"], ["cuatro patatas", "vier aardappelen"], ["una cebolla", "een ui"], ["aceite de oliva", "olijfolie"], ["sal", "zout"]],
+      "steps": [["Pela las patatas y córtalas en rodajas finas.", "Schil de aardappelen en snijd ze in dunne plakjes."], ["Corta la cebolla.", "Snijd de ui."], ["Fríe las patatas y la cebolla a fuego lento.", "Bak de aardappelen en de ui op laag vuur."], ["Bate los huevos con un poco de sal.", "Klop de eieren met een beetje zout."], ["Mezcla todo y ponlo en la sartén.", "Meng alles en doe het in de pan."], ["Dale la vuelta con un plato. ¡Cuidado!", "Draai hem om met een bord. Voorzichtig!"]] },
+    { "id": "gazpacho", "es": "El gazpacho", "nl": "Koude tomatensoep", "pic": "tomaat", "who": "Abuela Pepa", "tip": "In Andalusië drink je gazpacho in de zomer gewoon uit een glas.",
+      "ing": [["un kilo de tomates", "een kilo tomaten"], ["un pepino", "een komkommer"], ["un pimiento verde", "een groene paprika"], ["un diente de ajo", "een teentje knoflook"], ["aceite de oliva y vinagre", "olijfolie en azijn"]],
+      "steps": [["Lava bien las verduras.", "Was de groenten goed."], ["Córtalo todo en trozos.", "Snijd alles in stukken."], ["Pon las verduras en la batidora.", "Doe de groenten in de blender."], ["Añade el aceite, el vinagre y la sal.", "Voeg de olie, de azijn en het zout toe."], ["Bátelo todo muy bien.", "Mix alles heel goed."], ["Déjalo en la nevera dos horas. ¡Se toma muy frío!", "Zet het twee uur in de koelkast. Je drinkt het ijskoud!"]] },
+    { "id": "paella", "es": "La paella valenciana", "nl": "Valenciaanse paella", "pic": "paella", "who": "Doña Amparo", "tip": "Een echte paella valenciana heeft kip en konijn, geen zeevruchten. En nooit chorizo!",
+      "ing": [["arroz", "rijst"], ["pollo y conejo", "kip en konijn"], ["judías verdes", "sperziebonen"], ["tomate rallado", "geraspte tomaat"], ["azafrán", "saffraan"], ["aceite de oliva", "olijfolie"]],
+      "steps": [["Calienta el aceite en la paellera.", "Verwarm de olie in de paellapan."], ["Dora el pollo y el conejo.", "Bak de kip en het konijn goudbruin."], ["Añade las judías y el tomate.", "Voeg de bonen en de tomaat toe."], ["Echa el agua y el azafrán.", "Giet het water en de saffraan erbij."], ["Cuando hierva, añade el arroz.", "Als het kookt, voeg je de rijst toe."], ["No lo remuevas. Espera hasta que se haga el socarrat.", "Niet roeren. Wacht tot de socarrat (het aangebakken korstje) ontstaat."]] },
+    { "id": "pantomate", "es": "El pan con tomate", "nl": "Brood met tomaat", "pic": "brood", "who": "Núria", "tip": "In Catalonië heet het pa amb tomàquet en eet je het bij bijna elke maaltijd.",
+      "ing": [["pan de payés", "boerenbrood"], ["tomates maduros", "rijpe tomaten"], ["un diente de ajo", "een teentje knoflook"], ["aceite de oliva", "olijfolie"], ["sal", "zout"]],
+      "steps": [["Tuesta el pan.", "Rooster het brood."], ["Frota el ajo sobre el pan, si te gusta.", "Wrijf de knoflook over het brood, als je dat lekker vindt."], ["Corta el tomate por la mitad.", "Snijd de tomaat doormidden."], ["Frota el tomate sobre el pan.", "Wrijf de tomaat over het brood."], ["Echa un chorrito de aceite y un poco de sal.", "Giet er een scheutje olie over en een beetje zout."]] },
+    { "id": "churros", "es": "Los churros con chocolate", "nl": "Churros met chocolade", "pic": "chocolade", "who": "Pablo", "tip": "Op nieuwjaarsochtend eten veel Spanjaarden churros, na een nacht feesten.",
+      "ing": [["harina", "bloem"], ["agua", "water"], ["sal", "zout"], ["aceite para freír", "olie om te frituren"], ["chocolate a la taza", "chocolade om te drinken"]],
+      "steps": [["Hierve el agua con la sal.", "Breng het water met het zout aan de kook."], ["Echa la harina de golpe y remueve.", "Doe de bloem er in één keer bij en roer."], ["Pon la masa en una churrera.", "Doe het deeg in een churrospuit."], ["Fríe los churros en aceite muy caliente.", "Frituur de churros in heel hete olie."], ["Prepara el chocolate, bien espeso.", "Maak de chocolade, lekker dik."], ["¡Moja los churros en el chocolate!", "Doop de churros in de chocolade!"]] }
+  ]
+}

@@ -58,6 +58,14 @@ for (const f of ['trips.json', 'life.json']) if (fs.existsSync(R + f)) JSON.stri
 if (fs.existsSync(R + 'life.json')) { const LF = JSON.parse(fs.readFileSync(R + 'life.json')); LF.rooms.forEach(r => r.items.forEach(i => add(i[0]))); LF.fiestas.forEach(f => add(f.say[0])); }
 // weather lines
 for (const m of fs.readFileSync(ROOT + 'js/world.js', 'utf8').matchAll(/ (?:es|say): '([^']+)'/g)) add(m[1]);
+// neighbourhood: news, radio, football, recipes, places
+if (fs.existsSync(R + 'barrio.json')) { const BR = JSON.parse(fs.readFileSync(R + 'barrio.json'));
+  for (const b of Object.values(BR.news)) for (const ed of b) for (const it of ed.items) { add(it.h + '.'); it.p.forEach(x => add(x[0])); }
+  for (const r of Object.values(BR.radio)) { add(r.hi); add(r.bye); }
+  Object.values(BR.football.events).forEach(e => add(e.es)); Object.values(BR.football.crowd).forEach(l => l.forEach(x => add(x[0]))); BR.football.words.forEach(x => add(x[0]));
+  for (const r of BR.recipes) { add(r.es); r.ing.forEach(x => add(x[0])); r.steps.forEach(x => add(x[0])); }
+  ['Madrid', 'Sevilla', 'Barcelona', 'Valencia', 'Granada'].forEach(c => add('El tiempo en ' + c + '.')); add('¡Que aproveche!');
+  for (const m of fs.readFileSync(ROOT + 'js/screens/barrio.js', 'utf8').matchAll(/es: '([^']+)', nl:/g)) add(m[1]); }
 const SAID = new URL('said.json', import.meta.url).pathname;
 if (fs.existsSync(SAID)) JSON.parse(fs.readFileSync(SAID)).forEach(add);
 const out = [...S].map(t => [audioKey(t), t]);
