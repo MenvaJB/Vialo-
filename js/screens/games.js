@@ -47,7 +47,7 @@ export function gamesScreen() {
       h('b', null, g.name), h('small', null, g.sub));
   }));
   return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' },
-    pageHead('Spelen', 'Juegos'), h('div', { style: { height: '14px' } }),
+    pageHead('Spelen'), h('div', { style: { height: '14px' } }),
     grid));
 }
 const back = () => tab('games');

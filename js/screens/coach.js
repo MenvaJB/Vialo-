@@ -4,7 +4,7 @@ import { icon } from '../icons.js';
 import { C } from '../content.js';
 import { get, today } from '../store.js';
 import { known } from '../srs.js';
-import { skillStats, focusSkill, pronStats, focusSound, advice, SKILL_NAME } from '../coach.js';
+import { skillStats, focusSkill, pronStats, focusSound, SKILL_NAME } from '../coach.js';
 import { buildTraining } from '../session.js';
 import { runSession } from './run.js';
 import { startPron } from './pron.js';
@@ -67,27 +67,17 @@ export function coachScreen() {
     task('pron', 'sound', 'Uitspraak: ' + sound.title, 'Klinken als iemand uit Spanje', () => startPron(fs, back), 'var(--terra)'),
     talkSlot);
 
-  const bars = h('div', { class: 'skills' }, stats.map(s => h('div', { class: 'sk' + (s.id === focus ? ' focus' : '') },
-    h('span', { class: 'si' }, icon(s.ic)),
-    h('div', { class: 'grow' },
-      h('div', { class: 'sk-top' }, h('b', null, s.name), h('span', null, s.n >= 8 ? pct(s.acc) + (s.trend >= 0.05 ? ' ↑' : s.trend <= -0.05 ? ' ↓' : '') : 'nog weinig data')),
-      h('div', { class: 'bar' }, h('i', { style: { width: (s.n >= 8 ? s.acc * 100 : 0) + '%' } }))))));
-
   const sounds = h('div', { class: 'sgrid' }, ps.map(p => h('button', { class: 'sound' + (p.id === fs ? ' focus' : ''), onclick: () => { sfx('tap'); startPron(p.id, back); } },
     miniRing(p.n >= 4 ? p.acc : null, p.acc != null && p.acc < 0.6 ? 'var(--terra)' : 'var(--verde)'),
     h('b', { class: 'es' }, p.t), h('small', null, p.title))));
 
   const body = h('div', { class: 'stagger' },
-    pageHead('Coach', 'Tu entrenador'),
+    pageHead('Coach'),
     h('div', { class: 'section-t' }, h('h2', null, 'Vandaag')),
     h('div', { class: 'pad' }, plan),
-    h('div', { class: 'section-t' }, h('h2', null, 'Advies')),
-    h('div', { class: 'pad' }, h('div', { class: 'advice' }, advice().map(a => h('div', { class: 'adv' }, h('span', { class: 'ai' }, icon(a.ic)), h('p', null, a.t))))),
-    h('div', { class: 'section-t' }, h('h2', null, 'Je vaardigheden'), h('span', { class: 'eyebrow' }, 'laatste 30')),
-    h('div', { class: 'pad' }, bars),
-    h('div', { class: 'section-t' }, h('h2', null, 'Uitspraak'), h('span', { class: 'eyebrow' }, 'Spaans uit Spanje')),
+    h('div', { class: 'section-t' }, h('h2', null, 'Uitspraak')),
     h('div', { class: 'pad' }, sounds),
-    h('div', { class: 'section-t' }, h('h2', null, 'Vrij praten'), h('span', { class: 'eyebrow' }, 'eigen woorden')),
+    h('div', { class: 'section-t' }, h('h2', null, 'Vrij praten')),
     h('div', { style: { paddingBottom: '120px' } }, talkListEl));
   return h('div', { class: 'screen enter' }, h('div', { class: 'scroll' }, body));
 }

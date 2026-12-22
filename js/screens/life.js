@@ -11,7 +11,7 @@ import { currentUnit } from './home.js';
 import { skyClass, skyFx, skyPhase, weather, WX, wxNow } from '../world.js';
 import { startAmbient, stopAmbient, ambientOn } from '../ambient.js';
 import { loadBarrio, radio, partido, gaceta, recetario, STREETS_OF } from './barrio.js';
-import { paseo } from './paseo.js';
+import { paseo, streetThumb } from './paseo.js';
 import { salonCard, loteria, uvas, reyes, loadCasa, floorPlan } from './casa.js';
 import { cityGuide, startTrip } from '../spain.js';
 
@@ -154,7 +154,7 @@ function subPage(kicker, title, sub, body, onClose, cls = '') {
   const el = h('div', { class: 'screen guide vida-sub ' + cls },
     h('div', { class: 'scroll' }, h('header', { class: 'band guide-band page-band' },
       h('button', { class: 'guide-x', 'aria-label': 'Sluiten', onclick: close }, icon('close')),
-      h('div', { class: 'guide-kicker' }, kicker), h('h1', { class: 'band-t' }, title), sub ? h('div', { class: 'band-es' }, sub) : null),
+      h('h1', { class: 'band-t' }, title)),
       h('div', { class: 'pad guide-body' }, body)));
   root.append(el); sfx('tap');
   return close;
@@ -183,44 +183,34 @@ export function lifeScreen() {
       h('div', { class: 'vh-city' }, skyline(city)),
       h('div', { class: 'vh-scene', html: balconySVG(ph) }),
       h('div', { class: 'vh-top' },
-        h('div', { class: 'grow' }, h('div', { class: 'vh-kick' }, 'Mi vida'), h('h1', { class: 'vh-t' }, city), h('div', { class: 'vh-sub' }, home.barrio)),
-        h('div', { class: 'vh-right' }, h('div', { class: 'vh-clock' }, now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })),
+        h('div', { class: 'grow' }, h('h1', { class: 'vh-t' }, city)),
+        h('div', { class: 'vh-right' }, h('button', { class: 'vh-clock', 'aria-label': 'Agenda', onclick: () => openAgenda(lvl, city) }, now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })),
           h('button', { class: 'vh-wx', onclick: () => openTiempo(city, now) }, h('span', { class: 'wx-ic' }, picOf(W.pic) || ''), wx.now + '°'), snd)));
-
-    // now: the Spanish day
-    const ahora = h('div', { class: 'vh-now' },
-      h('div', { class: 'now-pic' }, phaseEl(phase)),
-      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Ahora · ' + horaES(now)), h('div', { class: 'now-t' }, phase.es),
-        speakBtn(h('button', { class: 'now-line' }, icon('speaker'), phase.say.es), phase.say.es)));
 
     // today's things, most urgent first
     const hoy = [];
-    const card = (cls, pic, kick, title, sub, fn, done) => h('button', { class: 'hoy-c ' + cls + (done ? ' done' : ''), onclick: () => { sfx('tap'); fn(); } },
-      h('div', { class: 'hoy-pic' }, typeof pic === 'string' ? picOf(pic) || '' : pic), h('div', { class: 'eyebrow' }, kick), h('b', null, title), sub.startsWith('«') ? h('small', null, sub) : tr(sub), done ? h('i', { class: 'hoy-ok' }, icon('check')) : null);
-    if (un[0]) hoy.push(card('k-msg', 'telefoon', un.length > 1 ? `${un.length} mensajes nuevos` : 'Mensaje nuevo', un[0].who, '«' + un[0].lines[0].npc.slice(0, 52) + (un[0].lines[0].npc.length > 52 ? '…»' : '»'), () => openThread(un[0], lvl)));
-    const r = recado(); if (r && !recadoDone()) hoy.push(card('k-rec', r.pic, 'Recado de hoy', r.es, r.nl, () => openThread({ id: null, who: r.who, scene: r.scene, lines: r.lines, recado: true }, lvl)));
-    const j = job(lvl, city); if (j && get().life?.job !== dayKey()) hoy.push(card('k-job', city === 'Granada' ? 'boek' : city === 'Valencia' ? 'kaart' : city === 'Barcelona' ? 'strand' : 'bier', 'Mi trabajo', j.es, j.nl, () => openThread({ id: null, who: j.who, scene: j.scene, lines: j.lines, job: true }, lvl)));
+    const row = (cls, pic, title, fn) => h('button', { class: 'vd-row ' + cls, onclick: () => { sfx('tap'); fn(); } },
+      h('span', { class: 'vd-pic' }, typeof pic === 'string' ? picOf(pic) || '' : pic), h('b', { class: 'grow' }, title), icon('next'));
+    const last = un.at(-1);
+    if (un.length > 1) hoy.push(row('k-msg', 'telefoon', `${un.length} nieuwe berichten`, () => openMensajes(lvl)));
+    else if (last) hoy.push(row('k-msg', 'telefoon', (last.voice ? 'Spraakbericht van ' : 'Bericht van ') + last.who, () => openThread(last, lvl)));
+    const r = recado(); if (r && !recadoDone()) hoy.push(row('k-rec', r.pic, 'Klusje: ' + r.nl.replace(/^./, c => c.toLowerCase()), () => openThread({ id: null, who: r.who, scene: r.scene, lines: r.lines, recado: true }, lvl)));
+    const j = job(lvl, city); if (j && get().life?.job !== dayKey()) hoy.push(row('k-job', city === 'Granada' ? 'boek' : city === 'Valencia' ? 'kaart' : city === 'Barcelona' ? 'strand' : 'bier', 'Werken: ' + j.nl.replace(/^./, c => c.toLowerCase()), () => openThread({ id: null, who: j.who, scene: j.scene, lines: j.lines, job: true }, lvl)));
     const cp = C().plan[currentUnit()];
-    hoy.push(card('k-clase', 'boek', 'Tu clase de hoy', cp.title, 'Ga verder met je les', () => import('../app.js').then(({ tab }) => tab('home'))));
+    hoy.push(row('k-clase', 'boek', 'Les: ' + cp.title, () => import('../app.js').then(({ tab }) => tab('home'))));
 
     // places in your life
-    const tile = (cls, pic, es, nl, status, fn, badge) => h('button', { class: 'vt ' + cls, onclick: fn },
-      h('div', { class: 'vt-pic' }, typeof pic === 'string' ? picOf(pic) || '' : pic), badge ? h('span', { class: 'vt-badge' }, badge) : null,
-      h('b', null, es), nl ? h('small', null, nl) : null, status ? h('em', null, status) : null);
-    const { items } = agenda(lvl, city, now);
-    const nextIt = items.find(it => hm(it.t) + .5 >= hr && !it.done);
-    const own = get().life?.owned?.length || 0;
+    const tile = (cls, pic, name, fn, badge) => h('button', { class: 'vt ' + cls, onclick: fn },
+      h('div', { class: 'vt-pic' }, typeof pic === 'string' ? picOf(pic) || '' : pic), badge ? h('span', { class: 'vt-badge' }, badge) : null, h('b', null, name));
     const tiles = h('div', { class: 'vtiles' },
-      tile('t-msg wide', 'telefoon', 'Mensajes', '', un.length ? `${un.length} nuevo${un.length > 1 ? 's' : ''}` : 'Todo leído', () => openMensajes(lvl), un.length || null),
-      tile('t-agenda', 'kalender', 'Mi agenda', '', nextIt ? nextIt.t + ' · ' + nextIt.es : 'Nada más hoy', () => openAgenda(lvl, city)),
-      tile('t-barrio', 'kaart', 'Mi barrio', '', home.barrio.split(',')[0], () => openBarrio(city, lvl, ctx)),
-      tile('t-casa', 'huis', 'Mi casa', '', own ? `${own} de 12 cosas` : 'Decora tu piso', () => openCasa()),
-      tile('t-fiestas', 'feest', 'Fiestas', '', F.today ? '¡Hoy!' : F.next[0] ? F.next[0].s.getDate() + ' ' + F.next[0].s.toLocaleDateString('es-ES', { month: 'short' }).replace('.', '') + ' · ' + F.next[0].f.es : '', () => openFiestas()),
-      tile('t-guia wide', skyline(city, 'vt-sky', 'xMidYMax slice'), 'Guía de ' + city, '', 'Frases, un paseo y postales', () => cityGuide(city)));
-    scr.replaceChildren(h('div', { class: 'scroll' }, hero, h('div', { class: 'pad' }, ahora),
-      h('div', { class: 'section-t' }, h('h2', null, 'Hoy')),
-      h('div', { class: 'hoy' }, hoy),
-      h('div', { class: 'section-t' }, h('h2', null, 'Tu vida')),
+      tile('t-barrio wide', h('div', { class: 'vt-street', html: streetThumb(city) }), 'Wandel door je buurt', () => openBarrio(city, lvl, ctx)),
+      tile('t-msg', 'telefoon', 'Berichten', () => openMensajes(lvl), un.length || null),
+      tile('t-casa', 'huis', 'Mijn huis', () => openCasa()),
+      tile('t-fiestas', 'feest', 'Feestdagen', () => openFiestas(), F.today ? '!' : null),
+      tile('t-guia', 'kaart', 'Stadsgids', () => cityGuide(city)));
+    scr.replaceChildren(h('div', { class: 'scroll' }, hero,
+      h('div', { class: 'section-t' }, h('h2', null, 'Vandaag')),
+      h('div', { class: 'vd-list' }, hoy),
       tiles));
   };
   redrawVida = draw;
@@ -234,26 +224,31 @@ const refresh = () => redrawVida();
 /* ───── the pages behind the tiles ───── */
 function openMensajes(lvl) {
   const T = threads();
-  subPage('Mi vida', 'Mensajes', T.filter(t => !t.read).length ? `${T.filter(t => !t.read).length} sin leer` : 'Todo leído',
+  subPage(null, 'Berichten', null,
     h('div', { class: 'list msgs' }, T.length ? T.slice().reverse().map(t => h('button', { class: 'li msg' + (t.read ? '' : ' new'), onclick: () => { document.querySelector('.vida-sub')?.remove(); openThread(t, lvl); } },
       h('span', { class: 'msg-av' }, t.who.replace(/^(Do(ña|n)|Abuela) /, '')[0]),
-      h('div', { class: 'grow' }, h('div', { class: 'msg-top' }, h('b', null, t.who), h('small', null, t.voice ? 'spraakbericht' : t.read ? 'gelezen' : 'nieuw')),
+      h('div', { class: 'grow' }, h('div', { class: 'msg-top' }, h('b', null, t.who)),
         h('div', { class: 'msg-role' }, t.role), h('div', { class: 'msg-prev' }, t.voice && !t.read ? h('span', { class: 'vn-tag' }, icon('mic'), 'Spraakbericht') : t.lines[0].npc)),
       t.read ? icon('check') : h('i', { class: 'dot' }))) : h('div', { class: 'li' }, 'Nog geen berichtjes.')), refresh, 'msgs-page');
 }
-function openAgenda(lvl, city) { subPage('Mi vida', 'Mi agenda', 'Wat er vandaag en binnenkort gebeurt', agendaCard(lvl, city), refresh); }
+function openAgenda(lvl, city) {
+  const now = new Date(), hr = now.getHours() + now.getMinutes() / 60, phase = L.day.find(p => hr >= p.from && hr < p.to) || L.day[0];
+  const ahora = h('div', { class: 'vh-now flat' }, h('div', { class: 'now-pic' }, phaseEl(phase)),
+    h('div', { class: 'grow' }, h('div', { class: 'now-t' }, phase.es), speakBtn(h('button', { class: 'now-line' }, icon('speaker'), phase.say.es, tr(phase.say.nl)), phase.say.es)));
+  subPage(null, 'Agenda', null, [ahora, agendaCard(lvl, city)], refresh);
+}
 function openBarrio(city, lvl, ctx) { paseo(city, lvl, { ...ctx, onClose: refresh, streets: STREETS_OF(city), neighbour: (L.msgs[city] || []).find(m => !m.farewell)?.who }); }
 
 function openCasa() {
   const { city } = cityNow(), home = L.home[city];
-  subPage('Mi vida', 'Mi casa', home.addr, [salonCard(),
-    h('div', { class: 'section-t', style: { padding: '22px 0 10px' } }, h('h2', null, 'Mi piso'), h('span', { class: 'eyebrow' }, 'tik op een kamer')),
+  subPage(null, 'Mijn huis', null, [salonCard(),
+    h('div', { class: 'section-t', style: { padding: '22px 0 10px' } }, h('h2', null, 'Je kamers')),
     floorPlan((es) => { const r = L.rooms.find(x => x.es === es); if (r) roomSheet(r); })], refresh, 'casa-page');
 }
 function openFiestas() {
   const F = fiestas(new Date());
   const all = [...(F.today ? [F.today] : []), ...fiestasAll()];
-  subPage('Mi vida', 'Fiestas', 'De Spaanse kalender', h('div', { class: 'fiestas' }, all.map((x, i) => fiestaCard(x, i === 0 && (x.days <= 10)))), refresh);
+  subPage(null, 'Feestdagen', null, h('div', { class: 'fiestas' }, all.map((x, i) => fiestaCard(x, i === 0 && (x.days <= 10)))), refresh);
 }
 function openTiempo(city, now) {
   const wx = weather(city, now), W = WX[wxNow(city, now)];
@@ -272,31 +267,14 @@ function fiestasAll(now = new Date()) {
 function fiestaCard(x, big) {
   return h('div', { class: 'fiesta' + (big ? ' today' : '') },
     h('div', { class: 'fi-date' }, h('b', null, x.s.getDate()), h('span', null, x.s.toLocaleDateString('es-ES', { month: 'short' }).replace('.', ''))),
-    h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, x.days <= 0 ? '¡Hoy!' : x.days === 1 ? 'Mañana' : `Dentro de ${x.days} días`),
-      h('b', null, x.f.es), tr(x.f.nl), big ? h('p', null, x.f.note) : null,
+    h('div', { class: 'grow' }, x.days <= 0 ? h('div', { class: 'eyebrow' }, 'Vandaag') : null,
+      h('b', null, x.f.es), tr(x.f.nl),
       big ? speakBtn(h('button', { class: 'fi-say' }, icon('speaker'), x.f.say[0], tr(x.f.say[1], 'em')), x.f.say[0]) : null,
       fiestaGame(x)),
     !big ? speakBtn(h('button', { class: 'fi-spk', 'aria-label': 'Luister' }, icon('speaker')), x.f.say[0]) : null);
 }
 function phaseEl(p) { return picById(p.pic); }
 
-// A small "life" strip on the Leren screen: what Spain is doing right now, and who wrote to you.
-export function lifeStrip() {
-  const el = h('button', { class: 'life-strip', hidden: true, onclick: () => { sfx('tap'); import('../app.js').then(({ tab }) => tab('vida')); } });
-  const fill = () => {
-    const now = new Date(), hr = now.getHours() + now.getMinutes() / 60;
-    const phase = L.day.find(p => hr >= p.from && hr < p.to) || L.day[0];
-    const T = threads(), un = T.filter(t => !t.read);
-    const r = recado(), rd = recadoDone();
-    el.replaceChildren(h('div', { class: 'ls-pic' }, picOf(phase.pic) || ''),
-      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Ahora · ' + now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + ' · ' + weather(cityNow().city, now).now + '°'), h('b', null, phase.es),
-        h('small', null, un.length ? `${un[0].who} te ha escrito${un.length > 1 ? ` (+${un.length - 1})` : ''}` : nextCita() ? 'Hoy a las ' + nextCita().t + ': ' + nextCita().es : r && !rd ? 'Recado de hoy: ' + r.es.toLowerCase() : 'Mi vida en ' + cityNow().city)),
-      un.length ? h('span', { class: 'ls-badge' }, un.length) : icon('next'));
-    el.hidden = false;
-  };
-  Promise.all([loadLife(), loadPics()]).then(fill).catch(() => {});
-  return el;
-}
 
 /* ───── Mi agenda: appointments from your chats, the weekly match, the radio, your errand and your shift ───── */
 const DOW = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
@@ -327,7 +305,7 @@ function agendaCard(lvl, city) {
   const row = (it, past) => h(act[it.kind] ? 'button' : 'div', { class: 'ag-row' + (past || it.done ? ' past' : '') + ' k-' + it.kind, onclick: act[it.kind] ? () => { sfx('tap'); act[it.kind](); } : null },
     h('span', { class: 'ag-t' }, it.t), h('div', { class: 'grow' }, h('b', null, it.es), h('small', null, it.nl)), it.done ? icon('check') : act[it.kind] ? icon('next') : null);
   return h('div', { class: 'agenda' },
-    h('div', { class: 'ag-head' }, h('div', { class: 'eyebrow' }, 'Mi agenda'), h('b', null, now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))),
+    h('div', { class: 'ag-head' }, h('b', null, now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' }))),
     items.map(it => row(it, hm(it.t) + 1 < hr && it.kind !== 'recado' && it.kind !== 'job')),
     later.length ? h('div', { class: 'ag-later' }, h('div', { class: 'eyebrow' }, 'Próximamente'), later.map(c => h('div', { class: 'ag-row soon' },
       h('span', { class: 'ag-t' }, new Date(c.day + 'T12:00').toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '') + ' ' + c.t), h('div', { class: 'grow' }, h('b', null, c.es), h('small', null, c.nl))))) : null);
@@ -359,8 +337,8 @@ function nextCita() {
 function fiestaGame(x) {
   const n = x.f.es, d = x.days;
   const b = (label, fn) => h('button', { class: 'fi-game', onclick: (e) => { e.stopPropagation(); sfx('tap'); fn(); } }, icon('play2'), label);
-  if (n === 'La Lotería de Navidad' && d <= 21) return b(d > 0 ? 'Bekijk je décimo' : 'Rasca tu décimo', loteria);
-  if (n === 'Nochevieja' && d <= 14) return b(d > 0 ? 'Oefen de doce uvas' : 'Las doce uvas', uvas);
-  if (n === 'Día de Reyes' && d <= 1) return b('Abre tu regalo', reyes);
+  if (n === 'La Lotería de Navidad' && d <= 21) return b(d > 0 ? 'Bekijk je lot' : 'Kras je lot open', loteria);
+  if (n === 'Nochevieja' && d <= 14) return b(d > 0 ? 'Oefenen' : 'Druiven eten', uvas);
+  if (n === 'Día de Reyes' && d <= 1) return b('Open je cadeau', reyes);
   return null;
 }

@@ -10,7 +10,6 @@ import { CITY, CITY_LINE, skyline, cityGuide, maybeArrive, wordOfDay } from '../
 import { runSession } from './run.js';
 import { root, home } from '../app.js';
 import { sfx } from '../audio.js';
-import { lifeStrip } from './life.js';
 import { skyClass, skyFx } from '../world.js';
 
 let viewLvl = null;
@@ -65,7 +64,7 @@ export function homeScreen() {
 
   const top = h('div', { class: 'topbar' },
     h('div', { class: 'avatar' }, (name || 'V')[0].toUpperCase()),
-    h('div', { class: 'greet grow' }, h('small', null, new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' })), greeting() + (name ? ', ' + name : '') + '!'),
+    h('div', { class: 'greet grow' }, greeting() + (name ? ', ' + name : '') + '!'),
     h('div', { class: 'chip flame' + (st.last === dayKey() ? '' : ' cold'), 'aria-label': st.count + ' dagen op rij' }, icon('flame'), st.count),
     ring(d.xp, goalXP()));
 
@@ -81,7 +80,7 @@ export function homeScreen() {
   maybeArrive(city);
   const hero = h('div', { class: 'hero az', style: { '--lvl': L.c, '--lvlInk': L.ink } },
     h('div', { class: 'emblem' }, emblem),
-    h('div', { class: 'eyebrow' }, `${cp.lvl} · ${city} · Unit ${cur - plan.findIndex(p => p.lvl === cp.lvl) + 1}`),
+    h('div', { class: 'eyebrow' }, `Unit ${cur - plan.findIndex(p => p.lvl === cp.lvl) + 1}`),
     h('h2', null, cp.title),
     h('p', null, cp.goal),
     dots,

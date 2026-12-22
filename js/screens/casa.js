@@ -79,8 +79,7 @@ export function salonCard() {
     el.replaceChildren(
       h('div', { class: 'salon' }, h('div', { class: 'salon-in', html: roomSVG(['night', 'dusk'].includes(skyPhase()), 'x') }),
         K.shop.filter(it => own.includes(it.id)).sort((a, b) => (a.at[3] === 'floor' ? -1 : 0) - (b.at[3] === 'floor' ? -1 : 0) || a.at[1] - b.at[1]).map(placed)),
-      h('div', { class: 'salon-bar' }, h('div', { class: 'grow' }, h('b', null, own.length ? `${own.length} van ${K.shop.length} spullen` : 'Je salón is nog leeg'), h('small', null, 'Je verdient punten met elke les')),
-        h('span', { class: 'pts' }, icon('star'), points()), h('button', { class: 'btn small terra', onclick: () => shop(draw) }, 'Decorar')));
+      h('div', { class: 'salon-bar' }, h('span', { class: 'pts' }, icon('star'), points()), h('div', { class: 'grow' }), h('button', { class: 'btn small terra', onclick: () => shop(draw) }, 'Inrichten')));
   };
   loadCasa().then(draw).catch(() => {});
   return el;
@@ -191,7 +190,7 @@ export async function uvas() {
     setTimeout(() => ac?.close(), 3000);
   };
   const fx = () => { const box = document.querySelector('.uvas-page .guide-body'); for (let i = 0; i < 40; i++) box?.append(h('i', { class: 'confetti', style: { left: (i * 37 % 100) + '%', background: ['#F6C24C', '#EE7458', '#8FB0F2', '#79C08E'][i % 4], animationDelay: (i % 10) * .08 + 's' } })); };
-  const startB = h('button', { class: 'btn block terra' }, icon('play2'), 'Empezar');
+  const startB = h('button', { class: 'btn block terra' }, icon('play2'), 'Beginnen');
   startB.onclick = () => { sfx('tap'); go(); };
   page('Fiestas · 31 de diciembre', 'Las doce uvas', 'Nochevieja en la Puerta del Sol', [h('p', { class: 'guide-text' }, U.how), clock, big, grapes, btn], () => startB, 'uvas-page');
 }
@@ -301,6 +300,6 @@ export function floorPlan(onRoom) {
   const el = h('div', { class: 'plan' }, h('div', { class: 'plan-in', html: `<svg viewBox="0 0 360 300" class="plan-art" aria-hidden="true">${pats}${rooms}${furn}${walls}</svg>` }),
     PLAN.map(([es, x, y, w, hh]) => h('button', { class: 'plan-room', style: { left: x / 3.6 + '%', top: y / 3 + '%', width: w / 3.6 + '%', height: hh / 3 + '%' }, 'aria-label': es, onclick: () => onRoom(es) },
       h('span', { class: 'plan-l' }, esWord(es)))),
-    h('div', { class: 'plan-compass' }, 'N'));
+    null);
   return el;
 }

@@ -83,7 +83,7 @@ export function skyline(city, cls = '', fit = 'none') {
 export function pageHead(title, es, right) {
   return h('header', { class: 'band band-s' },
     h('div', { class: 'band-row' },
-      h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, title), h('div', { class: 'band-es' }, es)),
+      h('div', { class: 'grow' }, h('h1', { class: 'band-t' }, title), es ? h('div', { class: 'band-es' }, es) : null),
       right || null));
 }
 
@@ -143,23 +143,22 @@ export function cityGuide(city, arrival = false) {
     h('div', { class: 'scroll' },
       h('header', { class: 'band guide-band ' + skyClass(city) }, skyFx(city),
         h('button', { class: 'guide-x', 'aria-label': 'Sluiten', onclick: close }, icon('close')),
-        h('div', { class: 'guide-kicker' }, arrival ? 'Verhuisd · nieuwe stad' : 'Stadsgids'),
+        arrival ? h('div', { class: 'guide-kicker' }, 'Verhuisd · nieuwe stad') : null,
         h('h1', { class: 'band-t' }, arrival ? hi(g) : city),
-        h('div', { class: 'band-es' }, CITY_LINE[city]),
         h('div', { class: 'guide-sky' }, skyline(city))),
       h('div', { class: 'pad guide-body stagger' },
         arrival ? movedCard(city) : null,
-        h('p', { class: 'guide-text' }, g.text),
+        arrival ? h('p', { class: 'guide-text' }, g.text) : null,
         tripCard(city),
         h('button', { class: 'trip postal-btn', onclick: () => import('./screens/casa.js').then(m => m.postal(city)) },
-          h('div', { class: 'trip-ic' }, icon('upload')), h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Correos'), h('b', null, 'Una postal desde ' + city), h('small', null, 'Maak een ansichtkaart en stuur hem naar vrienden')), icon('next')),
+          h('div', { class: 'trip-ic' }, icon('upload')), h('div', { class: 'grow' }, h('b', null, 'Stuur een ansichtkaart')), icon('next')),
         h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Wat je hier hoort')),
         h('div', { class: 'ex-list' }, g.say.map(([es, nl]) => speakBtn(h('button', { class: 'ex' }, icon('speaker'),
           h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl tr' }, nl))), es))),
-        g.slang ? h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Así se habla aquí')) : null,
+        g.slang ? h('div', { class: 'section-t', style: { padding: '22px 0 0' } }, h('h2', null, 'Zo praten ze hier')) : null,
         g.slang ? h('div', { class: 'ex-list' }, g.slang.map(([es, nl, note]) => speakBtn(h('button', { class: 'ex slang' }, icon('speaker'),
-          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl tr' }, nl), h('small', null, note))), es))) : null)),
-    h('div', { class: 'dock' }, h('button', { class: 'btn block terra', onclick: close }, arrival ? '¡Vamos!' : 'Terug')));
+          h('div', null, h('div', { class: 'es' }, es), h('div', { class: 'nl tr' }, nl + ' · ' + note))), es))) : null)),
+    arrival ? h('div', { class: 'dock' }, h('button', { class: 'btn block terra', onclick: close }, 'Verder')) : null);
   root.append(el);
   if (arrival) { sfx('done'); setTimeout(() => speak(hi(g)), 500); }
 }
@@ -181,11 +180,11 @@ export function wordOfDay(lvl, upto) {
     const words = [];
     for (const id of ids) { try { const u = await getUnit(id); for (const l of u.lessons || []) for (const w of l.words || []) if (pic(w[0])) words.push(w); } catch {} }
     if (!words.length) return;
-    const nouns = words.filter(w => gender(w[0])); const pool = nouns.length >= 3 ? nouns : words;
+    const nouns = words.filter(w => gender(w[0]) && w[0].split(' ').length === 2); const pool = nouns.length >= 3 ? nouns : words;
     const [es, nl] = pool[hash(dayKey() + lvl) % pool.length];
     card.replaceChildren(
       h('div', { class: 'wod-pic' }, picEl(es)),
-      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Palabra del día'), h('div', { class: 'wod-es' }, esWord(es)), tr(nl, 'div', 'wod-nl')),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Woord van de dag'), h('div', { class: 'wod-es' }, esWord(es)), tr(nl, 'div', 'wod-nl')),
       speakBtn(h('button', { class: 'wod-spk', 'aria-label': 'Luister' }, icon('speaker')), es));
     card.onclick = () => card.querySelector('.wod-spk').click();
     card.hidden = false;
@@ -214,7 +213,7 @@ function tripCard(city) {
     const done = (get().trips || []).includes(city);
     card.replaceChildren(
       h('div', { class: 'trip-ic' }, icon(done ? 'check' : 'chat')),
-      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Stadsavontuur · ' + t.lvl), h('b', null, t.title), h('small', null, t.scene)),
+      h('div', { class: 'grow' }, h('div', { class: 'eyebrow' }, 'Stadsavontuur'), h('b', null, t.title)),
       icon('next'));
     card.onclick = () => startTrip(city);
     card.hidden = false;

@@ -21,7 +21,7 @@ export function reviewScreen() {
   const start = (items) => runSession(root, { kind: 'review', queue: buildReview(items), onExit: () => tab('review') });
   const hard = hardest(12);
   const body = h('div', { class: 'stagger' },
-    pageHead('Herhalen', 'Repasar'),
+    pageHead('Herhalen'),
     ringEl,
     h('div', { class: 'pad' }, n
       ? h('button', { class: 'btn block terra', onclick: () => { sfx('tap'); start(due(15)); } }, icon('play2'), `Herhaal ${Math.min(15, n)}`)

@@ -202,3 +202,10 @@ export function paseo(city, lvl, ctx) {
   requestAnimationFrame(place);
   return close;
 }
+
+// A still of the first houses of your street, for the Mi vida tile.
+export function streetThumb(city) {
+  let x = 0; const S = STREET.slice(0, 3).map(b => ({ ...b, x: (x += b.w) - b.w }));
+  const inner = S.map((b, i) => facade(b, i, city).replace(/style="left:(\d+)px"/, 'x="$1" y="0"')).join('');
+  return `<svg viewBox="0 190 ${x} ${H - 150}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${inner}<rect x="0" y="${H - 6}" width="${x}" height="6" class="tpave"/></svg>`;
+}
